@@ -1,0 +1,392 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { beforeAll, describe, expect, it } from "vitest";
+import {
+  loadTermRegistry,
+  loadWireAllowlist,
+} from "../../schemas/src/industry-pack-boundary/index.ts";
+import {
+  areaOf,
+  countByArea,
+  countByRule,
+  createContext,
+  inScope,
+  isScanned,
+  isWireName,
+  ruleCodes,
+  scanFile,
+  scanFiles,
+  textScopeOf,
+  tokenize,
+  tokenizeSql,
+  tokenizeYaml,
+  tokenRules,
+  type BoundaryContext,
+  type Finding,
+  type TextScope,
+  type TokenKind,
+} from "../src/industry-pack-boundary.ts";
+
+// Fixtures are stored as `<repository path>.fx`, so the repository's own formatters and lints leave
+// them as written.
+const FIXTURES = fileURLToPath(new URL("./industry-pack-boundary/fixtures/", import.meta.url));
+const fixturePaths = (readdirSync(FIXTURES, { recursive: true }) as string[])
+  .map((p) => p.split("\\").join("/"))
+  .filter((p) => p.endsWith(".fx"))
+  .map((p) => p.slice(0, -".fx".length));
+const readFixture = (path: string) => readFileSync(`${FIXTURES}${path}.fx`, "utf8");
+
+let ctx: BoundaryContext;
+beforeAll(() => {
+  ctx = createContext(loadTermRegistry(), loadWireAllowlist());
+});
+
+const rulesOf = (kind: TokenKind, value: string, scope: TextScope | null = null) =>
+  tokenRules(ctx, { kind, value }, scope).map(([rule]) => rule);
+
+const brief = (findings: readonly Finding[]) =>
+  findings.map((f) => `${f.file}:${f.line} ${f.rule} ${f.match}`);
+
+describe("scope of gate B1", () => {
+  it("covers every packages workspace, the four apps and the supabase core folders", () => {
+    for (const path of [
+      "packages/ui/src/button.tsx",
+      "packages/schemas/capabilities.yaml",
+      "packages/i18n/messages/en-US/shell.json",
+      "apps/atlas/app/page.tsx",
+      "apps/gateway/ia/sitemap.yaml",
+      "apps/compass/app/index.tsx",
+      "apps/console/app/page.tsx",
+      "canon/import/src/index.ts",
+      "supabase/functions/_vendor/chunks/data.js",
+      "supabase/functions/api-token/index.ts",
+      "supabase/seeds/demo.sql",
+      "supabase/templates/invite.html",
+      "supabase/migrations/904200001_new.sql",
+    ]) {
+      expect(inScope(path), path).toBe(true);
+    }
+  });
+
+  it("leaves out the docs app, released migrations, canon source, the boundary itself and build output", () => {
+    for (const path of [
+      "apps/docs/app/page.tsx",
+      "supabase/migrations/904190999_notification_kind_seed.sql",
+      "supabase/migrations/0150_xpms_canon_seed.sql",
+      "supabase/tests/0001.test.sql",
+      "canon/source/phases.csv",
+      "docs/plans/release-6.0-ghost-ship.md",
+      "packages/schemas/industry-pack-boundary/terms.yaml",
+      "packages/schemas/industry-pack-boundary/baseline.json",
+      "packages/schemas/src/industry-pack-boundary/model.ts",
+      "packages/config/src/industry-pack-boundary.ts",
+      "packages/config/test/industry-pack-boundary/fixtures/apps/atlas/x.tsx.fx",
+      "packages/i18n/terms/events/en-US.json",
+      "packages/i18n/test/industry-pack-terms.test.ts",
+      "apps/atlas/.next/server/page.js",
+      "packages/ui/node_modules/x/index.js",
+    ]) {
+      expect(inScope(path), path).toBe(false);
+    }
+  });
+
+  it("reads code, data, SQL and text files and skips images and styles", () => {
+    expect(isScanned("packages/ui/src/a.tsx")).toBe(true);
+    expect(isScanned("packages/sdk-python/src/a.py")).toBe(true);
+    expect(isScanned("apps/compass/targets/en.lproj/Localizable.strings")).toBe(true);
+    expect(isScanned("packages/icons/registry/atlas.txt")).toBe(true);
+    expect(isScanned("apps/atlas/public/venue.png")).toBe(false);
+    expect(isScanned("packages/ui/src/styles.css")).toBe(false);
+    expect(isScanned("packages/ui/Makefile")).toBe(false);
+  });
+
+  it("knows the occasion text scope of catalogs, help and email", () => {
+    expect(textScopeOf("packages/i18n/messages/es-US/projects.json")).toBe("core_catalogs");
+    expect(textScopeOf("apps/compass/targets/es.lproj/Localizable.strings")).toBe("core_catalogs");
+    expect(textScopeOf("apps/gateway/help/articles/en-US/a.md")).toBe("help");
+    expect(textScopeOf("apps/compass/src/help/content.generated.ts")).toBe("help");
+    expect(textScopeOf("packages/email/src/templates/layout.tsx")).toBe("email");
+    expect(textScopeOf("supabase/templates/invite.html")).toBe("email");
+    expect(textScopeOf("packages/ui/src/a.tsx")).toBeNull();
+  });
+
+  it("reports by area", () => {
+    expect(areaOf("packages/ui/src/a.tsx")).toBe("packages/ui");
+    expect(areaOf("supabase/seeds/a.sql")).toBe("supabase/seeds");
+  });
+});
+
+describe("tokenizers", () => {
+  it("reads identifiers, literals and JSX text of code, and no comments", () => {
+    const tokens = tokenize(
+      "packages/demo/src/a.tsx",
+      '// rider\nconst crewName = `x${y}tail`;\n/* venue */ const el = <b title="T">Hi there</b>;\nconst r = /stage/;',
+    );
+    const values = tokens.map((t) => `${t.kind}:${t.value}:${t.line}`);
+    expect(values).toContain("name:crewName:2");
+    expect(values).toContain("string:x:2");
+    expect(values).toContain("string:tail:2");
+    expect(values).toContain("string:T:3");
+    expect(values).toContain("text:Hi there:3");
+    expect(values.some((v) => /rider|venue|stage/.test(v))).toBe(false);
+  });
+
+  it("reads JSON keys with their key paths, and falls back to lines when JSON does not parse", () => {
+    const tokens = tokenize("packages/demo/a.json", '{"a":{"b":["x","y"],"n":1}}');
+    expect(tokens).toEqual([
+      { kind: "name", value: "a", line: 0, key: "a" },
+      { kind: "name", value: "b", line: 0, key: "a.b" },
+      { kind: "string", value: "x", line: 0, key: "a.b[0]" },
+      { kind: "string", value: "y", line: 0, key: "a.b[1]" },
+      { kind: "name", value: "n", line: 0, key: "a.n" },
+    ]);
+    expect(tokenize("packages/demo/b.json", "// comment\n{ a: 1 }").map((t) => t.kind)).toEqual([
+      "string",
+      "string",
+    ]);
+  });
+
+  it("reads YAML keys, scalars, flow lists and block scalars, and no comments", () => {
+    const tokens = tokenizeYaml(
+      [
+        "# rider",
+        "a: 'one' # venue",
+        "list: [x, 'y']",
+        "- item",
+        "body: >-",
+        "  folded text",
+        "",
+        "next: &anchor",
+        '"quoted key": value',
+      ].join("\n"),
+    );
+    expect(tokens.map((t) => `${t.kind}:${t.value}:${t.line}`)).toEqual([
+      "name:a:2",
+      "string:one:2",
+      "name:list:3",
+      "string:x:3",
+      "string:y:3",
+      "string:item:4",
+      "name:body:5",
+      "text:folded text:6",
+      "name:next:8",
+      "name:quoted key:9",
+      "string:value:9",
+    ]);
+  });
+
+  it("reads SQL names, escaped strings and dollar-quoted bodies, and no comments", () => {
+    const tokens = tokenizeSql(
+      "/* venue\n */ select \"Quoted\".col, 'it''s' -- crew\nfrom $body$ select 'x' $body$",
+    );
+    expect(tokens.map((t) => `${t.kind}:${t.value}:${t.line}`)).toEqual([
+      "name:select:2",
+      "name:Quoted.col:2",
+      "string:it's:2",
+      "name:from:3",
+      "name:select:3",
+      "string:x:3",
+    ]);
+  });
+
+  it("reads Python triple-quoted strings, Swift block comments, list lines and CSV cells", () => {
+    expect(
+      tokenize("packages/demo/a.py", "x = '''multi\nline'''\n# venue\ny").map(
+        (t) => `${t.kind}:${t.value}:${t.line}`,
+      ),
+    ).toEqual(["name:x:1", "string:multi\nline:1", "name:y:4"]);
+    expect(
+      tokenize("packages/demo/a.swift", '/* venue */ let s = "a\\"b"').map((t) => t.value),
+    ).toEqual(["let", "s", 'a\\"b']);
+    expect(tokenize("packages/demo/a.csv", 'a,"b"\n\nc').map((t) => t.value)).toEqual([
+      "a",
+      "b",
+      "c",
+    ]);
+    expect(tokenize("packages/demo/a.txt", "one two\n").map((t) => t.value)).toEqual(["one two"]);
+    expect(tokenize("packages/demo/a.png", "venue")).toEqual([]);
+  });
+
+  it("reads Markdown front matter as YAML and HTML without tags, styles or template fields", () => {
+    expect(
+      tokenize("apps/atlas/help/a.md", "---\ntitle: T\n---\n\nBody").map((t) => t.value),
+    ).toEqual(["title", "T", "Body"]);
+    expect(tokenize("apps/atlas/help/b.md", "No front matter").map((t) => t.line)).toEqual([1]);
+    expect(
+      tokenize(
+        "supabase/templates/a.html",
+        "<style>\n.venue{}\n</style><p>Hello &amp; {{ .Name }}</p>",
+      ).map((t) => `${t.value}:${t.line}`),
+    ).toEqual(["Hello:3"]);
+  });
+});
+
+describe("rules of a token", () => {
+  it("accepts the wire names of API v1", () => {
+    for (const value of [
+      "venue_id",
+      "home_venue_id",
+      "/venues",
+      "/venues/{venueId}",
+      "/api/v1/venues/",
+      "/v1/venues?x=1",
+      "ADV",
+      "advancing.packet.read",
+      "advancing",
+      "Catering",
+    ]) {
+      expect(isWireName(ctx, value), value).toBe(true);
+      expect(rulesOf("string", value), value).toEqual([]);
+    }
+    expect(isWireName(ctx, "/venuesx")).toBe(false);
+    expect(rulesOf("name", "venueId")).toEqual(["venue"]);
+  });
+
+  it("applies the occasion rule to occasion names and not to technical event names", () => {
+    for (const name of [
+      "event_type_id",
+      "eventTypeId",
+      "event_types",
+      "app.projects.event_type_id",
+      "event_scale",
+      "p_event_scale",
+      "event_day_type",
+      "eventAudience",
+      "/projects/:id/event_scale",
+    ]) {
+      expect(rulesOf("name", name), name).toEqual(["occasion"]);
+    }
+    for (const name of [
+      "domain_event_types",
+      "trigger_event_type",
+      "webhook_event_type",
+      "p_event_type",
+      "event_type",
+      "recordEvent",
+      "workforce_event_kind",
+    ]) {
+      expect(rulesOf("name", name), name).toEqual([]);
+    }
+    expect(rulesOf("name", "record_event")).toEqual(["occasion"]);
+  });
+
+  it("applies the occasion text rule only in catalogs, help and email", () => {
+    expect(rulesOf("text", "Upcoming events")).toEqual([]);
+    expect(tokenRules(ctx, { kind: "text", value: "Upcoming events" }, "help")).toEqual([
+      ["occasion", "events"],
+    ]);
+    expect(tokenRules(ctx, { kind: "string", value: "events" }, "core_catalogs")).toEqual([
+      ["occasion", "events"],
+    ]);
+    expect(tokenRules(ctx, { kind: "string", value: "clock.event" }, "core_catalogs")).toEqual([]);
+  });
+
+  it("applies the naming rule for pack", () => {
+    expect(rulesOf("name", "stakeholder_pack_id")).toEqual([]);
+    expect(rulesOf("name", "industryPackCode")).toEqual([]);
+    expect(rulesOf("name", "industry-packs/events/pack.yaml")).toEqual([]);
+    expect(rulesOf("name", "packs")).toEqual(["industry_pack_naming"]);
+    expect(rulesOf("name", "packId")).toEqual(["industry_pack_naming"]);
+    expect(rulesOf("text", "Manage packs")).toEqual(["industry_pack_naming"]);
+    expect(rulesOf("text", "New stakeholder pack")).toEqual([]);
+  });
+
+  it("checks a capitalized name-like string as text too, and a lowercase verb only as a name", () => {
+    // "Show" is the v1 tag of the operating-day operations, so the wire allowlist accepts it.
+    expect(rulesOf("string", "Show")).toEqual([]);
+    expect(rulesOf("string", "show")).toEqual([]);
+    expect(rulesOf("string", "Headliner")).toEqual(["headliner"]);
+    expect(rulesOf("string", "shows")).toEqual(["show"]);
+    expect(rulesOf("string", "Show more")).toEqual([]);
+    expect(rulesOf("string", "Tonight's show and the crew")).toEqual(["show", "crew"]);
+    expect(rulesOf("string", "   ")).toEqual([]);
+  });
+
+  it("counts a token once per rule and caches its result", () => {
+    const first = tokenRules(ctx, { kind: "text", value: "venue venue Venue" }, null);
+    expect(first).toEqual([["venue", "venue"]]);
+    expect(tokenRules(ctx, { kind: "text", value: "venue venue Venue" }, null)).toBe(first);
+  });
+});
+
+describe("scanning files", () => {
+  it("finds exactly the fixture findings", () => {
+    const result = scanFiles(ctx, fixturePaths, readFixture);
+    expect(result.files).toBe(10);
+    expect(brief(result.findings)).toEqual([
+      "apps/atlas/help/articles/en-US/sites.md:3 occasion event",
+      "apps/atlas/help/articles/en-US/sites.md:8 show Tonight's show",
+      "apps/compass/targets/Localizable.strings:3 occasion Event",
+      "packages/demo/registry/nav.yaml:4 run_of_show Run of show",
+      "packages/demo/registry/nav.yaml:6 venue venue",
+      "packages/demo/registry/nav.yaml:8 day_sheet day sheet",
+      "packages/demo/registry/routes.txt:2 advance advancing",
+      "packages/demo/src/client.py:2 crew crew",
+      "packages/demo/src/client.py:3 festival festival",
+      "packages/demo/src/site-card.tsx:4 venue venue",
+      "packages/demo/src/site-card.tsx:4 venue venue",
+      "packages/demo/src/site-card.tsx:5 occasion eventScale",
+      "packages/demo/src/site-card.tsx:7 load_in Load-in",
+      "packages/demo/src/site-card.tsx:10 crew Crew",
+      "packages/demo/src/site-card.tsx:10 venue venue",
+      "packages/demo/src/site-card.tsx:10 occasion eventScale",
+      "packages/demo/src/site-card.tsx:16 industry_pack_naming packs",
+      "packages/i18n/messages/en-US/demo.json:0 occasion events",
+      "packages/i18n/messages/en-US/demo.json:0 occasion events",
+      "packages/i18n/messages/en-US/demo.json:0 industry_pack_naming pack",
+      "supabase/migrations/904200001_new.sql:2 headliner headliners",
+      "supabase/seeds/demo.sql:2 occasion event_type_id",
+      "supabase/seeds/demo.sql:2 rehearsal Rehearsal",
+      "supabase/seeds/demo.sql:3 occasion app.projects.event_scale",
+      "supabase/seeds/demo.sql:4 backline backline",
+      "supabase/seeds/demo.sql:5 green_room green room",
+      "supabase/templates/invite.html:4 occasion event",
+    ]);
+    expect(result.counts["occasion"]).toBe(9);
+    expect(result.counts["venue"]).toBe(4);
+    expect(result.counts["setlist"]).toBe(0);
+    expect(Object.keys(result.counts)).toEqual(ruleCodes(ctx.registry));
+    expect(countByArea(result.findings)[0]).toEqual(["packages/demo", 14]);
+  });
+
+  it("checks the path of a file once", () => {
+    const findings = scanFile(ctx, "apps/atlas/app/(app)/[org]/advancing/page.tsx", "export {};");
+    expect(brief(findings)).toEqual([
+      "apps/atlas/app/(app)/[org]/advancing/page.tsx:0 advance advancing",
+    ]);
+  });
+
+  it("accepts a listed Aurora request pack string only in its own file", () => {
+    const source = JSON.stringify({ settings: { billing: { auroraPack: { buy: "Buy a pack" } } } });
+    expect(scanFile(ctx, "packages/i18n/messages/en-US/shell.json", source)).toEqual([]);
+    expect(brief(scanFile(ctx, "packages/i18n/messages/en-US/other.json", source))).toEqual([
+      "packages/i18n/messages/en-US/other.json:0 industry_pack_naming pack",
+      "packages/i18n/messages/en-US/other.json:0 industry_pack_naming pack",
+    ]);
+  });
+
+  it("accepts an occasion word under a listed technical event key", () => {
+    const withKey = createContext(ctx.registry, {
+      ...ctx.allowlist,
+      technicalEventKeys: [
+        {
+          file: "packages/i18n/messages/en-US/a.json",
+          key: "hooks.title",
+          meaning: "Webhook events.",
+        },
+      ],
+    });
+    const source = JSON.stringify({ hooks: { title: "Webhook events", other: "Events" } });
+    expect(brief(scanFile(withKey, "packages/i18n/messages/en-US/a.json", source))).toEqual([
+      "packages/i18n/messages/en-US/a.json:0 occasion Events",
+    ]);
+  });
+
+  it("counts every rule, zero included", () => {
+    const counts = countByRule(
+      [{ file: "a", line: 1, rule: "venue", match: "venue", token: "venue" }],
+      ["venue", "crew"],
+    );
+    expect(counts).toEqual({ venue: 1, crew: 0 });
+  });
+});
