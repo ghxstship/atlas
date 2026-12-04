@@ -95,3 +95,7 @@ The glossary only guides machine translation; the term files decide what an org 
 - the events words equal today's catalog words where a catalog key already shows them (for example the Production nav group, the Show act, the Advance phase and the Venues page);
 - no core word is a live-events term;
 - this page lists every term key, and the glossary carries the rows above.
+
+## The boundary registry
+
+`packages/schemas/industry-pack-boundary/terms.yaml` (work package G5) lists the live-events words that must not appear in core, as patterns on names and on text. Each pattern names the term key above whose core word replaces it. The same file holds the occasion rule for "event" and the naming rule for "pack". `wire-allowlist.yaml` next to it lists the names frozen in API v1 that keep an events word, each with its neutral meaning. The gates B1 and B2 read both files; `packages/schemas/test/industry-pack-boundary` checks them, and checks that no core word above matches any pattern.
