@@ -194,10 +194,21 @@ describe("core words", () => {
 });
 
 describe("docs and glossary", () => {
-  it("docs/i18n/terms.md lists every term key", () => {
+  it("docs/i18n/terms.md lists every term key with the labels of the term files", () => {
     const doc = readFileSync(join(root, "docs/i18n/terms.md"), "utf8");
-    const listed = [...doc.matchAll(/^\| `([A-Za-z]+)` /gm)].map((m) => m[1]);
-    expect(listed.sort()).toEqual([...keys].sort());
+    const rows = [...doc.matchAll(/^\| `([A-Za-z]+)` (.*)$/gm)];
+    expect(rows.map((m) => m[1]).sort()).toEqual([...keys].sort());
+    const shown = (term: Term | undefined) =>
+      `${term?.["label"] ?? ""}${term?.["short"] ? ` (short: ${term["short"]})` : ""}`;
+    for (const [, key = "", rest = ""] of rows) {
+      const cells = rest.split("|").map((cell) => cell.trim());
+      expect(cells.slice(1, 5), key).toEqual([
+        shown(file("core", "en-US")[key]),
+        shown(file("events", "en-US")[key]),
+        shown(file("core", "es-US")[key]),
+        shown(file("events", "es-US")[key]),
+      ]);
+    }
   });
 
   it("keys the glossary rows for venue, settlement, site, closeout and workforce to their terms", () => {

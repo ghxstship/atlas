@@ -55,7 +55,7 @@ Owner decision D5 (2026-12-04) fixed six terms; they are marked D5. The others a
 | `operationsCaller`          | Operations caller          | Showcaller            | Responsable de llamados       | Quien llama el show            | Proposed |
 | `partner`                   | Partner                    | Sponsor               | Socio                         | Patrocinador                   | Proposed |
 | `partnership`               | Partnership                | Sponsorship           | Alianza                       | Patrocinio                     | Proposed |
-| `preparation`               | Preparation                | Advancing             | Preparación                   | Coordinación previa            | Proposed |
+| `preparation`               | Preparation                | Advance               | Preparación                   | Coordinación previa            | Proposed |
 | `prepare`                   | Prepare                    | Advance               | Preparación                   | Avance                         | D5       |
 | `projectsGroup`             | Projects                   | Production            | Proyectos                     | Producción                     | D5       |
 | `projectType`               | Project type               | Event type            | Tipo de proyecto              | Tipo de evento                 | Proposed |
