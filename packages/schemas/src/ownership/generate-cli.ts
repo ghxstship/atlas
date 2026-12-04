@@ -17,10 +17,14 @@ import {
 /**
  * G1 ownership scan (release 6.0 plan). Builds packages/schemas/ownership.yaml from the working tree (main) and
  * from every local pl-* branch, read with `git show` and never checked out.
- *   generate-cli.ts                 writes ownership.yaml
+ *   generate-cli.ts                 writes ownership.yaml from the current pl-* heads
  *   generate-cli.ts --check         exits 1 when ownership.yaml is out of date
  *   generate-cli.ts --base <ref>    the ref each branch is diffed against (default origin/main)
  * Attempt branches (`*-attempt-*`) are left out, as G36 counts them apart.
+ *
+ * --check reads the branches at the commits the file's own `basis` records, not at their current heads, so it is
+ * deterministic while the 5.0 conductor keeps moving the pl-* branches: it fails only when the tree or the rules
+ * changed. It needs those commits in the local repository and fails, naming the first one, when one is missing.
  */
 const repoRoot = fileURLToPath(new URL("../../../../", import.meta.url));
 const args = process.argv.slice(2);
@@ -35,12 +39,45 @@ const catalog = new Catalog();
 const main = treeFiles(repoRoot);
 catalog.add(main);
 
-const branches = git("for-each-ref", "--format=%(refname:short)", "refs/heads/pl-*")
-  .split("\n")
+const target = `${repoRoot}${OWNERSHIP_PATH}`;
+let current: string;
+try {
+  current = readFileSync(target, "utf8");
+} catch {
+  current = "";
+}
+/** In check mode, the basis the file records: the branches and their commits, and the base commit. */
+const pinned: Basis | null =
+  check && current !== "" ? ((parse(current) as { basis?: Basis }).basis ?? null) : null;
+const resolves = (rev: string): boolean => {
+  try {
+    git("rev-parse", "--verify", "--quiet", `${rev}^{commit}`);
+    return true;
+  } catch {
+    return false;
+  }
+};
+if (pinned) {
+  for (const rev of [pinned.origin_main, ...Object.values(pinned.branches)]) {
+    if (!resolves(rev)) {
+      console.error(
+        `${OWNERSHIP_PATH}: basis commit ${rev} is not in this repository; fetch the pl-* branches.`,
+      );
+      process.exit(1);
+    }
+  }
+}
+const diffBase = pinned ? pinned.origin_main : baseRef;
+
+const branches = (
+  pinned
+    ? [...Object.keys(pinned.branches), ...Object.keys(pinned.excluded_branches ?? {})]
+    : git("for-each-ref", "--format=%(refname:short)", "refs/heads/pl-*").split("\n")
+)
   .filter(Boolean)
   .sort();
 const basis: Basis = {
-  origin_main: git("rev-parse", "--short=9", baseRef).trim(),
+  origin_main: pinned ? pinned.origin_main : git("rev-parse", "--short=9", baseRef).trim(),
   main: `working tree, last migration ${
     main.files
       .map((f) => f.path)
@@ -60,13 +97,13 @@ for (const branch of branches) {
     basis.excluded_branches[branch] = "attempt branch; G36 counts it apart";
     continue;
   }
-  const sha = git("rev-parse", "--short=9", branch).trim();
+  const sha = pinned?.branches[branch] ?? git("rev-parse", "--short=9", branch).trim();
   basis.branches[branch] = sha;
   const files: SourceFiles["files"] = git(
     "diff",
     "--name-status",
     "--no-renames",
-    `${baseRef}...${branch}`,
+    `${diffBase}...${sha}`,
   )
     .split("\n")
     .map((line) => {
@@ -86,13 +123,6 @@ const seed = parse(readFileSync(`${repoRoot}${SEED_PATH}`, "utf8")) as Seed;
 const g36 = parse(readFileSync(`${repoRoot}${G36_PATH}`, "utf8")) as G36Audit;
 const entries = classify({ catalog, seed, g36 });
 
-const target = `${repoRoot}${OWNERSHIP_PATH}`;
-let current: string;
-try {
-  current = readFileSync(target, "utf8");
-} catch {
-  current = "";
-}
 const previousReadOn = /^read_on: "?([0-9-]+)"?$/m.exec(current)?.[1];
 const readOn = check && previousReadOn ? previousReadOn : new Date().toISOString().slice(0, 10);
 const generated = await format(renderOwnership(entries, basis, readOn), {
