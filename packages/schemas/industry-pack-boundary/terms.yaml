@@ -1,0 +1,368 @@
+# Industry pack boundary: the term registry (ADR 0170, release 6.0 plan sections 3.0, 4.1 and 4.2,
+# work package G5).
+#
+# This file lists the live-events words that must not appear in core: every `packages/*` workspace,
+# the four apps, `canon/import`, `supabase/functions`, `supabase/seeds`, core catalogs, help, email,
+# sitemaps and the `packages/schemas` registries. Gate B1 (`pnpm lint:industry-pack-boundary`, G6)
+# and gate B2 (`industry_pack_boundary.test.sql`, G15) read it. Names frozen in API v1 stay, and are
+# listed with a neutral meaning in wire-allowlist.yaml next to this file. This directory is the
+# definition of the boundary, so the gates do not scan it.
+#
+# How a name or a string is checked
+#   identifier  Names of tables, columns, enums, functions, cron jobs, codes, variables, keys and
+#               paths. A name is first put in snake form: camelCase and PascalCase are split at each
+#               capital, every run of other characters (`-`, `.`, `/`, `:`, spaces) becomes `_`, and
+#               the result is lower case. `runOfShow`, `run-of-show` and `app.run_of_show` all read
+#               `run_of_show`. The pattern then runs on the snake form.
+#   text        Words in string literals, catalogs, help, email, comments and check constraints. The
+#               pattern runs case-insensitively on the text as written.
+#   exclude     A hit that lies inside a match of an exclude pattern of the same kind is not a hit.
+#               Excludes keep the generic senses of a word out (cash advance, production environment,
+#               API credentials). An exclude with `case: sensitive` matches only as written.
+#
+# Fields of a term
+#   code:        snake_case id of the term, unique
+#   words:       the words the term covers, for reports and docs
+#   term_key:    the key in packages/i18n/terms (G2) whose events value is this word and whose core value
+#                replaces it, or null when no term token replaces it (the concept moves to the pack)
+#   identifier:  pattern on the snake form of a name
+#   text:        pattern on text
+#   identifier_exclude, text_exclude: optional excludes
+#
+# The word "event" is not a term: the occasion rule below decides when it names the occasion. The word
+# "pack" is checked by the naming rule below (plan section 3.0).
+#
+# Every G2 term key is either named by a term (or the occasion rule) here or listed under
+# unregistered_term_keys with the reason. test/industry-pack-boundary checks this file, the fixtures of
+# the plan, and that no core word of G2 matches any pattern.
+
+version: 1
+
+terms:
+  - code: show
+    words: [show, shows]
+    term_key: operate
+    # Only the noun: `showModal`, `showDetails` and "Show more" are the generic verb. A whole text that
+    # reads "Show" is the act label (nav, phases); the few Show and Hide toggles are classified by G1.
+    identifier: "(^|_)(shows|show_(date|dates|night|nights|time|times|file|files|flow|flows|call|calls|cue|cues|channel|channels|report|reports|settlement|settlements|project|projects|state|states|ops|run|runs))(_|$)|^(p_|v_)show(_|$)"
+    identifier_exclude:
+      - "(^|_)no_shows?(_|$)"
+    text: '^shows?$|\bshows\b|\b(the|a|this|that|each|every|per|your|our|next|last|tonight''s|today''s)\s+show\b|\bshow\s+(date|night|time|file|flow|call|cue|report|settlement|ops|run)s?\b'
+    text_exclude:
+      - '\bno[- ]shows?\b'
+      - '\bshows\s+(the|a|an|all|only|how|what|when|where|which|who|whether|your|you|up|it|its|them|this|that|these|those|each|every|no|more|less|here|below|above|one|two|in|on|at|as|for|if|any|some)\b'
+
+  - code: show_day
+    words: [show day]
+    term_key: operatingDay
+    identifier: "(^|_)show_?days?(_|$)"
+    text: '\bshow[- ]?days?\b'
+
+  - code: advance
+    words: [advance, advancing]
+    term_key: prepare
+    identifier: "(^|_)(adv|advances?|advancing)(_|$)"
+    identifier_exclude:
+      - "(^|_)(cash|salary|pay|payment|per_diem|wage)_advances?(_|$)"
+      - "(^|_)advance_(payment|payments|notice|booking|bookings)(_|$)"
+    text: '\b(advances?|advancing)\b'
+    text_exclude:
+      - '\bin advance\b'
+      - '\badvance (notice|payment|payments|booking|bookings)\b'
+      - '\b(cash|salary|pay|payment|per diem|wage) advances?\b'
+      - '\b(advances?|advancing) (to|past|through|beyond)\b'
+
+  - code: rider
+    words: [rider]
+    term_key: requirements
+    identifier: "(^|_)riders?(_|$)"
+    text: '\briders?\b'
+
+  - code: tech_pack
+    words: [tech pack]
+    # A tech pack is a kind of requirements document; the term requirements reads Rider.
+    term_key: null
+    identifier: "(^|_)tech_?packs?(_|$)"
+    text: '\btech[- ]?packs?\b'
+
+  - code: venue
+    words: [venue]
+    term_key: site
+    identifier: "(^|_)venues?(_|$)"
+    text: '\bvenues?\b'
+
+  - code: crew
+    words: [crew, crewing]
+    term_key: workforce
+    identifier: "(^|_)(crews?|crewing|crewed)(_|$)"
+    text: '\b(crews?|crewing|crewed)\b'
+
+  - code: stage
+    words: [stage, stagehand, backstage]
+    term_key: workArea
+    identifier: "(^|_)(stages?|stagehands?|backstage|onstage|offstage)(_|$)"
+    identifier_exclude:
+      - "(^|_)(release|funnel|pipeline|deal|workflow|approval|review|sales|lifecycle|rollout|build|deploy|migration|product_funnel)_stages?(_|$)"
+      - "(^|_)stages?_(of|order|index|number|count)(_|$)"
+    text: '\b(stages?|stagehands?|backstage|onstage|offstage)\b'
+    text_exclude:
+      - '\bstages? of\b'
+      - '\b(pipeline|deal|funnel|release|approval|review|workflow|sales|current|next|previous|first|second|third|final|early|earlier|late|later|this|that|any|each|every|which|what) stages?\b'
+      - '\bstages? \d'
+
+  - code: artist
+    words: [artist]
+    term_key: contributor
+    identifier: "(^|_)artists?(_|$)"
+    text: '\bartists?\b'
+
+  - code: sponsor
+    words: [sponsor, sponsorship]
+    term_key: partner
+    identifier: "(^|_)(sponsors?|sponsorships?|sponsored)(_|$)"
+    text: '\b(sponsors?|sponsorships?|sponsored)\b'
+
+  - code: promoter
+    words: [promoter]
+    term_key: client
+    identifier: "(^|_)promoters?(_|$)"
+    text: '\bpromoters?\b'
+
+  - code: guest_list
+    words: [guest list]
+    term_key: accessList
+    identifier: "(^|_)guest_?lists?(_|$)"
+    text: '\bguest[- ]?lists?\b'
+
+  - code: beo
+    words: [BEO, banquet event order]
+    term_key: serviceOrder
+    identifier: "(^|_)(beos?|banquet_event_orders?)(_|$)"
+    text: '\b(beos?|banquet event orders?)\b'
+
+  - code: load_in
+    words: [load-in]
+    term_key: moveIn
+    identifier: "(^|_)load_?ins?(_|$)"
+    # "load in the background" is the generic verb, so the text pattern needs the hyphen or one word.
+    text: '\bload-?ins?\b'
+
+  - code: load_out
+    words: [load-out]
+    term_key: moveOut
+    identifier: "(^|_)load_?outs?(_|$)"
+    text: '\bload[- ]?outs?\b'
+
+  - code: settlement
+    words: [settlement]
+    term_key: closeout
+    identifier: "(^|_)settlements?(_|$)"
+    identifier_exclude:
+      - "(^|_)(payment|card|stripe|payout|bank|net)_settlements?(_|$)"
+    text: '\bsettlements?\b'
+    text_exclude:
+      - '\b(payment|card|stripe|payout|bank|net) settlements?\b'
+
+  - code: run_of_show
+    words: [run of show]
+    term_key: runSheet
+    identifier: "(^|_)runs?_of_shows?(_|$)"
+    text: '\bruns? of shows?\b'
+
+  - code: day_sheet
+    words: [day sheet]
+    term_key: daySheet
+    identifier: "(^|_)day_?sheets?(_|$)"
+    text: '\bday[- ]?sheets?\b'
+
+  - code: call_sheet
+    words: [call sheet]
+    term_key: callSheet
+    identifier: "(^|_)call_?sheets?(_|$)"
+    text: '\bcall[- ]?sheets?\b'
+
+  - code: catering
+    words: [catering, caterer]
+    term_key: meals
+    identifier: "(^|_)(catering|caterers?)(_|$)"
+    text: '\b(catering|caterers?)\b'
+
+  - code: showcaller
+    words: [showcaller]
+    term_key: operationsCaller
+    identifier: "(^|_)(show_?callers?|show_?calling)(_|$)"
+    text: '\bshow[- ]?call(er|ers|ing)\b'
+
+  - code: credential
+    words: [credential, accreditation]
+    term_key: accessBadge
+    # Sign-in and integration credentials are the generic sense.
+    identifier: "(^|_)(credentials?|accreditations?)(_|$)"
+    identifier_exclude:
+      - "(^|_)(api|oauth|login|user|client|service|aws|db|database|smtp|webauthn|stored|provider|integration|connector|signing|sign_in|account)_credentials?(_|$)"
+      - "(^|_)credentials?_(json|file|provider|providers|store|secret|secrets|vault|rotation)(_|$)"
+    text: '\b(credentials?|accreditations?)\b'
+    text_exclude:
+      - '\b(api|oauth|login|sign[- ]in|account|client|service|integration|connector|stored|signing|invalid|wrong|your) credentials?\b'
+      - '\bcredentials? (for|to) (sign|log)\b'
+
+  - code: production
+    words: [production]
+    term_key: projectsGroup
+    identifier: "(^|_)productions?(_|$)"
+    identifier_exclude:
+      - "(^|_)(is_|non_|in_)?production_(env|environment|environments|mode|build|builds|url|urls|deploy|deployment|deployments|database|db|key|keys|server|servers|ref|origin|host|hosts|domain|domains|release|releases|secret|secrets|logs)(_|$)"
+    text: '\bproductions?\b'
+    text_exclude:
+      - '\b(in|to|on|into|from|for|of) production\b'
+      - '\bproduction (environment|environments|build|builds|mode|deploy|deployment|deployments|database|data|url|server|servers|traffic|key|keys|release|releases|ready|logs|incident|incidents|system|systems|use)\b'
+      - '\bnon-production\b'
+      - pattern: "^production$"
+        case: sensitive
+
+  - code: hospitality
+    words: [hospitality]
+    term_key: travelAndLodging
+    identifier: "(^|_)hospitality(_|$)"
+    text: '\bhospitality\b'
+
+  - code: dressing_room
+    words: [dressing room]
+    term_key: changingRoom
+    identifier: "(^|_)dressing_?rooms?(_|$)"
+    text: '\bdressing[- ]?rooms?\b'
+
+  - code: green_room
+    words: [green room]
+    term_key: holdingRoom
+    identifier: "(^|_)green_?rooms?(_|$)"
+    text: '\bgreen[- ]?rooms?\b'
+
+  - code: soundcheck
+    words: [soundcheck]
+    term_key: systemsCheck
+    identifier: "(^|_)sound_?checks?(_|$)"
+    text: '\bsound[- ]?checks?\b'
+
+  - code: set_time
+    words: [set time]
+    term_key: timeSlot
+    # `setTime` is a setter, so only the plural and the id read as the term.
+    identifier: "(^|_)set_times(_|$)|(^|_)set_time_ids?(_|$)"
+    text: '\bset[- ]times?\b'
+    text_exclude:
+      - '\bset times? (zone|zones|to|for|on)\b'
+
+  - code: proof_of_performance
+    words: [proof of performance]
+    term_key: proofOfDelivery
+    identifier: "(^|_)proofs?_of_performance(_|$)"
+    text: '\bproofs? of performance\b'
+
+  - code: rehearsal
+    words: [rehearsal]
+    term_key: trialRun
+    identifier: "(^|_)rehearsals?(_|$)"
+    text: '\brehearsals?\b'
+
+  - code: doors
+    words: [doors]
+    term_key: opening
+    identifier: "(^|_)doors(_|$)"
+    text: '\bdoors\b'
+
+  - code: backline
+    words: [backline]
+    term_key: null
+    identifier: "(^|_)backlines?(_|$)"
+    text: '\bbacklines?\b'
+
+  - code: setlist
+    words: [setlist]
+    term_key: null
+    # `setList` is a setter, so the name is one word.
+    identifier: "(^|_)setlists?(_|$)"
+    text: '\bset-?lists?\b'
+
+  - code: headliner
+    words: [headliner]
+    term_key: null
+    identifier: "(^|_)headliners?(_|$)"
+    text: '\bheadlin(er|ers|ing)\b'
+
+  - code: festival
+    words: [festival, concert]
+    term_key: null
+    identifier: "(^|_)(festivals?|concerts?)(_|$)"
+    text: '\b(festivals?|concerts?)\b'
+
+  - code: box_office
+    words: [box office]
+    term_key: null
+    identifier: "(^|_)box_?offices?(_|$)"
+    text: '\bbox[- ]?offices?\b'
+
+# G2 term keys that no term names, and why.
+unregistered_term_keys:
+  visitor: Its events word, Guest, is also the generic word for a visitor; the occasion it belongs to is caught by the terms around it.
+  teardown: Its events word, Strike, is also a generic word (strikethrough, strike a record); the Strike record kind is owned by events through G1.
+  workforceMember: Its events word, Crew member, is caught by the crew term.
+  contributorRepresentative: Its events word, Artist representative, is caught by the artist term.
+  partnership: Its events word, Sponsorship, is caught by the sponsor term.
+  preparation: Its events word, Advance, is caught by the advance term.
+  projectType: Its events word, Event type, is checked by the occasion rule, which names the term occasion.
+
+# The occasion rule for "event" (plan section 5, below the Wave 1 table). The bare word is also a
+# technical word (domain events, webhook events, `trigger_event_type`, `workforce_event_kind`,
+# `stakeholder_pack_events`, calendar and audit events), so it is not a term. Bare `event_type` is
+# technical too: `app.webhook_endpoint_events.event_type` is a foreign key to
+# `private.domain_event_types`, and `p_event_type` is a technical parameter.
+occasion_rule:
+  term_key: occasion
+  # Part 1: named objects, by qualified name.
+  named_objects:
+    tables:
+      - app.event_types
+      - app.event_project_profiles
+      - app.record_event
+    columns:
+      - app.projects.event_type_id
+      - app.projects.event_scale
+      - app.projects.event_audience
+    # Every column with a foreign key to one of these tables names the occasion. B2 finds them in the
+    # catalog.
+    foreign_key_targets:
+      - app.event_types
+    record_kinds:
+      - Event
+    enum_values:
+      - enum: app.cost_center_kind
+        value: Event
+  # Part 2: new identifiers that match this pattern, on the snake form, anchored at the start of the
+  # name so that a technical prefix (`domain_`, `trigger_`, `webhook_`) never matches. `type` is left
+  # out on purpose: a new name for an occasion type uses `project_type`, and a new technical name may
+  # use `event_type`.
+  identifier: "^(p_|v_|new_|old_)?event_(scale|audience|day|date|venue)s?(_|$)"
+  # In core catalogs, help and email every "event" or "events" word is flagged. Each hit is rewritten
+  # with a term token when it means the occasion, or listed by message key under technical_event_keys
+  # in wire-allowlist.yaml with its technical meaning.
+  text: '\bevents?\b'
+  text_scope: [core_catalogs, help, email]
+
+# The naming rule (plan section 3.0, decision D18). "Pack" already names stakeholder packs and Aurora
+# AI request packs, so a new identifier or core string never uses `pack` or `packs` as a word unless it
+# is part of one of the allowed forms below, an Aurora request pack string listed under
+# aurora_request_pack_strings in wire-allowlist.yaml, or the manifest file name `pack.yaml`.
+naming_rule:
+  code: industry_pack_naming
+  identifier: "(^|_)packs?(_|$)"
+  # `industry_pack`, `industry-pack` and `industryPack` all read `industry_pack` in snake form.
+  identifier_allowed:
+    - "(^|_)industry_packs?(_|$)"
+    - "(^|_)stakeholder_packs?(_|$)"
+  text: '\bpacks?\b'
+  text_allowed:
+    - '\bindustry packs?\b'
+    - '\bstakeholder packs?\b'
+  file_names:
+    - pack.yaml
