@@ -345,8 +345,9 @@ export function wireNames(allowlist: WireAllowlist): Set<string> {
 
 /**
  * The v1 enum values and tags written as display words (`Crew`, `Guest List`, `Load In`). They read
- * exactly like display text, so gate B1 accepts them only as a whole name or string in code and data,
- * never as text (JSX, catalogs, help, email) and never in UI markup files (TSX, JSX, Markdown, HTML).
+ * exactly like display text, so gate B1 accepts them only as a whole name or string in the code and
+ * data of the v1 surface (packages/api and the SDKs), never as text (JSX, catalogs, help, email) and
+ * never in UI markup files (TSX, JSX, Markdown, HTML).
  */
 export function wireValues(allowlist: WireAllowlist): Set<string> {
   return new Set(

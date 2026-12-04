@@ -569,12 +569,19 @@ export function isWireName(ctx: BoundaryContext, value: string): boolean {
   return wireRest(ctx, value) === "";
 }
 
+/** The packages that serve or call API v1 by its frozen names: the API itself and the two SDKs. */
+export const V1_SURFACE: RegExp = /^packages\/(api|sdk-ts|sdk-python)\//;
+
 /**
  * Whether a file may carry the display-form v1 values (`Crew`, `Guest List`) as whole names or
- * strings: code and data outside the text scopes, and not UI markup (TSX, JSX, Markdown, HTML).
+ * strings: code and data of the v1 surface ({@link V1_SURFACE}), outside the text scopes and not UI
+ * markup (TSX, JSX, Markdown, HTML). Anywhere else the same words are counted, as the wire allowlist
+ * accepts a listed name and flags the same word everywhere else (plan section 4.2, B1).
  */
 export function acceptsWireValues(path: string): boolean {
-  return textScopeOf(path) === null && !/\.(tsx|jsx|md|mdx|html)$/i.test(path);
+  return (
+    V1_SURFACE.test(path) && textScopeOf(path) === null && !/\.(tsx|jsx|md|mdx|html)$/i.test(path)
+  );
 }
 
 /** A string with no white space that reads as a name: a code, key, path, slug or one word. */
@@ -626,8 +633,8 @@ function textHits(ctx: BoundaryContext, value: string, place: TextPlace, out: Hi
  * The rules a token breaks, with the first match of each. The wire allowlist covers names and
  * strings outside a text scope only: a wire name breaks none, and after an allowlisted path prefix
  * the rest is checked. A display-form v1 value (`Crew`, `Guest List`) is accepted only as a whole
- * name or string where `wireValuesAccepted` (see {@link acceptsWireValues}). Text, and every token of a text
- * scope, is checked whatever the allowlist lists. A string that reads as a name is checked as a name,
+ * name or string where `wireValuesAccepted` (the v1 surface, see {@link acceptsWireValues}). Text,
+ * and every token of a text scope, is checked whatever the allowlist lists. A string that reads as a name is checked as a name,
  * and also as text when it starts with a capital or is one plain word in a text scope (so a catalog
  * key such as `clock.event` is a name, not text); other strings and text are checked as text. The
  * occasion text rule runs only in its text scope, and a locale pattern of it (es-US) only in a file
@@ -648,8 +655,8 @@ export function tokenRules(
   let value = token.value;
   const trimmed = value.trim();
   let wire = false;
-  // In UI markup a string that reads as display words (`Rider`, `Guest List`) is display text, even
-  // when a v1 schema or value has the same spelling.
+  // Off the v1 surface and in UI markup a string that reads as display words (`Rider`, `Guest List`)
+  // is display text, even when a v1 schema or value has the same spelling.
   const display =
     !wireValuesAccepted &&
     token.kind === "string" &&

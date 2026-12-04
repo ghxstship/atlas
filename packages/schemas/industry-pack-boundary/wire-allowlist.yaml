@@ -8,8 +8,10 @@
 #
 # Where gate B1 accepts a listed name: as a whole name or string in code and data, never as display
 # text (JSX text, catalog values and keys, help, email). A v1 enum value or tag written as display
-# words (`Crew`, `Guest List`, `Load In`) is accepted only in code and data that are not UI markup
-# (TSX, JSX, Markdown, HTML). After a listed path prefix (`/venues/...`) the rest of the path is checked.
+# words (`Crew`, `Guest List`, `Load In`) is accepted only in code and data of the v1 surface
+# (packages/api, packages/sdk-ts, packages/sdk-python) that are not UI markup (TSX, JSX, Markdown,
+# HTML); anywhere else it is counted. After a listed path prefix (`/venues/...`) the rest of the path
+# is checked.
 #
 # Lists
 #   properties:            v1 property names

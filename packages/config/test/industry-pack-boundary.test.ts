@@ -270,9 +270,24 @@ describe("rules of a token", () => {
       tokenRules(ctx, { kind: "string", value: "Crew" }, null, null, false).map(([r]) => r),
     ).toEqual(["crew"]);
     expect(acceptsWireValues("packages/api/src/app.ts")).toBe(true);
+    expect(acceptsWireValues("packages/sdk-ts/src/types.ts")).toBe(true);
+    expect(acceptsWireValues("packages/sdk-python/src/xos/models.py")).toBe(true);
+    expect(acceptsWireValues("apps/atlas/lib/labels.ts")).toBe(false);
+    expect(acceptsWireValues("packages/ia/src/nav.ts")).toBe(false);
     expect(acceptsWireValues("apps/atlas/components/nav.tsx")).toBe(false);
     expect(acceptsWireValues("packages/i18n/messages/en-US/nav.json")).toBe(false);
     expect(acceptsWireValues("apps/atlas/help/crew.md")).toBe(false);
+  });
+
+  it("counts display-form v1 values in code off the v1 surface", () => {
+    const code = scanFile(
+      ctx,
+      "apps/atlas/src/probe.ts",
+      'const label = "Venue"; const r = "Rider"; const k = "Guest List";',
+    );
+    expect(code.map((f) => f.rule).sort()).toEqual(["guest_list", "rider", "venue"]);
+    const api = scanFile(ctx, "packages/api/src/probe.ts", 'const k = "Guest List";');
+    expect(api).toEqual([]);
   });
 
   it("counts wire words used as display text in UI files and catalogs", () => {
@@ -444,6 +459,8 @@ describe("scanning files", () => {
       "supabase/seeds/demo.sql:2 occasion event_type_id",
       "supabase/seeds/demo.sql:2 rehearsal Rehearsal",
       "supabase/seeds/demo.sql:3 occasion app.projects.event_scale",
+      // A core seed that writes the v1 enum value `Catering` is off the v1 surface, so it counts.
+      "supabase/seeds/demo.sql:4 catering catering",
       "supabase/seeds/demo.sql:4 backline backline",
       "supabase/seeds/demo.sql:5 green_room green room",
       "supabase/templates/invite.html:4 occasion event",
