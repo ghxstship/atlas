@@ -210,7 +210,9 @@ const allowlistFileSchema = z.strictObject({
 export function parseWireAllowlist(text: string): WireAllowlist {
   const file = allowlistFileSchema.parse(parse(text));
   const problems: string[] = [];
-  const lists: Array<[string, readonly { name?: string; code?: string; key?: string }[]]> = [
+  const lists: Array<
+    [string, readonly { name?: string; code?: string; file?: string; key?: string }[]]
+  > = [
     ["properties", file.properties],
     ["paths", file.paths],
     ["phase_codes", file.phase_codes],
@@ -226,7 +228,8 @@ export function parseWireAllowlist(text: string): WireAllowlist {
   for (const [list, entries] of lists) {
     const seen = new Set<string>();
     for (const e of entries) {
-      const id = e.name ?? e.code ?? e.key ?? "";
+      // A message key is unique within its file: the same key in two locales is two entries.
+      const id = e.name ?? e.code ?? (e.file ? `${e.file} ${e.key ?? ""}` : (e.key ?? ""));
       if (seen.has(id)) problems.push(`${list}: ${id} is listed twice.`);
       seen.add(id);
     }
