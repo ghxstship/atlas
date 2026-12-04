@@ -361,8 +361,14 @@ naming_rule:
     - "(^|_)industry_packs?(_|$)"
     - "(^|_)stakeholder_packs?(_|$)"
   text: '\bpacks?\b'
+  # Text patterns also run on string literals and comments, where the hyphenated code names appear:
+  # the `-- industry-pack: core` migration header, `industry-pack:` help frontmatter, import
+  # specifiers such as `@xos/industry-pack-kit`, paths such as `industry-packs/events/pack.yaml`.
   text_allowed:
     - '\bindustry packs?\b'
     - '\bstakeholder packs?\b'
+    - '\bindustry-packs?\b'
+    - '\bstakeholder-packs?\b'
+    - '\bpack\.yaml\b'
   file_names:
     - pack.yaml

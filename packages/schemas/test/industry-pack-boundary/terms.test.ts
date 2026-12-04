@@ -313,7 +313,23 @@ describe("naming rule", () => {
     ]) {
       expect(namingHits(registry, name, "identifier"), name).toEqual([]);
     }
-    for (const text of ["Industry packs", "New stakeholder pack", "Packaging", "Advance packet"]) {
+    for (const text of [
+      "Industry packs",
+      "New stakeholder pack",
+      "Packaging",
+      "Advance packet",
+      "-- industry-pack: core",
+      "-- industry-pack: events",
+      "industry-pack: events",
+      "import { loadManifest } from '@xos/industry-pack-kit'",
+      "@xos/industry-pack-events",
+      "industry-packs/events/web",
+      "industry-packs/events/pack.yaml",
+      "app/[org]/(industry-pack-events)/page.tsx",
+      "stakeholder-pack",
+      "stakeholder-packs/links",
+      "Read pack.yaml first.",
+    ]) {
       expect(namingHits(registry, text, "text"), text).toEqual([]);
     }
   });
@@ -328,8 +344,16 @@ describe("naming rule", () => {
       "packId",
       "xos_queue_due_pack_schedules",
       "manifest/pack.json",
+      "packs/pack.yaml",
+      "industry-packs/events/packs/pack.yaml",
     ]) {
       expect(namingHits(registry, name, "identifier").length, name).toBe(1);
+    }
+    expect(namingHits(registry, "packs/pack.yaml", "identifier")).toEqual([
+      { rule: "industry_pack_naming", match: "packs", index: 0 },
+    ]);
+    for (const text of ["packs/pack.yaml", "Open the pack", "pack-events", "@xos/pack-kit"]) {
+      expect(namingHits(registry, text, "text").length, text).toBe(1);
     }
     expect(namingHits(registry, "Manage packs", "text").map((h) => h.match)).toEqual(["packs"]);
     expect(namingHits(registry, "Pack", "text").length).toBe(1);

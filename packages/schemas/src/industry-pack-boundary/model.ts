@@ -163,15 +163,18 @@ export function occasionTextHits(registry: TermRegistry, text: string): Hit[] {
 }
 
 /**
- * Naming rule hits: `pack` or `packs` as a word outside the allowed forms. A file name is allowed when
- * its base name is listed (`pack.yaml`).
+ * Naming rule hits: `pack` or `packs` as a word outside the allowed forms. A listed base name
+ * (`pack.yaml`) is allowed; the directories before it are still checked.
  */
 export function namingHits(registry: TermRegistry, input: string, kind: MatchKind): Hit[] {
   const rule = registry.naming;
   if (kind === "identifier") {
-    const base = input.split("/").at(-1) ?? input;
-    if (rule.fileNames.includes(base)) return [];
-    return hitsOf(rule.code, rule.identifier, rule.identifierAllowed, toSnakeName(input));
+    // A listed file name (`pack.yaml`) is allowed as the base name; the directories before it are
+    // still checked, so `packs/pack.yaml` fails on `packs`.
+    const slash = input.lastIndexOf("/");
+    const base = input.slice(slash + 1);
+    const subject = rule.fileNames.includes(base) ? input.slice(0, Math.max(slash, 0)) : input;
+    return hitsOf(rule.code, rule.identifier, rule.identifierAllowed, toSnakeName(subject));
   }
   return hitsOf(rule.code, rule.text, rule.textAllowed, input);
 }
