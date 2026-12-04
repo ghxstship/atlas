@@ -1,0 +1,220 @@
+# G1 seed: the mixed items of the measured map (docs/architecture/core-and-packs-map.md, section 1,
+# "Mixed items and their split"), with the objects each covers. The ownership scan
+# (packages/schemas/src/ownership) reads this file first: a listed object takes the item's class and split
+# before any term rule runs. Objects under `events` are the event part of an item and are owned by the pack.
+# Edit this file by hand; then run `pnpm --filter @xos/schemas generate:ownership`.
+version: 1
+items:
+  - id: M01
+    item: app.projects (0301 and 6260 additions)
+    split:
+      core: Core project with project_type_id, a phase set and a primary place.
+      events: event_type_id, event_scale and event_audience move to an events profile (app.event_project_profiles); the old columns stay, owned by events, until 6.1.
+    mixed:
+      tables: [app.projects]
+    events:
+      tables:
+        [
+          app.event_types,
+          app.event_type_document_requirements,
+          app.event_type_fields,
+          app.event_type_templates,
+        ]
+  - id: M02
+    item: app.scope_nodes, enum scope_kind (0301)
+    split:
+      core: Core scope tree.
+      events: Node kinds (Engagement Root, Standing Venue, Show) become a pack-seeded lookup.
+    mixed:
+      tables: [app.scope_nodes]
+      types: [app.scope_kind]
+  - id: M03
+    item: app.records, xpms.dim_record_kind and dim_record_subtype (0310, 0311, 0150)
+    split:
+      core: Core record spine and generic kinds; industry_pack_code on kinds and subtypes.
+      events: record_rehearsal, record_strike and record_event, and the event kinds and subtypes, go to events.
+    mixed:
+      tables: [app.records, xpms.dim_record_kind, xpms.dim_record_subtype]
+    events:
+      tables: [app.record_rehearsal, app.record_strike, app.record_event]
+  - id: M04
+    item: app.project_days, enum project_day_type (6200)
+    split:
+      core: Core day table.
+      events: Day types (Load In, Show, Load Out, Rehearsal) become pack-seeded lookup values.
+    mixed:
+      tables: [app.project_days]
+      types: [app.project_day_type]
+  - id: M05
+    item: "Places: venues, spaces, venue_levels, zones, place_specs, space_bookings, signs, site_plans"
+    split:
+      core: Core places (sites, spaces, levels, zones, bookings, signs, site plans).
+      events: Rigging and dock specs, booking purposes and sponsor signage go to events (app.place_event_specs, lookups).
+    mixed:
+      tables:
+        [
+          app.venues,
+          app.spaces,
+          app.venue_levels,
+          app.zones,
+          app.place_specs,
+          app.space_bookings,
+          app.signs,
+          app.site_plans,
+          app.site_plan_pins,
+          app.site_plan_shapes,
+        ]
+      types: [app.space_booking_purpose]
+  - id: M06
+    item: Engagements, engagement_documents, representations, enum external_role_type
+    split:
+      core: Core engagement machinery; roles and document kinds as lookups.
+      events: Artist, artist representative and sponsor roles and the artist wording go to events.
+    mixed:
+      tables:
+        [app.engagements, app.engagement_documents, app.representations, app.representation_scopes]
+      types: [app.external_role_type, app.engagement_document_kind, app.representation_scope]
+  - id: M07
+    item: Fulfilment, accommodation, transfers, travel, per diems, offering rules
+    split:
+      core: Core travel and lodging.
+      events: Catering, guest lists and BEO links go to events.
+    mixed:
+      tables:
+        [
+          app.fulfillments,
+          app.fulfillment_lines,
+          app.accommodation_blocks,
+          app.accommodation_assignments,
+          app.transfers,
+          app.transfer_passengers,
+          app.transfer_vehicles,
+          app.travel_segments,
+          app.per_diems,
+          app.offering_rules,
+        ]
+  - id: M08
+    item: Capability statements, documents and reconciliations
+    split:
+      core: Core requirement and capability engine.
+      events: Venue tech packs and rigging gates become events seed rows.
+    mixed:
+      tables:
+        [
+          app.capability_statements,
+          app.capability_documents,
+          app.reconciliations,
+          app.reconciliation_lines,
+        ]
+  - id: M09
+    item: Day sheets, call sheets, day templates (day_template_item_kind includes Cue)
+    split:
+      core: Core daily documents.
+      events: Item kinds such as Cue become pack item kinds.
+    mixed:
+      tables: [app.day_sheets, app.call_sheets, app.day_templates, app.day_template_items]
+      types: [app.day_template_item_kind]
+  - id: M10
+    item: "Operations safety: radio, emergency codes, crisis alerts, medical, weather (10 tables)"
+    split:
+      core: Core safety tables.
+      events: Event protocols and radio plans become events seed.
+    mixed:
+      tables:
+        [
+          app.radio_channels,
+          app.radio_channel_plan,
+          app.emergency_codes,
+          app.crisis_alerts,
+          app.medical_encounters,
+          app.weather_message_templates,
+          xpms.emergency_code,
+          xpms.emergency_protocol,
+          xpms.emergency_protocol_step,
+          xpms.std_radio_channel,
+        ]
+  - id: M11
+    item: Cost centers (cost_center_kind Event)
+    split:
+      core: A lookup with a neutral Project value (decision D9).
+      events: The Event value stays as the events code.
+    mixed:
+      tables: [app.cost_centers, xpms.dim_cost_center_template]
+      types: [app.cost_center_kind]
+  - id: M12
+    item: Groups, pools, local contacts, workforce events
+    split:
+      core: Core tables.
+      events: Event values are relabeled or move to lookups.
+    mixed:
+      tables:
+        [app.groups, app.talent_pools, app.pool_members, app.local_contacts, app.workforce_events]
+      types:
+        [
+          app.group_kind,
+          app.pool_kind,
+          app.local_contact_role,
+          app.local_contact_audience,
+          app.workforce_event_kind,
+        ]
+  - id: M13
+    item: Stakeholder packs, debriefs, measurements
+    split:
+      core: Core reporting.
+      events: Amplify metrics become events seed.
+    mixed:
+      tables:
+        [
+          app.stakeholder_packs,
+          app.project_debriefs,
+          app.project_measurements,
+          private.measurement_metrics,
+        ]
+  - id: M14
+    item: capability_modules, org_module_states, plan_feature_code, nav_group, product_funnels
+    split:
+      core: The industry pack registry; every module belongs to a pack or to core.
+      events: Event modules (advancing, show, hospitality, credentials) and the plan features that name them belong to events.
+    mixed:
+      tables:
+        [
+          app.capability_modules,
+          app.org_module_states,
+          private.plan_features,
+          private.product_funnels,
+        ]
+      types: [app.plan_feature_code, app.nav_group]
+  - id: M15
+    item: "Gates: dim_phase, dim_act, dim_gate_criterion, gate_evidence, pass_gate"
+    split:
+      core: Core gate engine and the neutral core phase set (decision D8).
+      events: The XPMS phase set, acts and gate criteria are tagged events.
+    mixed:
+      tables: [xpms.dim_phase, xpms.dim_act, xpms.dim_gate_criterion, app.gate_evidence]
+      functions: [app.pass_gate]
+  - id: M16
+    item: dim_department, dim_discipline, role, dim_tier, elements and price bands
+    split:
+      core: Core keeps the dimension shapes and machinery; industry_pack_code on each dimension.
+      events: The seeded event rows are tagged events.
+    mixed:
+      tables:
+        [
+          xpms.dim_department,
+          xpms.dim_discipline,
+          xpms.role,
+          xpms.dim_tier,
+          xpms.elements,
+          xpms.element_price_bands,
+        ]
+# Reviewed exceptions to the term rules: objects whose words match a term without meaning it.
+# Each needs a reason; a mixed override also needs its split.
+overrides:
+  - kind: table
+    id: app.airports
+    class: core
+    reason: Its seed rows are airport and place names (Show Low, Abraham Bay Settlement), not event terms.
+  - kind: function
+    id: private.advance_shift_offer_waves
+    class: core
+    reason: "Advance is a verb here: the function moves shift offer waves forward (pl-49)."
