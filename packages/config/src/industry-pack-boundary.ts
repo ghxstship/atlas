@@ -71,7 +71,17 @@ export const LAST_RELEASED_MIGRATION = 904190999;
 export const EXEMPT_PATHS: ReadonlyArray<{ readonly pattern: RegExp; readonly reason: string }> = [
   {
     pattern: /^packages\/schemas\/industry-pack-boundary\//,
-    reason: "The definition of the boundary: terms.yaml, wire-allowlist.yaml and baseline.json.",
+    reason:
+      "The definition of the boundary: terms.yaml, wire-allowlist.yaml, baseline.json, ownership-seed.yaml and pl-enum-audit.yaml.",
+  },
+  {
+    pattern: /(^|\/)pl-enum-audit\.(yaml|test\.ts)$/,
+    reason: "The audit of the post-launch enum values, which quotes the values it audits.",
+  },
+  {
+    pattern: /^packages\/schemas\/ownership\.yaml$/,
+    reason:
+      "The G1 register of every object by its name today; it lists the old names on purpose, and each object is counted where it is defined.",
   },
   {
     pattern: /^packages\/schemas\/(src|test)\/industry-pack-boundary\//,
