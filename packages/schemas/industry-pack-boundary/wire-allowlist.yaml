@@ -328,6 +328,15 @@ v1_enum_values:
   - name: Crew Call
     schemas: [WorkforceEvent, WorkforceEventCreate, WorkforceEventUpdate]
     meaning: A workforce event kind for the time the workforce reports (core term workforce).
+  - name: Cues
+    schemas:
+      [
+        CalendarFeedConfiguration,
+        CalendarFeedConfigureRequest,
+        PersonCalendarFeedConfiguration,
+        PersonCalendarFeedConfigureRequest,
+      ]
+    meaning: The calendar feed section that lists timed steps of a run sheet.
 
 domain_event_codes: []
 

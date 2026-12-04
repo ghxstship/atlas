@@ -104,8 +104,10 @@ terms:
     identifier_exclude:
       - "(^|_)(release|funnel|pipeline|deal|workflow|approval|review|sales|lifecycle|rollout|build|deploy|migration|product_funnel)_stages?(_|$)"
       - "(^|_)stages?_(of|order|index|number|count)(_|$)"
+      - "(^|_)stage_?plots?(_|$)"
     text: '\b(stages?|stagehands?|backstage|onstage|offstage)\b'
     text_exclude:
+      - '\bstage[- ]plots?\b'
       - '\bstages? of\b'
       - '\b(pipeline|deal|funnel|release|approval|review|workflow|sales|current|next|previous|first|second|third|final|early|earlier|late|later|this|that|any|each|every|which|what) stages?\b'
       - '\bstages? \d'
@@ -199,7 +201,7 @@ terms:
     # Sign-in and integration credentials are the generic sense.
     identifier: "(^|_)(credentials?|accreditations?)(_|$)"
     identifier_exclude:
-      - "(^|_)(api|oauth|login|user|client|service|aws|db|database|smtp|webauthn|stored|provider|integration|connector|signing|sign_in|account)_credentials?(_|$)"
+      - "(^|_)(api|oauth|login|user|client|service|aws|db|database|smtp|webauthn|passkey|stored|provider|integration|connector|signing|sign_in|account|warehouse)_credentials?(_|$)"
       - "(^|_)credentials?_(json|file|provider|providers|store|secret|secrets|vault|rotation)(_|$)"
     text: '\b(credentials?|accreditations?)\b'
     text_exclude:
@@ -301,6 +303,69 @@ terms:
     term_key: null
     identifier: "(^|_)box_?offices?(_|$)"
     text: '\bbox[- ]?offices?\b'
+
+  # The terms below were added by the G1 follow-up, so that the ownership scan reads only this file.
+  # They are words the scan classified with that the registry did not have yet; none has a G2 term key,
+  # because each concept moves to the pack.
+  - code: show_stop
+    words: [show stop]
+    term_key: null
+    identifier: "(^|_)show_?stops?(_|$)"
+    text: '\bshow[- ]?stops?\b'
+
+  - code: cue
+    words: [cue]
+    term_key: null
+    identifier: "(^|_)cues?(_|$)"
+    text: '\bcues?\b'
+
+  - code: stage_plot
+    words: [stage plot]
+    term_key: null
+    identifier: "(^|_)stage_?plots?(_|$)"
+    text: '\bstage[- ]?plots?\b'
+
+  - code: prompter
+    words: [prompter]
+    term_key: null
+    identifier: "(^|_)prompters?(_|$)"
+    text: '\bprompters?\b'
+
+  - code: rigging
+    words: [rigging]
+    term_key: null
+    identifier: "(^|_)rigging(_|$)"
+    text: '\brigging\b'
+
+  - code: performer
+    words: [performer]
+    term_key: null
+    identifier: "(^|_)performers?(_|$)"
+    text: '\bperformers?\b'
+
+  - code: touring
+    words: [touring, tour book]
+    term_key: null
+    identifier: "(^|_)(touring|tour_?books?)(_|$)"
+    text: '\b(touring|tour[- ]?books?)\b'
+
+  - code: wristband
+    words: [wristband]
+    term_key: null
+    identifier: "(^|_)wristbands?(_|$)"
+    text: '\bwristbands?\b'
+
+  - code: ticketing
+    words: [ticketing]
+    term_key: null
+    identifier: "(^|_)ticketing(_|$)"
+    text: '\bticketing\b'
+
+  - code: changeover
+    words: [changeover]
+    term_key: null
+    identifier: "(^|_)changeovers?(_|$)"
+    text: '\bchange-?overs?\b'
 
 # G2 term keys that no term names, and why.
 unregistered_term_keys:
