@@ -24,7 +24,7 @@
     "format:check": "prettier --check . '!.claude/**'",
     "guard:finish": "node --experimental-strip-types --no-warnings packages/config/src/finish-guard-cli.ts",
     "lint:industry-pack-boundary": "node --experimental-strip-types --no-warnings packages/config/src/industry-pack-boundary-cli.ts",
-    "verify": "pnpm format:check && pnpm guard:finish && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+    "verify": "pnpm format:check && pnpm guard:finish && pnpm lint && pnpm lint:industry-pack-boundary && pnpm typecheck && pnpm test && pnpm build"
   },
   "devDependencies": {
     "@xos/config": "workspace:*",

@@ -30,6 +30,8 @@ jobs:
       - run: pnpm format:check
       - run: pnpm guard:finish
       - run: pnpm lint
+      # Gate B1 (release 6.0 plan section 4.2): report mode with a ratchet from 4.21; a rise fails.
+      - run: pnpm lint:industry-pack-boundary
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
