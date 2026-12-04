@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
+  FOUNDATION_MIGRATIONS,
   bandProblems,
   isFoundation,
   isOpenBand,
@@ -80,7 +81,8 @@ describe("the repository's migrations (ADR 0022)", () => {
         `${problems.length} migrations break the 6.0 numbering:\n  ${problems.join("\n  ")}`,
       );
     }
-    // Report mode: blocking from the foundation (G56), which lists its own block 00 migrations.
+    // Report mode until the foundation (G56) lists its own block 00 migrations; blocking from then.
+    if (FOUNDATION_MIGRATIONS.length > 0) expect(problems).toEqual([]);
   });
 });
 

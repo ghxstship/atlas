@@ -107,7 +107,7 @@ export function isFoundation(parsed: MigrationNumber): boolean {
 
 /**
  * The 905 block 00 migrations of the 6.0 foundation, by base name. G56 lists them when it lands; no other migration
- * takes the block.
+ * takes the block. Once the list is not empty, the band checks of gate B9 block instead of report.
  */
 export const FOUNDATION_MIGRATIONS: readonly string[] = [];
 
