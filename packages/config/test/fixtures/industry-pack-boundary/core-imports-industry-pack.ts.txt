@@ -1,0 +1,17 @@
+// A core module that reaches the fixture industry pack seven ways. Gate B3 refuses each one.
+import { alphaPanel } from "@xos/industry-pack-fixture";
+import type { AlphaRecord } from "@xos/industry-pack-fixture/data";
+export { alphaTerms } from "../../../industry-packs/fixture/messages/terms";
+export * from "industry-packs/fixture/web";
+import alphaNav = require("~/industry-packs/fixture/nav");
+
+const alphaItems = await import("@xos/industry-pack-fixture/items");
+type AlphaCatalog = typeof import("@xos/industry-pack-fixture/catalog");
+
+// Allowed: the kit registry, core packages and neutral relative paths.
+import { industryPackRegistry } from "@xos/industry-pack-kit";
+import { lookupValues } from "@xos/data";
+import { neutral } from "./industry-pack-registry";
+
+export { alphaItems, alphaNav, alphaPanel, industryPackRegistry, lookupValues, neutral };
+export type { AlphaCatalog, AlphaRecord };
