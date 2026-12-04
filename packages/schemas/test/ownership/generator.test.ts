@@ -17,7 +17,14 @@ import {
   parseSitemap,
   routeOfFile,
 } from "../../src/ownership/surfaces.ts";
-import { findTerms, isOccasion, words } from "../../src/ownership/terms.ts";
+import {
+  isOccasion,
+  MIXED_TERM_CODES,
+  nameTerms,
+  termLexicon,
+  textTerms,
+  valueTerms,
+} from "../../src/ownership/terms.ts";
 
 /** G1 generator test: the scan registers every catalog object exactly once, and its rules classify as documented. */
 
@@ -492,19 +499,31 @@ describe("ownership readers", () => {
     expect(isCatalogPath("packages/api/src/index.ts")).toBe(false);
   });
 
-  it("matches terms as words, with unless words and the occasion rule", () => {
-    expect(words("runsOfShow guest-lists")).toEqual(["run", "of", "show", "guest", "list"]);
-    expect(findTerms("app.run_of_show").map((t) => t.term)).toEqual(["run of show"]);
-    expect(findTerms("shift_no_shows")).toEqual([]);
-    expect(findTerms("credential_kind", "app.integration_connections")).toEqual([]);
-    expect(findTerms("credential_kind").map((t) => t.term)).toEqual(["credential"]);
-    expect(findTerms("Book in advance")).toEqual([]);
-    expect(findTerms("categories").length).toBe(0);
+  it("reads its terms from the G5 registry, with context excludes and the occasion rule", () => {
+    const { registry } = termLexicon();
+    const codes = new Set(registry.terms.map((t) => t.code));
+    for (const code of MIXED_TERM_CODES) expect(codes.has(code), code).toBe(true);
+    expect(nameTerms("app.run_of_show").map((t) => t.term)).toEqual(["run_of_show"]);
+    expect(nameTerms("runsOfShow").map((t) => t.term)).toEqual(["run_of_show"]);
+    expect(nameTerms("shift_no_shows")).toEqual([]);
+    expect(nameTerms("credential_kind", "integration_connections")).toEqual([]);
+    expect(nameTerms("credential_kind")).toEqual([
+      { term: "credential", strength: "mixed", core: "access badge" },
+    ]);
+    expect(nameTerms("rider_items")[0]?.strength).toBe("events");
+    expect(valueTerms("Book in advance")).toEqual([]);
+    expect(textTerms("Book in advance")).toEqual([]);
+    expect(valueTerms("Load In").map((t) => t.term)).toEqual(["load_in"]);
+    expect(valueTerms("Show").map((t) => t.term)).toEqual(["show"]);
+    expect(textTerms("Show more")).toEqual([]);
+    expect(nameTerms("categories")).toEqual([]);
     expect(isOccasion("event_scale")).toBe(true);
     expect(isOccasion("p_event_audience")).toBe(true);
     expect(isOccasion("domain_event_type")).toBe(false);
     expect(isOccasion("event_type")).toBe(false);
     expect(isOccasion("event_types", "app.event_types")).toBe(true);
+    expect(isOccasion("event_type_id", "app.days.event_type_id", "app.event_types")).toBe(true);
+    expect(isOccasion("event_type_id", "app.days.event_type_id")).toBe(false);
     expect(scalar("app.x")).toBe("app.x");
     expect(scalar("yes")).toBe('"yes"');
     expect(scalar("a b")).toBe('"a b"');

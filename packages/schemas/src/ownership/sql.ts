@@ -5,7 +5,8 @@
  */
 export const DB_SCHEMAS = ["app", "private", "xpms", "api_public"] as const;
 
-export type Column = { name: string; type: string };
+/** A column; `references` is the table its inline foreign key names, when it has one. */
+export type Column = { name: string; type: string; references?: string };
 export type TableFact = { id: string; columns: Column[]; literals: string[] };
 export type ColumnAdd = { table: string; columns: Column[]; literals: string[] };
 export type EnumFact = { id: string; values: string[]; composite?: true };
@@ -153,7 +154,13 @@ function columnOf(item: string): Column | null {
   if (CONSTRAINT_START.test(item)) return null;
   const m = /^"?([a-z_][a-z0-9_]*)"?\s+("?[a-z_][a-z0-9_.]*"?(?:\s*\[\])?)/i.exec(item);
   if (!m) return null;
-  return { name: g(m, 1).toLowerCase(), type: g(m, 2).replaceAll('"', "").toLowerCase() };
+  const column: Column = {
+    name: g(m, 1).toLowerCase(),
+    type: g(m, 2).replaceAll('"', "").toLowerCase(),
+  };
+  const ref = /\breferences\s+"?([a-z_][a-z0-9_]*)"?\s*\.\s*"?([a-z_][a-z0-9_]*)"?/i.exec(item);
+  if (ref) column.references = qid(ref);
+  return column;
 }
 
 /** Literals that carry meaning in a table body: checks and defaults, not comments. */
@@ -179,8 +186,28 @@ function functionBody(sql: string, from: number): { body: string; end: number } 
 }
 
 /** Removes COMMENT ON statements, whose text is prose, not values. */
-function withoutCommentStatements(sql: string): string {
+export function withoutCommentStatements(sql: string): string {
   return sql.replace(/\bcomment\s+on\s+[^;]*?\s+is\s+'(?:[^']|'')*'\s*;/gis, ";");
+}
+
+/** A function created in a migration: its id, argument list and body, and where its statement starts and ends. */
+export type FunctionSpan = { id: string; args: string; body: string; start: number; end: number };
+
+/** Every `create function` in SQL whose comments are already stripped, in order. */
+export function functionSpans(sql: string): FunctionSpan[] {
+  const spans: FunctionSpan[] = [];
+  const fn = new RegExp(
+    `\\bcreate\\s+(?:or\\s+replace\\s+)?function\\s+${SCHEMA}\\.${NAME}\\s*\\(`,
+    "gi",
+  );
+  for (let m = fn.exec(sql); m; m = fn.exec(sql)) {
+    const open = m.index + m[0].length - 1;
+    const args = balanced(sql, open);
+    const { body, end } = functionBody(sql, open + args.length + 2);
+    spans.push({ id: qid(m), args, body, start: m.index, end });
+    fn.lastIndex = end;
+  }
+  return spans;
 }
 
 export function parseMigration(source: string): MigrationFacts {
@@ -197,15 +224,7 @@ export function parseMigration(source: string): MigrationFacts {
 
   // Functions first, so their bodies can be masked before table and type statements are read.
   const masked: [number, number][] = [];
-  const fn = new RegExp(
-    `\\bcreate\\s+(?:or\\s+replace\\s+)?function\\s+${SCHEMA}\\.${NAME}\\s*\\(`,
-    "gi",
-  );
-  for (let m = fn.exec(sql); m; m = fn.exec(sql)) {
-    const id = qid(m);
-    const open = m.index + m[0].length - 1;
-    const args = balanced(sql, open);
-    const { body, end } = functionBody(sql, open + args.length + 2);
+  for (const { id, args, body, start, end } of functionSpans(sql)) {
     const params = splitTopLevel(args)
       .map((a) =>
         /^(?:(?:in|out|inout|variadic)\s+)?"?([a-z_][a-z0-9_]*)"?\s+\S/i
@@ -215,8 +234,7 @@ export function parseMigration(source: string): MigrationFacts {
       .filter((p): p is string => p !== undefined);
     facts.functions.push({ id, params, literals: literals(body) });
     facts.order.push({ op: "create", kind: "function", id });
-    masked.push([m.index, end]);
-    fn.lastIndex = end;
+    masked.push([start, end]);
   }
   let outside = "";
   let cursor = 0;
