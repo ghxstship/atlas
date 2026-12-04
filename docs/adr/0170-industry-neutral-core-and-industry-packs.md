@@ -7,7 +7,7 @@
 - Measured map: [`docs/architecture/core-and-packs-map.md`](../architecture/core-and-packs-map.md)
 - Addresses: RRR-243
 - Migrations: none in this record. The foundation takes 905 block 00 (`905000001` to `905000099`), the conversions take the 906 band (`90600BBSS`), and the contract step takes release 6.1 (`90601BBSS`), all in the nine-digit `9MMmmBBSS` form that `infra/db/src/migration-numbers.ts` enforces, as amended in ADR 0022 by the follow-on record
-- Follow-on records: 0171 to 0181 and an ADR 0022 amendment, listed in section 11 of the plan
+- Follow-on records: ADRs 0171 to 0181 (all Proposed) and an ADR 0022 amendment (Proposed), listed in section 11 of the plan
 
 ## Context
 
@@ -42,7 +42,7 @@ Each pack declares itself in `industry-packs/<code>/pack.yaml`: code, version, t
 
 Display words and wire words are separate. Core catalogs use term tokens (`{term:site}`, `{term:workforce}` and about 40 others, estimate), resolved per org in this order: an org override, then the org's primary pack, then core. With the events pack an org sees exactly today's words (Venue, Crew, Show, Advance). Without it, core shows neutral words.
 
-Wire words do not change. v1 paths, operationIds, schemas, properties and enum values stay byte-identical against the frozen digest. Where the database moves, v1 reads through compatibility views. Names such as `venue_id`, `home_venue_id`, `/venues`, `production_state`, phase code `ADV`, the Crew tag and the permission codes `advancing.*`, `show.*`, `hospitality.*` and `credentials.*` stay, each listed with a neutral meaning in a wire allowlist. The domain event codes and refusal rule codes of released objects are wire values too (webhook payloads, the event catalog and the `rule` field of 422 bodies); they stay, listed in the allowlist and owned by the pack of the table or function they belong to. Ownership of each operation by a pack is recorded in a sidecar, `packages/api/src/catalog/industry-packs.ts`, outside the digest. A v1 call to a pack operation for an org without the pack returns the existing module-disabled error. There is no v2 in 6.0.
+Wire words do not change. v1 paths, operationIds, schemas, properties and enum values stay byte-identical against the frozen digest. Where the database moves, v1 reads through compatibility views. Names such as `venue_id`, `home_venue_id`, `/venues`, `production_state`, phase code `ADV`, the Crew tag and the permission codes `advancing.*`, `show.*`, `hospitality.*` and `credentials.*` stay, each listed with a neutral meaning in a wire allowlist. The domain event codes and refusal rule codes of released objects are wire values too (webhook payloads, the event catalog and the `rule` field of 422 bodies); they stay, listed in the allowlist and owned by the pack of the table or function they belong to. Ownership of each operation by a pack is recorded in a sidecar, `packages/api/src/catalog/industry-packs.ts`, outside the digest. A v1 call to a pack operation for an org without the pack gets a response its operation already documents: an empty list, 404, or the 422 refusal `industry_pack_not_installed` (ADR 0179 D5; v1 has no module-disabled error). There is no v2 in 6.0.
 
 ### 4. What compliant means
 

@@ -30,11 +30,32 @@ Every v1 operation touched by a 906 migration (G19 to G24) has a fixture snapsho
 
 `packages/api/src/catalog/industry-packs.ts` maps every operationId to `core` or a pack code, outside the digest. The 193 event-shaped operations belong to `events`. The one new read operation of ADR 0173 (D3) is tagged `core`. The API docs and SDK reference group operations by pack from this file.
 
-### D5. Pack-off calls use the existing error
+### D5. Pack-off calls use the error each operation already documents
 
-A v1 call to a pack operation by an org without that pack returns the existing module-disabled error. No new error code is added.
+A v1 call to a pack operation by an org without that pack gets a response its operation already documents. No new error code, status or response component is added, so the frozen digest does not change.
 
-**Open point for the approval round.** The plan and ADR 0170 assume a module-disabled error already exists. While drafting this record, G4 found none: no such code in `packages/api/src` or in the migrations, and `app.org_module_states` is described in `0850_settings_persistence.sql` as a switch that removes a module from navigation, search and the command menu while its data stays. If G26 confirms there is no such error, the owner chooses between two options: (a) refuse with the existing 422 refusal that a database `XR001` already becomes (`refused("REFUSE", ...)` in `packages/api/src/problem.ts`), raised by `private.require_industry_pack` with a new `rule` value such as `industry_pack_not_installed` (the `rule` field is a free string, so a new value changes no frozen schema); or (b) add a new error code, which this record would then have to allow. Option (a) is recommended, because it keeps the documented error set of every frozen operation unchanged.
+There is no module-disabled error in v1 today. It was checked while drafting this record and again in review: no such code in `packages/api/src` or the migrations. `app.org_module_states` only hides a module from navigation, search and the command menu; its data stays reachable (`supabase/migrations/0850_settings_persistence.sql:993`). The plan and ADR 0170 assumed one existed; this section replaces that assumption.
+
+What v1 does today when a row is hidden or a rule refuses:
+
+- A row the caller may not see is always 404, never 403 (`packages/api/src/problem.ts:99-104`). A Postgres `42501` (insufficient privilege, including RLS) and PostgREST `PGRST116` (no row) both map to that 404 (`problem.ts:198-200`). Handlers that read one row turn a missing row into the same 404, for example `packages/api/src/handlers/projects.ts:176`.
+- A database refusal is SQLSTATE `XR001`, raised by `private.refuse(rule, message)` with the rule as the hint (`supabase/migrations/0200_platform_machinery.sql:77-85`). It maps to 422 `/problems/refused` with `refusal: "REFUSE"`, `reason` and `rule` (`problem.ts:131-141`, `problem.ts:192-196`). `rule` is a free string in the frozen `RefusalProblem` schema (`packages/schemas/src/common/envelope.ts:41-44`), so a new value changes no schema.
+- v1 has no 403 response. The shared problem responses are 400, 401, 404, 409, 412, 422, 428 and 429 (`packages/api/src/conventions/components.ts:184-193`), and the 404 text says a hidden resource is never 403 (`components.ts:239-240`).
+
+What the digest allows. Each operation object, with its `responses`, and each component are hashed (`packages/api/src/catalog/baseline.ts:25-26` and `35-53`). So a pack-off call may only use a status its operation already lists. The lists come from `packages/api/src/build/routes.ts`:
+
+| v1 operation kind                             | Documented problems                                                            | Pack-off response                                             |
+| --------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| list (GET collection)                         | 400, 401, 429 (`routes.ts:168`)                                                | 200 with an empty page: RLS on the pack table hides every row |
+| get                                           | 400, 401, 404, 429 (`routes.ts:188`)                                           | 404 not-found: the row is hidden                              |
+| update                                        | 400, 401, 404, 412, 422, 428, 429 (`routes.ts:241`)                            | 404 not-found: the row is hidden                              |
+| delete                                        | 401, 404, 422, 429 (`routes.ts:258`)                                           | 404 not-found: the row is hidden                              |
+| create                                        | 400, 401, 409, 422, 429 (`routes.ts:214`)                                      | 422 refusal, rule `industry_pack_not_installed`               |
+| action, collection or item scope (any method) | 400, 401, (404 for item scope), (409 for POST), 422, 429 (`routes.ts:304-306`) | 422 refusal, rule `industry_pack_not_installed`               |
+
+So reads behave exactly as a row the caller may not see does today, and writes and RPC actions are refused the way any rule refuses today. `private.require_industry_pack` raises `private.refuse('industry_pack_not_installed', ...)`. Pack RPCs call it first. Pack tables call it in a BEFORE INSERT trigger, because a create blocked only by an RLS `with check` raises `42501`, which maps to 404, a status create does not document; a BEFORE trigger runs before the `with check` and turns it into the documented 422. The rule code is neutral and owned by core with the function that raises it. The runtime checks only success statuses against the contract (`packages/api/src/runtime/mount.ts:387-389`), so the B7 and B12 tests, not the runtime, prove each pack-off response is one its operation documents.
+
+**Point for the owner to confirm.** This is the recommended behaviour (option (a) of the draft). The alternative, a new pack-not-installed code or a 403, adds a response component or changes the response list of frozen operations, so it fails gate 20 and would need corrections under ADR 0023. G24 builds the guard and B7 tests it; G26 records the rule code and the per-kind table in the API docs.
 
 ### D6. Domain event codes and refusal rule codes are wire values
 
@@ -56,7 +77,7 @@ The SDKs are regenerated with the v1 surface unchanged; the diff may show metada
 
 - **Retag frozen operations by pack.** A tag is part of the hashed operation object, so it fails gate 20 and both SDKs.
 - **A v2 in 6.0.** It doubles the contract surface in the same release as the split (ADR 0170).
-- **A new "pack not installed" error.** Existing clients already handle module-disabled; a new code would change the documented error set of frozen operations.
+- **A new "pack not installed" error or a 403.** v1 has no module-disabled error and no 403 response; adding either changes a hashed component or the response list of frozen operations, so it fails gate 20. Clients already handle the 404 and the 422 refusal of D5.
 - **Serve converted columns by changing v1 enum values to lookup codes.** Published enum values are part of the frozen schemas.
 
 ## Consequences
