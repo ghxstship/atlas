@@ -64,7 +64,7 @@ phase_codes:
 
 api_tags:
   - name: Crew
-    meaning: Workforce operations (core term workforce) - shifts, swaps, time entries, timesheets and time off. These operations are core.
+    meaning: Workforce operations (core term workforce) - shifts, swaps, time entries, timesheets and time off. Mixed (G1 register, map section 3) - core Workforce, events Crew.
   - name: Advancing
     meaning: Preparation operations (core term prepare). Owned by the events industry pack in catalog/industry-packs.ts.
   - name: Show
@@ -72,7 +72,7 @@ api_tags:
   - name: Hospitality
     meaning: Travel, lodging and meals operations (core term travelAndLodging). Owned by the events industry pack in catalog/industry-packs.ts.
   - name: Credentials
-    meaning: Access badge operations (core term accessBadge). Owned by the events industry pack in catalog/industry-packs.ts.
+    meaning: Access badge operations (core term accessBadge). Mixed (G1 register, map section 3) - the core credential engine, with event accreditation presets in credentials-events.
 
 module_codes:
   - name: advancing
@@ -82,9 +82,9 @@ module_codes:
   - name: hospitality
     meaning: The travel, lodging and meals module (core term travelAndLodging), owned by the events industry pack.
   - name: credentials
-    meaning: The access badge module (core term accessBadge), owned by the events industry pack.
+    meaning: The access badge module (core term accessBadge). Mixed - the core credential engine; the events industry pack extends it as credentials-events (plan section 3.2).
   - name: crew
-    meaning: The workforce module (core term workforce) - shifts, time and pay periods. Core.
+    meaning: The workforce module (core term workforce) - shifts, time and pay periods. Mixed - core Workforce, events Crew.
 
 permission_codes:
   - name: advancing.packet.read
