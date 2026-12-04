@@ -107,3 +107,14 @@ The XOS Design System export gained a Marketing layer for public pages (`design/
 - **Component prop contracts:** `components/index.d.ts` gains the Marketing components, and `ButtonProps["size"]` gains `xl`, the 44 px call to action size. `packages/ui` ports 19 of the 20 Marketing components. `ConsentBanner` is a reference only: public pages use the cookie banner the shells already ship, with its consent log and its Global Privacy Control handling. The ported components that print a shared string or format a number also take optional `locale` and `messages` props, so a server component can render them without a provider.
 
 The Marketing styles ship as a separate sheet, `@xos/ui/marketing.css`, and the components as a separate entry, `@xos/ui/marketing`, so the product shells do not carry either (ADR 0027).
+
+## Amendment (2026-12-04, proposed): industry pack ownership of v1 lives in a sidecar map
+
+Status of this amendment: Proposed. Drafted by work package G4 of the release 6.0 plan ([`docs/plans/release-6.0-ghost-ship.md`](../plans/release-6.0-ghost-ship.md), sections 3.5 and 8.2); it takes effect when the owner approves it with [ADR 0179](0179-api-v1-under-industry-packs.md).
+
+Release 6.0 splits XOS into an industry-neutral core and industry packs ([ADR 0170](0170-industry-neutral-core-and-industry-packs.md)). The freeze above does not change: no frozen operation, schema, property or enum value changes, and gate 20 still hashes each whole operation object.
+
+- **The sidecar.** Which pack owns each v1 operation is recorded in `packages/api/src/catalog/industry-packs.ts`, which maps every operationId to `core` or a pack code. It sits outside `frozen-v1.digest.json`, so tagging an operation with its pack never touches the digest. Tags and summaries of frozen operations are not edited to show a pack.
+- **New operations.** The one new read operation that lists an org's industry packs goes in `catalog/additions.ts` and is tagged `core` in the sidecar.
+- **Compatibility views.** Where 6.0 moves data (ADRs 0174 and 0176), v1 handlers read through views that emit the frozen shape, and contract snapshots prove identical bytes before and after.
+- **Docs and SDKs** group operations by pack from the sidecar. The SDK diff for 6.0 shows metadata only.
