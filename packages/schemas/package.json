@@ -2,7 +2,7 @@
   "name": "@xos/schemas",
   "version": "0.0.0",
   "private": true,
-  "description": "Single-source registries for XOS: the capability, plan, settings, notification kind and shortcut registries and the denormalization register, with Zod schemas and generated contracts alongside.",
+  "description": "Single-source registries for XOS: the capability, plan, settings, notification kind and shortcut registries, the denormalization register and the industry pack boundary (term registry and wire allowlist), with Zod schemas and generated contracts alongside.",
   "license": "MIT",
   "type": "module",
   "exports": {
@@ -26,7 +26,10 @@
     "./notification-kinds.yaml": "./notification-kinds.yaml",
     "./automations": "./src/automations/index.ts",
     "./automation.schema.json": "./automation.schema.json",
-    "./ownership.yaml": "./ownership.yaml"
+    "./ownership.yaml": "./ownership.yaml",
+    "./industry-pack-boundary": "./src/industry-pack-boundary/index.ts",
+    "./industry-pack-boundary/terms.yaml": "./industry-pack-boundary/terms.yaml",
+    "./industry-pack-boundary/wire-allowlist.yaml": "./industry-pack-boundary/wire-allowlist.yaml"
   },
   "scripts": {
     "lint": "eslint . --max-warnings 0",

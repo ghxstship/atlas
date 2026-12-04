@@ -1,0 +1,272 @@
+{
+  "accessBadge": {
+    "label": "Credencial de acceso",
+    "labelPlural": "Credenciales de acceso",
+    "text": "credencial de acceso",
+    "textPlural": "credenciales de acceso",
+    "gender": "feminine"
+  },
+  "accessList": {
+    "label": "Lista de acceso",
+    "labelPlural": "Listas de acceso",
+    "text": "lista de acceso",
+    "textPlural": "listas de acceso",
+    "gender": "feminine"
+  },
+  "callSheet": {
+    "label": "Hoja de asignaciones",
+    "labelPlural": "Hojas de asignaciones",
+    "text": "hoja de asignaciones",
+    "textPlural": "hojas de asignaciones",
+    "gender": "feminine"
+  },
+  "changingRoom": {
+    "label": "Vestidor",
+    "labelPlural": "Vestidores",
+    "text": "vestidor",
+    "textPlural": "vestidores",
+    "gender": "masculine"
+  },
+  "client": {
+    "label": "Cliente",
+    "labelPlural": "Clientes",
+    "text": "cliente",
+    "textPlural": "clientes",
+    "gender": "masculine"
+  },
+  "closeout": {
+    "label": "Cierre",
+    "labelPlural": "Cierres",
+    "text": "cierre",
+    "textPlural": "cierres",
+    "gender": "masculine"
+  },
+  "contributor": {
+    "label": "Colaborador",
+    "labelPlural": "Colaboradores",
+    "text": "colaborador",
+    "textPlural": "colaboradores",
+    "gender": "masculine"
+  },
+  "contributorRepresentative": {
+    "label": "Representante del colaborador",
+    "labelPlural": "Representantes del colaborador",
+    "text": "representante del colaborador",
+    "textPlural": "representantes del colaborador",
+    "gender": "masculine"
+  },
+  "daySheet": {
+    "label": "Resumen del día",
+    "labelPlural": "Resúmenes del día",
+    "text": "resumen del día",
+    "textPlural": "resúmenes del día",
+    "gender": "masculine"
+  },
+  "holdingRoom": {
+    "label": "Sala de espera",
+    "labelPlural": "Salas de espera",
+    "text": "sala de espera",
+    "textPlural": "salas de espera",
+    "gender": "feminine"
+  },
+  "meals": {
+    "label": "Comidas",
+    "labelPlural": "Comidas",
+    "text": "comidas",
+    "textPlural": "comidas",
+    "gender": "feminine"
+  },
+  "moveIn": {
+    "label": "Ingreso",
+    "labelPlural": "Ingresos",
+    "text": "ingreso",
+    "textPlural": "ingresos",
+    "gender": "masculine"
+  },
+  "moveOut": {
+    "label": "Salida",
+    "labelPlural": "Salidas",
+    "text": "salida",
+    "textPlural": "salidas",
+    "gender": "feminine"
+  },
+  "occasion": {
+    "label": "Proyecto",
+    "labelPlural": "Proyectos",
+    "text": "proyecto",
+    "textPlural": "proyectos",
+    "gender": "masculine"
+  },
+  "opening": {
+    "label": "Apertura",
+    "labelPlural": "Aperturas",
+    "text": "apertura",
+    "textPlural": "aperturas",
+    "gender": "feminine"
+  },
+  "operate": {
+    "label": "Operación",
+    "labelPlural": "Operación",
+    "text": "operación",
+    "textPlural": "operación",
+    "gender": "feminine"
+  },
+  "operatingDay": {
+    "label": "Día de operación",
+    "labelPlural": "Días de operación",
+    "text": "día de operación",
+    "textPlural": "días de operación",
+    "gender": "masculine"
+  },
+  "operationsCaller": {
+    "label": "Responsable de llamados",
+    "labelPlural": "Responsables de llamados",
+    "text": "responsable de llamados",
+    "textPlural": "responsables de llamados",
+    "gender": "masculine"
+  },
+  "partner": {
+    "label": "Socio",
+    "labelPlural": "Socios",
+    "text": "socio",
+    "textPlural": "socios",
+    "gender": "masculine"
+  },
+  "partnership": {
+    "label": "Alianza",
+    "labelPlural": "Alianzas",
+    "text": "alianza",
+    "textPlural": "alianzas",
+    "gender": "feminine"
+  },
+  "preparation": {
+    "label": "Preparación",
+    "labelPlural": "Preparaciones",
+    "text": "preparación",
+    "textPlural": "preparaciones",
+    "gender": "feminine"
+  },
+  "prepare": {
+    "label": "Preparación",
+    "labelPlural": "Preparación",
+    "text": "preparación",
+    "textPlural": "preparación",
+    "gender": "feminine"
+  },
+  "projectsGroup": {
+    "label": "Proyectos",
+    "labelPlural": "Proyectos",
+    "text": "proyectos",
+    "textPlural": "proyectos",
+    "gender": "masculine"
+  },
+  "projectType": {
+    "label": "Tipo de proyecto",
+    "labelPlural": "Tipos de proyecto",
+    "text": "tipo de proyecto",
+    "textPlural": "tipos de proyecto",
+    "gender": "masculine"
+  },
+  "proofOfDelivery": {
+    "label": "Comprobante de entrega",
+    "labelPlural": "Comprobantes de entrega",
+    "text": "comprobante de entrega",
+    "textPlural": "comprobantes de entrega",
+    "gender": "masculine"
+  },
+  "requirements": {
+    "label": "Documento de requisitos",
+    "labelPlural": "Documentos de requisitos",
+    "text": "documento de requisitos",
+    "textPlural": "documentos de requisitos",
+    "gender": "masculine"
+  },
+  "runSheet": {
+    "label": "Orden de ejecución",
+    "labelPlural": "Órdenes de ejecución",
+    "text": "orden de ejecución",
+    "textPlural": "órdenes de ejecución",
+    "gender": "feminine"
+  },
+  "serviceOrder": {
+    "label": "Orden de servicio",
+    "labelPlural": "Órdenes de servicio",
+    "text": "orden de servicio",
+    "textPlural": "órdenes de servicio",
+    "gender": "feminine"
+  },
+  "site": {
+    "label": "Sitio",
+    "labelPlural": "Sitios",
+    "text": "sitio",
+    "textPlural": "sitios",
+    "gender": "masculine"
+  },
+  "systemsCheck": {
+    "label": "Prueba de sistemas",
+    "labelPlural": "Pruebas de sistemas",
+    "text": "prueba de sistemas",
+    "textPlural": "pruebas de sistemas",
+    "gender": "feminine"
+  },
+  "teardown": {
+    "label": "Desmontaje",
+    "labelPlural": "Desmontajes",
+    "text": "desmontaje",
+    "textPlural": "desmontajes",
+    "gender": "masculine"
+  },
+  "timeSlot": {
+    "label": "Franja horaria",
+    "labelPlural": "Franjas horarias",
+    "text": "franja horaria",
+    "textPlural": "franjas horarias",
+    "gender": "feminine"
+  },
+  "travelAndLodging": {
+    "label": "Viajes y alojamiento",
+    "labelPlural": "Viajes y alojamiento",
+    "text": "viajes y alojamiento",
+    "textPlural": "viajes y alojamiento",
+    "gender": "masculine"
+  },
+  "trialRun": {
+    "label": "Prueba general",
+    "labelPlural": "Pruebas generales",
+    "text": "prueba general",
+    "textPlural": "pruebas generales",
+    "gender": "feminine"
+  },
+  "visitor": {
+    "label": "Visitante",
+    "labelPlural": "Visitantes",
+    "text": "visitante",
+    "textPlural": "visitantes",
+    "gender": "masculine"
+  },
+  "workArea": {
+    "label": "Área de trabajo",
+    "labelPlural": "Áreas de trabajo",
+    "text": "área de trabajo",
+    "textPlural": "áreas de trabajo",
+    "gender": "feminine"
+  },
+  "workforce": {
+    "label": "Personal",
+    "labelPlural": "Personal",
+    "text": "personal",
+    "textPlural": "personal",
+    "short": "Equipo",
+    "shortPlural": "Equipos",
+    "shortText": "equipo",
+    "shortTextPlural": "equipos",
+    "gender": "masculine"
+  },
+  "workforceMember": {
+    "label": "Integrante del personal",
+    "labelPlural": "Integrantes del personal",
+    "text": "integrante del personal",
+    "textPlural": "integrantes del personal",
+    "gender": "masculine"
+  }
+}
