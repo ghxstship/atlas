@@ -359,7 +359,7 @@ v1_enum_values:
 domain_event_codes:
   - code: access_scan.denied
     owner: core
-    meaning: A credential scan at a zone was denied.
+    meaning: A credential scan at a zone was denied. Core reads credential as access badge.
   - code: accommodation_assignment.created
     owner: core
     meaning: A guest was assigned a room in an accommodation block.
@@ -497,7 +497,7 @@ domain_event_codes:
     meaning: A capability document was archived.
   - code: capability_document.created
     owner: core
-    meaning: A venue capability document was added.
+    meaning: A venue capability document was added. Core reads venue as site.
   - code: capability_document.frozen
     owner: core
     meaning: A capability document was frozen and can no longer change.
@@ -581,7 +581,7 @@ domain_event_codes:
     meaning: A crew registration was approved or declined.
   - code: crew_registration.invited
     owner: core
-    meaning: People were invited to register on a crew registration page.
+    meaning: People were invited to register on a crew registration page. Core reads crew as workforce.
   - code: crew_registration.submitted
     owner: events
     meaning: A person registered on a crew registration page.
@@ -650,7 +650,7 @@ domain_event_codes:
     meaning: A message was sent on an engagement thread.
   - code: entitlement_delivery.recorded
     owner: core
-    meaning: A delivery of a sponsor entitlement was recorded.
+    meaning: A delivery of a sponsor entitlement was recorded. Core reads sponsor as partner.
   - code: expense.approved
     owner: core
     meaning: An expense was approved and posted to the ledger.
@@ -689,7 +689,7 @@ domain_event_codes:
     meaning: A form template version was published.
   - code: fulfillment.created
     owner: core
-    meaning: A lodging, catering, travel or amenity fulfillment was created.
+    meaning: A lodging, catering, travel or amenity fulfillment was created. Core reads catering as meals.
   - code: fulfillment.state_changed
     owner: core
     meaning: A fulfillment moved to another fulfillment state.
@@ -1070,7 +1070,7 @@ domain_event_codes:
     meaning: A node was removed from a project's scope tree.
   - code: scope_node.updated
     owner: core
-    meaning: A scope node was renamed or moved to another venue.
+    meaning: A scope node was renamed or moved to another venue. Core reads venue as site.
   - code: segment_library.inserted
     owner: core
     meaning: A library segment was copied into a running order.
@@ -1109,7 +1109,7 @@ domain_event_codes:
     meaning: A shift's times, role or assignee changed.
   - code: shift_swap.requested
     owner: core
-    meaning: A crew member asked to hand a shift to another member.
+    meaning: A crew member asked to hand a shift to another member. Core reads crew as workforce.
   - code: shift_swap.state_changed
     owner: core
     meaning: A shift swap was approved, rejected or withdrawn.
@@ -1154,7 +1154,7 @@ domain_event_codes:
     meaning: A site plan moved to another state (Draft, Locked, Live or Archived).
   - code: site_plan.updated
     owner: core
-    meaning: A site plan's title, drawing or venue changed.
+    meaning: A site plan's title, drawing or venue changed. Core reads venue as site.
   - code: site_plan_pin.moved
     owner: core
     meaning: A pin moved on its site plan.
@@ -1172,7 +1172,7 @@ domain_event_codes:
     meaning: A space was archived.
   - code: space.created
     owner: core
-    meaning: A space was added to a venue.
+    meaning: A space was added to a venue. Core reads venue as site.
   - code: space.updated
     owner: core
     meaning: A space's name, type, area or capacity changed.
@@ -1181,7 +1181,7 @@ domain_event_codes:
     meaning: A space booking was canceled.
   - code: space_booking.created
     owner: core
-    meaning: A green room, dressing room or other space was booked on a project.
+    meaning: A green room, dressing room or other space was booked on a project. Core reads dressing room as changing room, green room as holding room.
   - code: sponsor_asset.state_changed
     owner: events
     meaning: A sponsor asset was submitted, approved, returned or canceled.
@@ -1367,19 +1367,19 @@ domain_event_codes:
     meaning: A bid was recorded on a work order.
   - code: workforce_event.canceled
     owner: core
-    meaning: A briefing, crew call or meeting was canceled.
+    meaning: A briefing, crew call or meeting was canceled. Core reads crew as workforce.
   - code: workforce_event.checked_in
     owner: core
-    meaning: An attendee checked in to a briefing, crew call or meeting.
+    meaning: An attendee checked in to a briefing, crew call or meeting. Core reads crew as workforce.
   - code: workforce_event.scheduled
     owner: core
-    meaning: A briefing, crew call or meeting was scheduled.
+    meaning: A briefing, crew call or meeting was scheduled. Core reads crew as workforce.
   - code: zone.archived
     owner: core
     meaning: A zone was archived.
   - code: zone.created
     owner: core
-    meaning: A zone was added to a venue.
+    meaning: A zone was added to a venue. Core reads venue as site.
   - code: zone.updated
     owner: core
     meaning: A zone's code, name or space changed.
@@ -1387,7 +1387,7 @@ domain_event_codes:
 refusal_rule_codes:
   - code: XOS-ENG-1
     owner: core
-    meaning: "%s engagements %s a pay basis."
+    meaning: Raised by private.engagement_compliance; the message reads "(value) engagements (value) a pay basis."
   - code: XOS-ENG-2
     owner: core
     meaning: Employee engagements require employment status and FLSA status.
@@ -1399,10 +1399,10 @@ refusal_rule_codes:
     meaning: Vendor-supplied engagements must name the vendor.
   - code: XOS-ENG-5
     owner: core
-    meaning: Nonexempt employees need an overtime multiplier of at least %s here; the rate card rule gives %s.
+    meaning: Raised by private.engagement_compliance; the message reads "Nonexempt employees need an overtime multiplier of at least (value) here; the rate card rule gives (value)."
   - code: XOS-ENG-6
     owner: core
-    meaning: "%s engagements are not permitted for this organization type."
+    meaning: Raised by private.engagement_compliance; the message reads "(value) engagements are not permitted for this organization type."
   - code: access_review_closed
     owner: core
     meaning: A completed or canceled campaign cannot change.
@@ -1426,10 +1426,10 @@ refusal_rule_codes:
     meaning: This guest already has a room in the block on those nights.
   - code: accommodation_assignment_outside_block
     owner: core
-    meaning: A stay must fall within the block, %s to %s.
+    meaning: Raised by private.guard_accommodation_assignment; the message reads "A stay must fall within the block, (value) to (value)."
   - code: accommodation_block_budget_currency
     owner: core
-    meaning: The budget is in %s; a priced block keeps its currency.
+    meaning: Raised by private.guard_block_budget_line; the message reads "The budget is in (value); a priced block keeps its currency."
   - code: accommodation_block_budget_project
     owner: core
     meaning: A block draws on a live budget line of its own project.
@@ -1441,7 +1441,7 @@ refusal_rule_codes:
     meaning: The block must still cover every assigned stay.
   - code: accommodation_block_full
     owner: core
-    meaning: Every one of the %s rooms is assigned on at least one of those nights.
+    meaning: More rooms are assigned on some night than the block would hold.
   - code: account_already_subscribed
     owner: core
     meaning: This company already uses Atlas; open it from the organization switcher.
@@ -1450,13 +1450,13 @@ refusal_rule_codes:
     meaning: Type the email address you sign in with to confirm.
   - code: account_delete_legal_hold
     owner: core
-    meaning: "%s keeps your records under a legal hold (%s). Nothing was deleted. Ask %s to release the hold, then delete your account again."
+    meaning: Raised by app.delete_my_account; the message reads "(value) keeps your records under a legal hold ((value)). Nothing was deleted. Ask (value) to release the hold, then delete your account again."
   - code: account_delete_on_shift
     owner: core
-    meaning: You are clocked in at %s. Clock out, then delete your account.
+    meaning: Raised by app.delete_my_account; the message reads "You are clocked in at (value). Clock out, then delete your account."
   - code: account_delete_sole_owner
     owner: core
-    meaning: You are the only owner of %s. Make someone else an owner, then delete your account.
+    meaning: Raised by app.delete_my_account; the message reads "You are the only owner of (value). Make someone else an owner, then delete your account."
   - code: account_membership_not_yours
     owner: core
     meaning: Only the person a live account membership names confirms it.
@@ -1495,10 +1495,10 @@ refusal_rule_codes:
     meaning: You sent five requests in the last day. Platform support answers each by email; wait for those answers first.
   - code: addon_unknown
     owner: core
-    meaning: "%s is not an add-on."
+    meaning: Raised by app.record_addon_purchase_from_stripe; the message reads "(value) is not an add-on."
   - code: advance_allocation_transition_not_allowed
     owner: events
-    meaning: An advance allocation cannot move from %s to Withdrawn.
+    meaning: Raised by private.withdraw_allocation_row; the message reads "An advance allocation cannot move from (value) to Withdrawn."
   - code: advance_answer_length
     owner: events
     meaning: An answer runs 1 to 20,000 characters.
@@ -1522,7 +1522,7 @@ refusal_rule_codes:
     meaning: A schedule window line gives a start, an end and a time zone only.
   - code: advance_line_limit
     owner: events
-    meaning: This section takes at most %s lines.
+    meaning: Raised by private.guard_advance_submission_line; the message reads "This section takes at most (value) lines."
   - code: advance_line_not_accepted
     owner: events
     meaning: Accept the answer before booking its window.
@@ -1747,10 +1747,10 @@ refusal_rule_codes:
     meaning: Choose an airport from the list.
   - code: allocation_cap_engagement
     owner: core
-    meaning: This engagement may have %s of this; the request goes beyond it.
+    meaning: Raised by private.check_allocation_caps; the message reads "This engagement may have (value) of this; the request goes beyond it."
   - code: allocation_cap_person
     owner: core
-    meaning: This person may have %s of this; the request goes beyond it.
+    meaning: Raised by private.check_allocation_caps; the message reads "This person may have (value) of this; the request goes beyond it."
   - code: allocation_cap_step
     owner: core
     meaning: Caps are checked to request, approve, assign or split.
@@ -1801,7 +1801,7 @@ refusal_rule_codes:
     meaning: An allocation keeps its holder, target, window and origin; its quantity changes only by a split.
   - code: allocation_issue_exceeds
     owner: core
-    meaning: This allocation is for %s; the issue goes beyond it.
+    meaning: Raised by app.issue_allocation; the message reads "This allocation is for (value); the issue goes beyond it."
   - code: allocation_issue_only
     owner: core
     meaning: Items of an allocation are handed over by issuing the allocation.
@@ -1810,7 +1810,7 @@ refusal_rule_codes:
     meaning: Something of this allocation is already issued; release single holds instead.
   - code: allocation_item_kind
     owner: core
-    meaning: Ask for a credential, an asset, a catering, a room, travel or per diem.
+    meaning: Ask for a credential, an asset, a catering, a room, travel or per diem. Core reads catering as meals, credential as access badge.
   - code: allocation_needs_person
     owner: core
     meaning: This item goes to one person; split the allocation to the people first.
@@ -1828,7 +1828,7 @@ refusal_rule_codes:
     meaning: Only the people who answer for this engagement ask for and share out what it needs.
   - code: allocation_over_allowance_reason
     owner: core
-    meaning: This goes beyond the allowance by %s; give a reason of 1 to 1000 characters.
+    meaning: Raised by private.check_allocation_caps; the message reads "This goes beyond the allowance by (value); give a reason of 1 to 1000 characters."
   - code: allocation_project_fixed
     owner: core
     meaning: An allocation keeps the project of its holder.
@@ -1852,7 +1852,7 @@ refusal_rule_codes:
     meaning: "Say where the stock comes from: class stock, a lot or an order line."
   - code: allocation_sources_sum
     owner: core
-    meaning: The sources hold %s; the allocation is for %s.
+    meaning: Raised by private.reserve_allocation; the message reads "The sources hold (value); the allocation is for (value)."
   - code: allocation_split_exceeds
     owner: core
     meaning: A split gives no more than the pool has left.
@@ -1876,7 +1876,7 @@ refusal_rule_codes:
     meaning: An allocation's target belongs to the holder's project or org.
   - code: allocation_target_required
     owner: core
-    meaning: "An allocation is for one item: a category, an asset class, a catering, a block, travel or per diem."
+    meaning: "An allocation is for one item: a category, an asset class, a catering, a block, travel or per diem. Core reads catering as meals."
   - code: allocation_window
     owner: core
     meaning: An allocation is needed from a start to a later end.
@@ -1891,7 +1891,7 @@ refusal_rule_codes:
     meaning: A published sheet already covers
   - code: anchor_show_started
     owner: core
-    meaning: A cue of this project's running orders has been called, so its shows have started and stay on their dates.
+    meaning: A cue of this project's running orders has been called, so its shows have started and stay on their dates. Core reads shows as operate, cue as a word of the events industry pack.
   - code: anchor_too_large
     owner: core
     meaning: This anchor move would move more than 2000 records; move the plan in parts.
@@ -1912,7 +1912,7 @@ refusal_rule_codes:
     meaning: A revoked key cannot be changed.
   - code: api_key_scope_unknown
     owner: core
-    meaning: "%s is not a capability group."
+    meaning: Raised by private.guard_api_key; the message reads "(value) is not a capability group."
   - code: api_key_secret_immutable
     owner: core
     meaning: A key's secret never changes; create a new key instead.
@@ -1924,10 +1924,10 @@ refusal_rule_codes:
     meaning: The limit is 1 to 100000 requests in a window of 1 to 3600 seconds.
   - code: append_only
     owner: core
-    meaning: "%s is an append-only ledger."
+    meaning: audit_events is an append-only ledger; only redaction changes it.
   - code: application_child_immutable
     owner: core
-    meaning: "%s rows keep their application."
+    meaning: Raised by private.guard_application_child; the message reads "(value) rows keep their application."
   - code: application_deadline_passed
     owner: core
     meaning: The deadline for this opportunity has passed.
@@ -1978,7 +1978,7 @@ refusal_rule_codes:
     meaning: Only a person who may write the project's records decides its approvals.
   - code: approval_not_in_review
     owner: core
-    meaning: This approval is %s; only an approval in review is decided.
+    meaning: This approval is no longer waiting on a decision.
   - code: approval_not_step_approver
     owner: core
     meaning: You are not an approver of the step this approval is waiting on.
@@ -1990,28 +1990,28 @@ refusal_rule_codes:
     meaning: Retire an Active policy before deleting it.
   - code: approval_policy_active_exists
     owner: core
-    meaning: Another %s policy is Active; retire it before activating this one.
+    meaning: Raised by app.transition_approval_policy; the message reads "Another (value) policy is Active; retire it before activating this one."
   - code: approval_policy_no_steps
     owner: core
     meaning: A policy needs at least one step before it is activated.
   - code: approval_policy_none
     owner: core
-    meaning: No Active approval policy applies to this %s; approve it directly.
+    meaning: Raised by app.request_approval; the message reads "No Active approval policy applies to this (value); approve it directly."
   - code: approval_policy_not_draft
     owner: core
     meaning: Only a Draft policy changes its document type or threshold; create a new policy and retire this one.
   - code: approval_policy_pending
     owner: core
-    meaning: This %s needs approval under the policy %s before it is approved; request approval first.
+    meaning: Raised by private.approve_under_spend_authority; the message reads "This (value) needs approval under the policy (value) before it is approved; request approval first."
   - code: approval_rejection_reason
     owner: core
     meaning: Say why when you reject an approval.
   - code: approval_reminder_limit
     owner: core
-    meaning: The approvers were reminded %s times, the most your organization allows for one step.
+    meaning: Raised by app.remind_approvers; the message reads "The approvers were reminded (value) times, the most your organization allows for one step."
   - code: approval_reminder_too_soon
     owner: core
-    meaning: The approvers were notified less than 4 hours ago. Remind them again after %s UTC.
+    meaning: Raised by app.remind_approvers; the message reads "The approvers were notified less than 4 hours ago. Remind them again after (value) UTC."
   - code: approval_requester_cancel_off
     owner: core
     meaning: Your organization lets only policy administrators withdraw approvals.
@@ -2020,34 +2020,34 @@ refusal_rule_codes:
     meaning: The requester of an approval never changes.
   - code: approval_rule_active_delete
     owner: core
-    meaning: Retire %s before deleting it.
+    meaning: Raised by private.guard_approval_rule; the message reads "Retire (value) before deleting it."
   - code: approval_rule_class_no_offering
     owner: core
-    meaning: "%s names a class no offering provides, so it would never apply. Requests come only for Radios and Carts."
+    meaning: Raised by app.transition_approval_rule; the message reads "(value) names a class no offering provides, so it would never apply. Requests come only for Radios and Carts."
   - code: approval_rule_equipment_pending
     owner: core
-    meaning: Equipment rules take effect once equipment requests are allocated from advances; keep this rule as a Draft until then.
+    meaning: Equipment rules take effect once equipment requests are allocated from advances; keep this rule as a Draft until then. Core reads advances as prepare.
   - code: approval_rule_filter_project
     owner: core
-    meaning: A Pass rule matches a credential category of its own project.
+    meaning: A Pass rule matches a credential category of its own project. Core reads credential as access badge.
   - code: approval_rule_no_steps
     owner: core
-    meaning: Add at least one step to %s before activating it.
+    meaning: Raised by app.transition_approval_rule; the message reads "Add at least one step to (value) before activating it."
   - code: approval_rule_not_draft
     owner: core
-    meaning: "%s keeps its subject and filter once activated; create a new rule and retire this one."
+    meaning: Raised by private.guard_approval_rule; the message reads "(value) keeps its subject and filter once activated; create a new rule and retire this one."
   - code: approval_rule_pending
     owner: core
     meaning: The rule app.decide_allocation refuses with.
   - code: approval_rule_step_not_draft
     owner: core
-    meaning: Steps of %s change only while it is a Draft, so approvals in flight keep the steps they started with.
+    meaning: Raised by private.guard_approval_rule_step; the message reads "Steps of (value) change only while it is a Draft, so approvals in flight keep the steps they started with."
   - code: approval_step_engagement
     owner: core
     meaning: An engagement step names an open engagement of the rule's project.
   - code: approval_step_no_approver
     owner: core
-    meaning: Nobody the step %s names has an XOS account to receive approval emails. Invite them to Gateway first, or name another approver.
+    meaning: Raised by app.transition_approval_rule; the message reads "Nobody the step (value) names has an XOS account to receive approval emails. Invite them to Gateway first, or name another approver."
   - code: approval_step_policy_not_draft
     owner: core
     meaning: Steps change only while the policy is a Draft, so approvals in flight keep the steps they started with.
@@ -2062,10 +2062,10 @@ refusal_rule_codes:
     meaning: Price every line of the document before requesting approval.
   - code: archive_entity_unknown
     owner: core
-    meaning: Records, punch items, work orders, custom object records, vendors, venues and documents are archived.
+    meaning: Records, punch items, work orders, custom object records, vendors, venues and documents are archived. Core reads venues as site.
   - code: archive_name_taken
     owner: core
-    meaning: A live venue already has this name; rename one of them first.
+    meaning: A live venue already has this name; rename one of them first. Core reads venue as site.
   - code: archive_row_not_found
     owner: core
     meaning: This row no longer exists or is not available to you.
@@ -2080,7 +2080,7 @@ refusal_rule_codes:
     meaning: A count is zero or more.
   - code: asset_lot_insufficient
     owner: core
-    meaning: Only %s are on hand in this lot.
+    meaning: Nothing of this item is on hand at that venue. Core reads venue as site.
   - code: asset_lot_quantity_ledger
     owner: core
     meaning: A lot quantity changes through a count or a movement, not an edit.
@@ -2119,10 +2119,10 @@ refusal_rule_codes:
     meaning: Say how many of the lot move.
   - code: asset_scan_state_conflict
     owner: core
-    meaning: The asset is %s now; refresh before you scan again.
+    meaning: Raised by app.apply_asset_scan; the message reads "The asset is (value) now; refresh before you scan again."
   - code: asset_scan_unavailable
     owner: core
-    meaning: The asset is %s and cannot move by scan.
+    meaning: Raised by app.apply_asset_scan; the message reads "The asset is (value) and cannot move by scan."
   - code: asset_tag_immutable
     owner: core
     meaning: An asset keeps its tag.
@@ -2131,7 +2131,7 @@ refusal_rule_codes:
     meaning: An account assigns its members only to engagements it supplies.
   - code: assignment_duty_required
     owner: core
-    meaning: Choose Advancing Lead or Member.
+    meaning: Choose Advancing Lead or Member. Core reads advancing as prepare.
   - code: assignment_immutable
     owner: core
     meaning: An assignment keeps its engagement and member; remove it and assign again.
@@ -2158,7 +2158,7 @@ refusal_rule_codes:
     meaning: The subject does not exist or does not take attachments.
   - code: attachment_type
     owner: core
-    meaning: "%s files cannot be attached."
+    meaning: Raised by private.guard_attachment_version; the message reads "(value) files cannot be attached."
   - code: attachment_upload_complete
     owner: core
     meaning: The upload of this version is already complete.
@@ -2191,19 +2191,19 @@ refusal_rule_codes:
     meaning: This answer does not show the words it was read from.
   - code: aurora_draft_item_invalid
     owner: core
-    meaning: Add between 1 and %s lines.
+    meaning: Raised by app.apply_drafted_list; the message reads "Add between 1 and (value) lines."
   - code: aurora_draft_kind
     owner: core
-    meaning: Aurora drafts only a run of show or a risk assessment into a list.
+    meaning: Aurora drafts only a run of show or a risk assessment into a list. Core reads run of show as run sheet.
   - code: aurora_draft_list_not_empty
     owner: core
-    meaning: This running order already has cues. Aurora only drafts into an empty list.
+    meaning: This running order already has cues. Aurora only drafts into an empty list. Core reads cues as a word of the events industry pack.
   - code: aurora_draft_request_invalid
     owner: core
-    meaning: This request did not draft a run of show or a risk assessment.
+    meaning: This request did not draft a run of show or a risk assessment. Core reads run of show as run sheet.
   - code: aurora_feature_off
     owner: core
-    meaning: An Admin has not turned on %s in Settings, AI Features.
+    meaning: Raised by app.ai_begin_request; the message reads "An Admin has not turned on (value) in Settings, AI Features."
   - code: aurora_fee_restricted
     owner: core
     meaning: Only someone who may read pay sets a fee.
@@ -2215,10 +2215,10 @@ refusal_rule_codes:
     meaning: Aurora has no intake of this kind.
   - code: aurora_itinerary_duplicate
     owner: core
-    meaning: Line %s is already booked for this traveler.
+    meaning: Raised by app.apply_itinerary_lines; the message reads "Line (value) is already booked for this traveler."
   - code: aurora_itinerary_traveler
     owner: core
-    meaning: "Line %s: choose someone on this project, with their own engagement."
+    meaning: 'Raised by app.apply_itinerary_lines; the message reads "Line (value): choose someone on this project, with their own engagement."'
   - code: aurora_not_in_plan
     owner: core
     meaning: Aurora AI is not in this org's plan. Upgrade to Core or above to turn features on.
@@ -2236,7 +2236,7 @@ refusal_rule_codes:
     meaning: "Changing the status or the owner works only on a record: choose a trigger whose subject is a record, such as record.created."
   - code: automation_actions_invalid
     owner: core
-    meaning: "%s is not a phase code."
+    meaning: Raised by private.check_automation_actions; the message reads "(value) is not a phase code."
   - code: automation_changed
     owner: core
     meaning: Someone changed this automation since you opened it. Reload it and try again.
@@ -2284,7 +2284,7 @@ refusal_rule_codes:
     meaning: Only a running automation run records its steps.
   - code: automation_trigger_unknown
     owner: core
-    meaning: "%s is not an event in the catalog."
+    meaning: Raised by app.save_automation; the message reads "(value) is not an event in the catalog."
   - code: automation_webhook_disabled
     owner: core
     meaning: The webhook endpoint is turned off.
@@ -2296,7 +2296,7 @@ refusal_rule_codes:
     meaning: A calendar stays with its owner.
   - code: availability_inside_notice
     owner: core
-    meaning: Availability for the next %s days is locked; tell your planner if you cannot work a shift in that period.
+    meaning: Raised by private.guard_member_availability_block; the message reads "Availability for the next (value) days is locked; tell your planner if you cannot work a shift in that period."
   - code: availability_poll_answer
     owner: core
     meaning: A poll answer stays with its poll.
@@ -2308,7 +2308,7 @@ refusal_rule_codes:
     meaning: Ask about 1 to 31 different days, none of them in the past.
   - code: availability_poll_inside_notice
     owner: core
-    meaning: Availability for the next %s days is locked; ask only about days after that.
+    meaning: Raised by app.send_availability_poll; the message reads "Availability for the next (value) days is locked; ask only about days after that."
   - code: availability_poll_project
     owner: core
     meaning: A poll stays on its project.
@@ -2458,7 +2458,7 @@ refusal_rule_codes:
     meaning: Shifts post their time to this Labor line; move them to another line first.
   - code: budget_line_xyz_basis
     owner: core
-    meaning: An XYZ tag with basis Category equals the category's tag (%s); declare it instead to differ.
+    meaning: Raised by private.guard_budget_line; the message reads "An XYZ tag with basis Category equals the category's tag ((value)); declare it instead to differ."
   - code: budget_not_found
     owner: core
     meaning: This budget no longer exists.
@@ -2485,13 +2485,13 @@ refusal_rule_codes:
     meaning: Select at least one row.
   - code: bulk_field_not_editable
     owner: core
-    meaning: "%s cannot be changed in bulk."
+    meaning: Issue invoices one at a time.
   - code: bulk_needs_further_approval
     owner: core
     meaning: This invoice needs another approver under spend authority; approve it on its own.
   - code: bulk_resource_unknown
     owner: core
-    meaning: "%s does not change in bulk."
+    meaning: Raised by private.run_bulk; the message reads "(value) does not change in bulk."
   - code: bulk_row_not_found
     owner: core
     meaning: This row no longer exists or is not available to you.
@@ -2512,7 +2512,7 @@ refusal_rule_codes:
     meaning: "Choose one audience: people, a team or a department."
   - code: calendar_feed_filter_scope
     owner: core
-    meaning: Cues, an audience and a show department are for project feeds only.
+    meaning: Cues, an audience and a show department are for project feeds only. Core reads cues as a word of the events industry pack, a show as operate.
   - code: calendar_feed_limit
     owner: core
     meaning: You have 20 calendar feeds in this organization. Revoke one before you add another.
@@ -2788,13 +2788,13 @@ refusal_rule_codes:
     meaning: Choose at least one part to copy.
   - code: copy_offset_unknown
     owner: core
-    meaning: Set the show dates on both projects, or give the number of days to move everything by.
+    meaning: Set the show dates on both projects, or give the number of days to move everything by. Core reads show dates as operate, the show as operate.
   - code: copy_same_project
     owner: core
     meaning: Choose another project to copy from.
   - code: copy_too_large
     owner: core
-    meaning: This copy has %s items, more than 2,000; copy fewer parts at a time.
+    meaning: Raised by app.copy_project_setup; the message reads "This copy has (value) items, more than 2,000; copy fewer parts at a time."
   - code: correction_immutable
     owner: core
     meaning: A correction never changes; request another.
@@ -2803,13 +2803,13 @@ refusal_rule_codes:
     meaning: A new counterparty needs the company's name.
   - code: counterparty_unmapped
     owner: core
-    meaning: Provider contact %s is not mapped to a counterparty.
+    meaning: Raised by app.record_provider_payment; the message reads "Provider contact (value) is not mapped to a counterparty."
   - code: credential_category_kind_in_use
     owner: events
     meaning: A category keeps its kind while open allocations name it.
   - code: credential_duplicate
     owner: events
-    meaning: This person already holds live credential %s of this category for an overlapping window. Revoke it first, or change the window.
+    meaning: Raised by private.guard_credential_duplicate; the message reads "This person already holds live credential (value) of this category for an overlapping window. Revoke it first, or change the window."
   - code: credential_engagement_closed
     owner: events
     meaning: A badge is issued under an engagement that is still open.
@@ -2857,7 +2857,7 @@ refusal_rule_codes:
     meaning: A person never issues their own credential or certification.
   - code: credential_training_incomplete
     owner: events
-    meaning: "The holder has not met what this category requires: %s."
+    meaning: 'Raised by private.guard_credential_requirements; the message reads "The holder has not met what this category requires: (value)."'
   - code: credential_unknown
     owner: events
     meaning: No credential of this organization matches the scanned code.
@@ -2887,7 +2887,7 @@ refusal_rule_codes:
     meaning: Pick a range of 1 to 62 days.
   - code: cross_org_reference
     owner: core
-    meaning: "%s.%s points to a row of another org."
+    meaning: user_capability_grants.scope_id points to a row of another org.
   - code: cue_already_called
     owner: events
     meaning: This cue was already called; call the next cue.
@@ -2962,7 +2962,7 @@ refusal_rule_codes:
     meaning: A record keeps its object type.
   - code: custom_value_capability
     owner: core
-    meaning: Only a person who may edit the running order fills in its cue fields.
+    meaning: Only a person who may edit the running order fills in its cue fields. Core reads cue as a word of the events industry pack.
   - code: custom_value_choice
     owner: core
     meaning: The option belongs to another field.
@@ -2980,13 +2980,13 @@ refusal_rule_codes:
     meaning: A person value names a member of the org.
   - code: custom_value_required
     owner: core
-    meaning: "%s is required; change its value instead of removing it."
+    meaning: Raised by private.guard_custom_field_value; the message reads "(value) is required; change its value instead of removing it."
   - code: custom_value_target_immutable
     owner: core
     meaning: A value stays on its row.
   - code: custom_value_type
     owner: core
-    meaning: A %s field stores its value in %s only.
+    meaning: Raised by private.check_typed_value; the message reads "A (value) field stores its value in (value) only."
   - code: custom_value_url
     owner: core
     meaning: The value is not an http or https URL.
@@ -3079,7 +3079,7 @@ refusal_rule_codes:
     meaning: Choose a live gate of the organization.
   - code: department_unknown
     owner: core
-    meaning: "%s is not a canon department."
+    meaning: Raised by app.set_departments_in_use; the message reads "(value) is not a canon department."
   - code: dependency_cycle
     owner: core
     meaning: This dependency would make the schedule circular.
@@ -3088,16 +3088,16 @@ refusal_rule_codes:
     meaning: Dependencies link records of the same project.
   - code: discipline_department_not_in_use
     owner: core
-    meaning: Choose the department of %s first.
+    meaning: Raised by app.set_departments_in_use; the message reads "Choose the department of (value) first."
   - code: discipline_unknown
     owner: core
-    meaning: "%s is not a canon discipline."
+    meaning: Raised by app.set_departments_in_use; the message reads "(value) is not a canon discipline."
   - code: dispatch_id_taken
     owner: core
     meaning: Another dispatch already uses this id.
   - code: display_number_immutable
     owner: core
-    meaning: "%s never changes."
+    meaning: A row keeps its display key.
   - code: dock_slot_canceled
     owner: core
     meaning: A canceled dock slot cannot be checked in.
@@ -3130,10 +3130,10 @@ refusal_rule_codes:
     meaning: A merged title has 1 to 200 characters.
   - code: document_book_dates
     owner: core
-    meaning: A Tour Book needs a first and a last day, the last on or after the first. A Production Book takes both or neither.
+    meaning: A Tour Book needs a first and a last day, the last on or after the first. A Production Book takes both or neither. Core reads production as projects, tour book as a word of the events industry pack.
   - code: document_book_kind_sections
     owner: core
-    meaning: A Tour Book holds show-day documents. Put the final cost report and the wrap-up in a Production Book.
+    meaning: A Tour Book holds show-day documents. Put the final cost report and the wrap-up in a Production Book. Core reads show day as operating day, production as projects, tour book as a word of the events industry pack, show-day as operating day.
   - code: document_book_name
     owner: core
     meaning: Give the book a name of 1 to 120 characters.
@@ -3157,7 +3157,7 @@ refusal_rule_codes:
     meaning: Type your full name, up to 200 characters, to sign.
   - code: document_template_fields
     owner: core
-    meaning: "These are not merge fields: %s."
+    meaning: 'Raised by private.guard_engagement_document_template; the message reads "These are not merge fields: (value)."'
   - code: document_template_in_use
     owner: core
     meaning: Documents were generated from this template, so its wording is fixed. Duplicate it to change the wording.
@@ -3238,19 +3238,19 @@ refusal_rule_codes:
     meaning: Confirm your email address first.
   - code: encrypt_column_dependents
     owner: core
-    meaning: Drop what depends on %s.%s before encrypting it.
+    meaning: Raised outside a function; the message reads "Drop what depends on (value).(value) before encrypting it."
   - code: encrypt_column_missing
     owner: core
-    meaning: "%s has no column %s."
+    meaning: Raised outside a function; the message reads "(value) has no column (value)."
   - code: encrypt_column_staging
     owner: core
-    meaning: "%s already has a column %s."
+    meaning: Raised outside a function; the message reads "(value) already has a column (value)."
   - code: encrypt_column_type
     owner: core
-    meaning: "%s.%s is %s; only a text column is encrypted in place."
+    meaning: Raised outside a function; the message reads "(value).(value) is (value); only a text column is encrypted in place."
   - code: encrypt_key_missing
     owner: core
-    meaning: No Vault secret is named %s.
+    meaning: Raised outside a function; the message reads "No Vault secret is named (value)."
   - code: engagement_already_created
     owner: core
     meaning: This application already has its engagement.
@@ -3280,7 +3280,7 @@ refusal_rule_codes:
     meaning: A signed document cannot be edited; issue a new document that supersedes it.
   - code: engagement_not_working
     owner: core
-    meaning: External crew record time only while their engagement is Active or Closing.
+    meaning: External crew record time only while their engagement is Active or Closing. Core reads crew as workforce.
   - code: engagement_party_immutable
     owner: core
     meaning: An engagement keeps its project, party and role type; create another engagement instead.
@@ -3289,7 +3289,7 @@ refusal_rule_codes:
     meaning: Give the opportunity a canon role before engaging from it.
   - code: engagement_work_terms
     owner: core
-    meaning: "%s engagements carry no role, worker classification, pay or employment terms."
+    meaning: Raised by private.engagement_compliance; the message reads "(value) engagements carry no role, worker classification, pay or employment terms."
   - code: engagement_worker_person
     owner: core
     meaning: Time and shifts go to an engagement that names the person who works.
@@ -3298,7 +3298,7 @@ refusal_rule_codes:
     meaning: A delivery keeps its entitlement and recorder.
   - code: enumeration_domain
     owner: core
-    meaning: "%s is not a %s value."
+    meaning: Raised by private.assert_enumeration; the message reads "(value) is not a (value) value."
   - code: equipment_empty
     owner: core
     meaning: Add at least one line.
@@ -3340,7 +3340,7 @@ refusal_rule_codes:
     meaning: A credit follows the expense it credits and names no engagement of its own.
   - code: expense_credit_exceeds
     owner: core
-    meaning: Credits on this expense would reach %s of its %s.
+    meaning: Raised by private.guard_expense; the message reads "Credits on this expense would reach (value) of its (value)."
   - code: expense_credit_immutable
     owner: core
     meaning: A credit stays against the expense it credits, and a charge never becomes a credit.
@@ -3361,7 +3361,7 @@ refusal_rule_codes:
     meaning: This expense was reimbursed to the person who paid it, so a refund on it is theirs.
   - code: expense_currency
     owner: core
-    meaning: The expense is in %s but its budget is in %s.
+    meaning: Raised by private.guard_expense; the message reads "The expense is in (value) but its budget is in (value)."
   - code: expense_engagement_project
     owner: core
     meaning: An expense is for a live engagement of its budget's project.
@@ -3433,10 +3433,10 @@ refusal_rule_codes:
     meaning: An export names each column once.
   - code: export_column_format
     owner: core
-    meaning: "%s is not table.column."
+    meaning: Raised by app.request_export; the message reads "(value) is not table.column."
   - code: export_column_unknown
     owner: core
-    meaning: "%s has no column %s."
+    meaning: Raised by app.request_export; the message reads "(value) has no column (value)."
   - code: export_columns_count
     owner: core
     meaning: An export names at most 100 columns.
@@ -3454,7 +3454,7 @@ refusal_rule_codes:
     meaning: A finished export names its own file.
   - code: export_filter_column
     owner: core
-    meaning: "%s has no column %s to filter on."
+    meaning: Raised by app.request_export; the message reads "(value) has no column (value) to filter on."
   - code: export_filters
     owner: core
     meaning: Filters are a list of at most 20.
@@ -3487,13 +3487,13 @@ refusal_rule_codes:
     meaning: A finished export records how many rows it holds.
   - code: export_scope
     owner: core
-    meaning: "%s has neither org_id nor project_id to scope the export."
+    meaning: Raised by app.export_job_rows; the message reads "(value) has neither org_id nor project_id to scope the export."
   - code: export_source_unknown
     owner: core
-    meaning: "%s is not a table or view."
+    meaning: Raised by app.request_export; the message reads "(value) is not a table or view."
   - code: extra_seats_not_sold
     owner: core
-    meaning: The %s plan sells no extra seats.
+    meaning: Raised by app.sync_subscription_from_stripe; the message reads "The (value) plan sells no extra seats."
   - code: extra_seats_range
     owner: core
     meaning: Extra seats run from 0 to 10,000.
@@ -3607,25 +3607,25 @@ refusal_rule_codes:
     meaning: Choose a tax year from 2020 to this year.
   - code: form_answer_choice
     owner: core
-    meaning: "%s takes one of its listed choices."
+    meaning: Raised by app.submit_form; the message reads "(value) takes one of its listed choices."
   - code: form_answer_date
     owner: core
-    meaning: "%s takes a date as YYYY-MM-DD."
+    meaning: Raised by app.submit_form; the message reads "(value) takes a date as YYYY-MM-DD."
   - code: form_answer_hidden
     owner: core
-    meaning: "%s is hidden by its condition; leave it empty."
+    meaning: Raised by app.submit_form; the message reads "(value) is hidden by its condition; leave it empty."
   - code: form_answer_length
     owner: core
-    meaning: "%s is too long."
+    meaning: Raised by app.submit_form; the message reads "(value) is too long."
   - code: form_answer_photo
     owner: core
-    meaning: "%s takes uploaded photo paths."
+    meaning: Raised by app.submit_form; the message reads "(value) takes uploaded photo paths."
   - code: form_answer_required
     owner: core
-    meaning: "%s is required.%s"
+    meaning: Raised by app.submit_form; the message reads "(value) is required.(value)"
   - code: form_answer_type
     owner: core
-    meaning: "%s has the wrong kind of answer."
+    meaning: Raised by app.submit_form; the message reads "(value) has the wrong kind of answer."
   - code: form_answers
     owner: core
     meaning: Answers come as an object keyed by field key.
@@ -3637,22 +3637,22 @@ refusal_rule_codes:
     meaning: The approver role is not available in this org.
   - code: form_field_choices
     owner: core
-    meaning: Field %s needs 2 to 30 choices.
+    meaning: Raised by private.assert_form_fields; the message reads "Field (value) needs 2 to 30 choices."
   - code: form_field_condition
     owner: core
-    meaning: Field %s can only depend on a field above it.
+    meaning: Raised by private.assert_form_fields; the message reads "Field (value) can only depend on a field above it."
   - code: form_field_key
     owner: core
     meaning: Each field needs a key of lowercase letters, digits and underscores.
   - code: form_field_kind
     owner: core
-    meaning: Field %s has an unknown kind.
+    meaning: Raised by private.assert_form_fields; the message reads "Field (value) has an unknown kind."
   - code: form_field_label
     owner: core
-    meaning: Field %s needs a label of up to 200 characters.
+    meaning: Raised by private.assert_form_fields; the message reads "Field (value) needs a label of up to 200 characters."
   - code: form_field_points
     owner: core
-    meaning: Field %s gives points as an object from answer to points.
+    meaning: Raised by private.assert_form_fields; the message reads "Field (value) gives points as an object from answer to points."
   - code: form_fields
     owner: core
     meaning: A form has 1 to 100 fields.
@@ -3700,7 +3700,7 @@ refusal_rule_codes:
     meaning: Versions are numbered by publishing.
   - code: fulfillment_closed
     owner: core
-    meaning: A %s fulfillment's lines no longer change; reopen it first.
+    meaning: Raised by private.guard_fulfillment_line; the message reads "A (value) fulfillment's lines no longer change; reopen it first."
   - code: funnel_alert_missing
     owner: core
     meaning: The funnel alert does not exist.
@@ -3709,13 +3709,13 @@ refusal_rule_codes:
     meaning: The funnel recovered and the alert is closed.
   - code: gate_already_passed
     owner: core
-    meaning: Gate %s has already been passed.
+    meaning: Raised by app.pass_gate; the message reads "Gate (value) has already been passed."
   - code: gate_criteria_unmet
     owner: core
-    meaning: "Gate %s needs evidence for every blocking criterion; missing: %s."
+    meaning: 'Raised by app.pass_gate; the message reads "Gate (value) needs evidence for every blocking criterion; missing: (value)."'
   - code: gate_documents_missing
     owner: core
-    meaning: "Gate %s needs the required documents; missing: %s."
+    meaning: 'Raised by app.pass_gate; the message reads "Gate (value) needs the required documents; missing: (value)."'
   - code: gate_evidence_immutable
     owner: core
     meaning: Evidence is withdrawn, never edited; attest new evidence instead.
@@ -3727,10 +3727,10 @@ refusal_rule_codes:
     meaning: Evidence names a document or a record.
   - code: gate_fields_missing
     owner: core
-    meaning: "Gate %s needs the required details; missing: %s."
+    meaning: 'Raised by app.pass_gate; the message reads "Gate (value) needs the required details; missing: (value)."'
   - code: gate_phase_conflict
     owner: core
-    meaning: The project is in %s, not %s; reload and try again.
+    meaning: Raised by app.pass_gate; the message reads "The project is in (value), not (value); reload and try again."
   - code: gate_vehicle_required
     owner: core
     meaning: Enter the plate or trailer number.
@@ -3739,13 +3739,13 @@ refusal_rule_codes:
     meaning: A geofence boundary is a GeoJSON Polygon in WGS 84.
   - code: gl_account_unresolved
     owner: core
-    meaning: No expense account resolves for %s.
+    meaning: Raised by app.approve_expense; the message reads "No expense account resolves for (value)."
   - code: goods_return_immutable
     owner: core
     meaning: A goods return keeps its purchase order, returner and reason.
   - code: grant_exceeds_holder
     owner: core
-    meaning: A person can grant only what they hold; %s is missing.
+    meaning: Raised by private.assert_holds_role_capabilities; the message reads "A person can grant only what they hold; (value) is missing."
   - code: grant_immutable
     owner: core
     meaning: Only the end of a grant can change.
@@ -3802,19 +3802,19 @@ refusal_rule_codes:
     meaning: A guest is added as Requested, or as Approved by a reviewer.
   - code: guest_entry_transition
     owner: events
-    meaning: A guest moves from %s only as the guest list allows.
+    meaning: Raised by private.guard_guest_list_entry; the message reads "A guest moves from (value) only as the guest list allows."
   - code: guest_host_not_on_project
     owner: events
     meaning: A host is a member of the organization or engaged on this project.
   - code: guest_list_cap
     owner: events
-    meaning: This engagement may bring %s guests, plus-ones included; %s are on the list.
+    meaning: Raised by private.assert_guest_capacity; the message reads "This engagement may bring (value) guests, plus-ones included; (value) are on the list."
   - code: guest_needs_declined
     owner: core
     meaning: This guest was declined, so nothing more is entered for them.
   - code: guest_not_approved
     owner: core
-    meaning: Only approved guests are checked in; ask the guest list owner.
+    meaning: Only approved guests are checked in; ask the guest list owner. Core reads guest list as access list.
   - code: guest_note_sensitive
     owner: core
     meaning: Leave dietary and accessibility needs out of the door note. Use the guest's needs step, which records consent.
@@ -3823,7 +3823,7 @@ refusal_rule_codes:
     meaning: A pass type is an Access credential category of this project.
   - code: guest_plus_ones_exceeded
     owner: core
-    meaning: This guest has %s plus-ones on the list.
+    meaning: Raised by app.check_in_guest; the message reads "This guest has (value) plus-ones on the list."
   - code: handbook_acknowledge_authority
     owner: core
     meaning: Acknowledging needs knowledge.sop.acknowledge.
@@ -3853,10 +3853,10 @@ refusal_rule_codes:
     meaning: A handle has 3 to 40 lowercase letters, digits and single hyphens, starting and ending with a letter or digit.
   - code: handle_reserved
     owner: core
-    meaning: "%s is reserved by the platform."
+    meaning: Raised by private.assert_handle_available; the message reads "(value) is reserved by the platform."
   - code: handle_taken
     owner: core
-    meaning: "%s is held by a recent handle change."
+    meaning: Raised by private.assert_handle_available; the message reads "(value) is held by a recent handle change."
   - code: handle_unavailable
     owner: core
     meaning: No free handle was found; choose one yourself.
@@ -3904,7 +3904,7 @@ refusal_rule_codes:
     meaning: The running order does not exist or was deleted.
   - code: import_field_unknown
     owner: core
-    meaning: "%s is not a field of the %s target."
+    meaning: Raised by private.guard_import_field; the message reads "(value) is not a field of the (value) target."
   - code: import_google_drive_required
     owner: core
     meaning: Connect Google Drive in Settings, Integrations, before importing a Google Sheets link.
@@ -4090,25 +4090,25 @@ refusal_rule_codes:
     meaning: This intake link has taken all the requests it can. Ask the organization for a new one.
   - code: integration_category_mismatch
     owner: core
-    meaning: "%s rows belong to a %s connection, not a %s connection."
+    meaning: Provider payments arrive only through an accounting connection.
   - code: integration_credential_empty
     owner: core
-    meaning: A credential needs a secret value.
+    meaning: A credential needs a secret value. Core reads credential as access badge.
   - code: integration_credential_expired
     owner: core
-    meaning: The credential has already expired.
+    meaning: The credential has already expired. Core reads credential as access badge.
   - code: integration_credential_required
     owner: core
     meaning: The connection has no stored credential.
   - code: integration_credential_rpc_only
     owner: core
-    meaning: Credential details change only through app.store_integration_credential.
+    meaning: Credential details change only through app.store_integration_credential. Core reads credential as access badge.
   - code: integration_credential_too_large
     owner: core
-    meaning: A credential is at most 16 KB.
+    meaning: A credential is at most 16 KB. Core reads credential as access badge.
   - code: integration_disconnect_first
     owner: core
-    meaning: Disconnect the connection before removing it, so its credential is destroyed.
+    meaning: Disconnect the connection before removing it, so its credential is destroyed. Core reads credential as access badge.
   - code: integration_disconnected
     owner: core
     meaning: A disconnected connection is kept for its history and cannot change.
@@ -4141,7 +4141,7 @@ refusal_rule_codes:
     meaning: A webhook secret has at least 16 characters.
   - code: integration_not_active
     owner: core
-    meaning: A paused or disconnected connection does not hand out its credential.
+    meaning: A paused or disconnected connection does not hand out its credential. Core reads credential as access badge.
   - code: integration_not_connected
     owner: core
     meaning: Only a Connected connection can sync.
@@ -4150,16 +4150,16 @@ refusal_rule_codes:
     meaning: The callback is an https address of this XOS.
   - code: integration_oauth_unsupported
     owner: core
-    meaning: This provider connects with a pasted credential, not with a sign-in.
+    meaning: This provider connects with a pasted credential, not with a sign-in. Core reads credential as access badge.
   - code: integration_plan_feature
     owner: core
-    meaning: Connecting %s needs a plan with the %s feature.
+    meaning: Enterprise single sign-on needs a plan with the saml_sso feature.
   - code: integration_provider_fixed
     owner: core
     meaning: A connection keeps its provider; connect the other provider separately.
   - code: integration_scope_mismatch
     owner: core
-    meaning: A %s connection cannot run %s.
+    meaning: Raised by private.guard_integration_sync_run; the message reads "A (value) connection cannot run (value)."
   - code: integration_source_location
     owner: core
     meaning: A sync run imports a spreadsheet uploaded to the imports bucket.
@@ -4285,7 +4285,7 @@ refusal_rule_codes:
     meaning: Only a Proposed or Disputed payable invoice can be approved.
   - code: invoice_unpaid_role
     owner: core
-    meaning: The organization never pays a client or sponsor engagement, so it takes no invoice from one.
+    meaning: The organization never pays a client or sponsor engagement, so it takes no invoice from one. Core reads sponsor as partner.
   - code: invoice_unpriced
     owner: core
     meaning: Every line of an invoice needs a price before it is issued.
@@ -4354,7 +4354,7 @@ refusal_rule_codes:
     meaning: "NO_ANSWER: the project's jurisdiction is unresolved, so permit questions have no answer."
   - code: jurisdiction_unknown
     owner: core
-    meaning: "%s is not a canon jurisdiction."
+    meaning: Raised by app.set_location_defaults; the message reads "(value) is not a canon jurisdiction."
   - code: kiosk_pin_format
     owner: core
     meaning: A kiosk PIN is 4 to 8 digits.
@@ -4399,7 +4399,7 @@ refusal_rule_codes:
     meaning: A released legal hold stays released; place a new hold.
   - code: legal_hold_table_unknown
     owner: core
-    meaning: "%s has no retention policy to hold."
+    meaning: Raised by private.guard_legal_hold; the message reads "(value) has no retention policy to hold."
   - code: legal_notice_period
     owner: core
     meaning: A material change takes effect at least 30 days after its notice (Section 14.4).
@@ -4432,10 +4432,10 @@ refusal_rule_codes:
     meaning: This item has no first response waiting.
   - code: legal_queue_item_state_conflict
     owner: core
-    meaning: The item is not %s any more.
+    meaning: Raised by app.console_transition_legal_queue_item; the message reads "The item is not (value) any more."
   - code: legal_queue_item_transition_not_allowed
     owner: core
-    meaning: A legal queue item cannot move from %s to %s.
+    meaning: Raised by app.console_transition_legal_queue_item; the message reads "A legal queue item cannot move from (value) to (value)."
   - code: legal_queue_no_extension
     owner: core
     meaning: This clock has no extension.
@@ -4444,7 +4444,7 @@ refusal_rule_codes:
     meaning: Say what was done, in up to 4,000 characters.
   - code: legal_queue_org
     owner: core
-    meaning: Name the organization by its slug, as the Tenants page shows it. If its data is already deleted, add the request as another written promise and tell the person nothing is left to return.
+    meaning: Name the organization by its slug, as the Tenants page shows it. If its data is already deleted, add the request as another written promise and tell the person nothing is left to return. Core reads shows as operate.
   - code: legal_queue_person_told
     owner: core
     meaning: Say how and when you told the person the result and the reasons, in up to 1,000 characters.
@@ -4474,7 +4474,7 @@ refusal_rule_codes:
     meaning: A report is never edited.
   - code: live_link_capability
     owner: core
-    meaning: Sharing this view live needs %s on the project.
+    meaning: Display screens need show.run_of_show.write on the project. Core reads show run as operate, run of show as run sheet.
   - code: live_link_expiry
     owner: core
     meaning: "A live link needs an expiry date (Section 8.6: Internal links expire)."
@@ -4492,13 +4492,13 @@ refusal_rule_codes:
     meaning: A revoked live link stays revoked. Make a new link instead.
   - code: live_link_view_unsupported
     owner: core
-    meaning: "This view cannot be shared live: its page, or one of its filters, sorts or groupings, is not one a live link shows."
+    meaning: "This view cannot be shared live: its page, or one of its filters, sorts or groupings, is not one a live link shows. Core reads shows as operate."
   - code: live_view_field_classified
     owner: core
-    meaning: "%s.%s is classified above Internal, so no live link may show it (Section 8.3)."
+    meaning: Raised by private.guard_live_view_field; the message reads "(value).(value) is classified above Internal, so no live link may show it (Section 8.3)."
   - code: live_view_field_unknown
     owner: core
-    meaning: "%s.%s is not a column."
+    meaning: Raised by private.guard_live_view_field; the message reads "(value).(value) is not a column."
   - code: local_contact_day_outside_project
     owner: core
     meaning: The day falls outside the project's dates.
@@ -4516,7 +4516,7 @@ refusal_rule_codes:
     meaning: A logged item keeps its number, project, finder and found time.
   - code: lost_item_not_held
     owner: core
-    meaning: This item is %s; only a held item takes a claim.
+    meaning: Raised by app.claim_lost_item; the message reads "This item is (value); only a held item takes a claim."
   - code: lost_item_rejection_note
     owner: core
     meaning: Say why the claim is rejected.
@@ -4549,7 +4549,7 @@ refusal_rule_codes:
     meaning: The assistant's callback is an https address without a fragment.
   - code: mcp_scope_restricted
     owner: core
-    meaning: "An assistant connector never gets %s by default: it reaches Restricted data or the org's control."
+    meaning: 'Raised by app.register_mcp_connector; the message reads "An assistant connector never gets (value) by default: it reaches Restricted data or the org''s control."'
   - code: measurement_correction_reason
     owner: core
     meaning: Say why the figure is corrected.
@@ -4558,13 +4558,13 @@ refusal_rule_codes:
     meaning: A figure is measured on or before today on the project's calendar.
   - code: measurement_metric_derived
     owner: core
-    meaning: "%s is computed from the earned media coverage records; add coverage instead."
+    meaning: Raised by private.guard_project_measurement; the message reads "(value) is computed from the earned media coverage records; add coverage instead."
   - code: measurement_out_of_range
     owner: core
-    meaning: "%s takes figures from %s to %s %s."
+    meaning: Raised by private.assert_measurement_figure; the message reads "(value) takes figures from (value) to (value) (value)."
   - code: measurement_unit_dimension
     owner: core
-    meaning: "%s is not a unit of %s; use a %s unit."
+    meaning: Raised by private.assert_measurement_figure; the message reads "(value) is not a unit of (value); use a (value) unit."
   - code: measurement_unit_required
     owner: core
     meaning: A measured figure names its unit.
@@ -4660,7 +4660,7 @@ refusal_rule_codes:
     meaning: A module switch stays with its module.
   - code: module_not_switchable
     owner: core
-    meaning: "%s cannot be turned off."
+    meaning: Raised by private.guard_org_module_state; the message reads "(value) cannot be turned off."
   - code: need_has_links
     owner: core
     meaning: This need has requests or order lines. Unlink them first.
@@ -4708,7 +4708,7 @@ refusal_rule_codes:
     meaning: The signed-in person is not a member of this org.
   - code: notification_action_elsewhere
     owner: core
-    meaning: This link opens in %s. Use the button in the email.
+    meaning: Raised by app.use_notification_action; the message reads "This link opens in (value). Use the button in the email."
   - code: notification_action_expired
     owner: core
     meaning: This link has expired. Open the item from your Inbox.
@@ -4729,7 +4729,7 @@ refusal_rule_codes:
     meaning: Your organization made this category mandatory on this channel, so it stays on.
   - code: notification_category_unknown
     owner: core
-    meaning: "%s is not a notification category."
+    meaning: Raised by app.unsubscribe_token; the message reads "(value) is not a notification category."
   - code: notification_channel_outside
     owner: core
     meaning: A company sets Email and Push only.
@@ -4741,7 +4741,7 @@ refusal_rule_codes:
     meaning: A notification is only marked read or archived.
   - code: notification_kind_unknown
     owner: core
-    meaning: "%s is not a notification kind."
+    meaning: Raised by private.guard_notification; the message reads "(value) is not a notification kind."
   - code: notification_preferences_invalid
     owner: core
     meaning: Preferences come as a list of category, channel and enabled.
@@ -4777,13 +4777,13 @@ refusal_rule_codes:
     meaning: Ask for at least one capability group, and at most 40.
   - code: oauth_scope_unknown
     owner: core
-    meaning: "%s is not a capability group."
+    meaning: Raised by private.guard_oauth_grant; the message reads "(value) is not a capability group."
   - code: object_scan_not_scanning
     owner: core
     meaning: Only an object being scanned takes a scan result.
   - code: occupancy_count_negative
     owner: core
-    meaning: Only %s people are counted inside; check the door count.
+    meaning: Raised by app.record_occupancy_count; the message reads "Only (value) people are counted inside; check the door count."
   - code: occupancy_count_rpc
     owner: core
     meaning: The count changes only through door counts.
@@ -4834,13 +4834,13 @@ refusal_rule_codes:
     meaning: Only radios and carts are offered from an asset class.
   - code: offering_not_offered
     owner: core
-    meaning: "%s is not offered on this engagement's project."
+    meaning: Lodging is not offered on this engagement's project.
   - code: offering_not_provided
     owner: core
-    meaning: "%s is %s here, so it is not allocated."
+    meaning: Raised by private.check_allocation_caps; the message reads "(value) is (value) here, so it is not allocated."
   - code: onboarding_incomplete
     owner: core
-    meaning: "Every blocking onboarding item must pass before the engagement is Active; open: %s."
+    meaning: 'Raised by private.guard_engagement_activation; the message reads "Every blocking onboarding item must pass before the engagement is Active; open: (value)."'
   - code: onboarding_item_immutable
     owner: core
     meaning: An onboarding item keeps its engagement and requirement.
@@ -4873,7 +4873,7 @@ refusal_rule_codes:
     meaning: An operator never grants themselves a role.
   - code: opportunity_hidden_client_named
     owner: core
-    meaning: While the client and event are hidden, the title and description cannot name %s. Remove it, or show the client and event.
+    meaning: Raised by private.guard_opportunity_hidden_client; the message reads "While the client and event are hidden, the title and description cannot name (value). Remove it, or show the client and event."
   - code: opportunity_hidden_client_published
     owner: core
     meaning: The client and event were already shown on this listing. Hide them on a new posting while it is a draft.
@@ -4894,7 +4894,7 @@ refusal_rule_codes:
     meaning: A removed listing cannot be published until moderation restores it.
   - code: opportunity_visibility_above_org
     owner: core
-    meaning: Your organization's marketplace visibility is %s; publish to a narrower audience or change it in Settings.
+    meaning: Raised by private.guard_opportunity_marketplace_visibility; the message reads "Your organization's marketplace visibility is (value); publish to a narrower audience or change it in Settings."
   - code: org_already_canceled
     owner: core
     meaning: This organization is already canceled.
@@ -5005,7 +5005,7 @@ refusal_rule_codes:
     meaning: A waist runs from 20 to 70 inches and an inseam from 20 to 40.
   - code: partition_table_unknown
     owner: core
-    meaning: "%s is not a registered partitioned table."
+    meaning: Raised by private.ensure_partitions; the message reads "(value) is not a registered partitioned table."
   - code: partner_agreement_missing
     owner: core
     meaning: Wholesale billing starts once the platform records your partner agreement.
@@ -5101,7 +5101,7 @@ refusal_rule_codes:
     meaning: Every payroll run of the period is Accepted or Canceled before it posts.
   - code: pay_range_required
     owner: core
-    meaning: A pay range is required to publish work in %s.
+    meaning: Raised by private.guard_opportunity; the message reads "A pay range is required to publish work in (value)."
   - code: payment_application_immutable
     owner: core
     meaning: An application is removed and recorded again, never edited.
@@ -5137,7 +5137,7 @@ refusal_rule_codes:
     meaning: The payroll lines changed since this file was produced; produce a new export.
   - code: payroll_export_missing
     owner: core
-    meaning: No export of this run was produced for %s.
+    meaning: Raised by app.payroll_export_for_handoff; the message reads "No export of this run was produced for (value)."
   - code: payroll_export_provider
     owner: core
     meaning: Name the payroll provider the file goes to.
@@ -5182,7 +5182,7 @@ refusal_rule_codes:
     meaning: One of these per diems is already paid.
   - code: per_diem_day_taken
     owner: core
-    meaning: A per diem for %s is already recorded.
+    meaning: Raised by app.add_per_diems; the message reads "A per diem for (value) is already recorded."
   - code: per_diem_member_org
     owner: core
     meaning: Per diems go to a current member of the project's org.
@@ -5215,13 +5215,13 @@ refusal_rule_codes:
     meaning: The worker of time never changes.
   - code: period_closed
     owner: core
-    meaning: The period covering %s is %s and refuses postings.
+    meaning: Raised by private.postable_period; the message reads "The period covering (value) is (value) and refuses postings."
   - code: period_dates_locked
     owner: core
     meaning: A period's dates change only while it is Open.
   - code: period_missing
     owner: core
-    meaning: No accounting period covers %s; open one before posting.
+    meaning: Raised by private.postable_period; the message reads "No accounting period covers (value); open one before posting."
   - code: period_overlap
     owner: core
     meaning: Accounting periods of an org never overlap.
@@ -5233,7 +5233,7 @@ refusal_rule_codes:
     meaning: This permit requirement already has a Permit record tracking it.
   - code: person_immutable
     owner: core
-    meaning: "%s never changes."
+    meaning: Raised by private.stamp_session_person; the message reads "(value) never changes."
   - code: personal_token_expiry
     owner: core
     meaning: Set the expiry after now and at most one year ahead.
@@ -5248,7 +5248,7 @@ refusal_rule_codes:
     meaning: This token is already revoked.
   - code: personal_token_scope_not_held
     owner: core
-    meaning: You hold no capability in %s, so a token cannot use it.
+    meaning: Raised by app.create_personal_access_token; the message reads "You hold no capability in (value), so a token cannot use it."
   - code: personal_token_scopes
     owner: core
     meaning: Choose at least one area the token may use.
@@ -5260,13 +5260,13 @@ refusal_rule_codes:
     meaning: This record already has dates; drag its bar instead.
   - code: place_spec_capability_managed
     owner: core
-    meaning: Capabilities from venue specs are written by Add venue specs as capabilities.
+    meaning: Capabilities from venue specs are written by Add venue specs as capabilities. Core reads venue as site.
   - code: place_spec_document_venue
     owner: events
     meaning: Choose a capability document of the same venue.
   - code: place_spec_target
     owner: core
-    meaning: A spec stays on its venue or space.
+    meaning: A spec stays on its venue or space. Core reads venue as site.
   - code: plan_feature_ip_allowlist
     owner: core
     meaning: The IP allow-list is part of the Team and Enterprise plans.
@@ -5281,19 +5281,19 @@ refusal_rule_codes:
     meaning: Choose what stays writable for active projects, seats or field seats.
   - code: plan_limit_choice_too_many
     owner: core
-    meaning: The %s plan allows %s here%s, so choose at most %s to keep writable.
+    meaning: Raised by app.choose_plan_limit_keeps; the message reads "The (value) plan allows (value) here(value), so choose at most (value) to keep writable."
   - code: plan_limit_choice_unknown
     owner: core
     meaning: The rule app.choose_plan_limit_keeps refuses with.
   - code: plan_limit_exceeded
     owner: core
-    meaning: The plan allows %s %s; this change needs %s.
+    meaning: Raised by private.assert_within_plan_limit; the message reads "The plan allows (value) (value); this change needs (value)."
   - code: plan_limit_read_only
     owner: core
     meaning: The rule private.refuse_over_limit_write refuses with.
   - code: plan_not_self_serve
     owner: core
-    meaning: The %s plan cannot be bought through Checkout.
+    meaning: Raised by private.assert_billing_checkout; the message reads "The (value) plan cannot be bought through Checkout."
   - code: plan_override_ended
     owner: core
     meaning: This override has already ended.
@@ -5311,7 +5311,7 @@ refusal_rule_codes:
     meaning: Choose a plan, a feature and whether it is on, or a limit and its value.
   - code: plan_unknown
     owner: core
-    meaning: "%s is not a plan."
+    meaning: Raised by private.create_subscription; the message reads "(value) is not a plan."
   - code: plate_format
     owner: core
     meaning: A plate is 1 to 10 letters and digits.
@@ -5347,7 +5347,7 @@ refusal_rule_codes:
     meaning: The payment schedule of a Canceled order does not change.
   - code: po_instalments_exceed_order
     owner: core
-    meaning: The schedule would reach %s of the order's %s.
+    meaning: Raised by private.guard_po_payment_instalment; the message reads "The schedule would reach (value) of the order's (value)."
   - code: po_line_budget
     owner: core
     meaning: A purchase order line draws on a budget line of the order's project.
@@ -5434,7 +5434,7 @@ refusal_rule_codes:
     meaning: Nobody holds this position.
   - code: postal_code_invalid
     owner: core
-    meaning: "%s is not a postal code in %s. Check it against the address."
+    meaning: Raised by private.enforce_postal_code; the message reads "(value) is not a postal code in (value). Check it against the address."
   - code: prequalification_decide_rpc
     owner: core
     meaning: A prequalification is decided through app.decide_prequalification.
@@ -5494,13 +5494,13 @@ refusal_rule_codes:
     meaning: A day stays in its project; add the day to the other project instead.
   - code: project_day_scope_kind
     owner: core
-    meaning: A day serves a Show node of the project; choose a show, or leave it for the whole project.
+    meaning: A day serves a Show node of the project; choose a show, or leave it for the whole project. Core reads a show as operate.
   - code: project_day_split_limit
     owner: core
     meaning: A day splits into at most four segments; change or remove one first.
   - code: project_day_time_zone
     owner: core
-    meaning: This show's venue sets the time zone; leave the time zone empty.
+    meaning: This show's venue sets the time zone; leave the time zone empty. Core reads venue as site, this show as operate.
   - code: project_event_type_locked
     owner: core
     meaning: Only someone who may change the project's settings changes its event type, scale or audience.
@@ -5524,7 +5524,7 @@ refusal_rule_codes:
     meaning: The person entered these details themselves, so only they change them.
   - code: project_fact_text_length
     owner: core
-    meaning: Keep this to %s characters.
+    meaning: Raised by private.project_fact_text; the message reads "Keep this to (value) characters."
   - code: project_immutable
     owner: core
     meaning: A row stays in its project.
@@ -5647,7 +5647,7 @@ refusal_rule_codes:
     meaning: Approve a purchase order through app.approve_purchase_order.
   - code: purge_incomplete
     owner: core
-    meaning: "%s still holds %s rows of the org."
+    meaning: The org row remains.
   - code: purge_org_has_clients
     owner: core
     meaning: The org is still the partner of client orgs.
@@ -5806,7 +5806,7 @@ refusal_rule_codes:
     meaning: Goods are received only against an approved or sent purchase order.
   - code: receipt_tag_taken
     owner: core
-    meaning: Asset tag %s is already in use.
+    meaning: Raised by app.receive_goods; the message reads "Asset tag (value) is already in use."
   - code: receipt_tags_count
     owner: core
     meaning: Give one asset tag for each unit received.
@@ -5887,13 +5887,13 @@ refusal_rule_codes:
     meaning: The rule private.guard_record refuses with.
   - code: record_xyz_basis
     owner: core
-    meaning: An XYZ tag with basis Category equals the category's tag (%s); declare it instead to differ.
+    meaning: Raised by private.guard_record; the message reads "An XYZ tag with basis Category equals the category's tag ((value)); declare it instead to differ."
   - code: recovery_codes_need_factor
     owner: core
     meaning: Set up an authenticator app or a security key first; recovery codes stand in for it.
   - code: registration_age_unconfirmed
     owner: core
-    meaning: Confirm that you are %s or older.
+    meaning: Raised by app.submit_crew_registration; the message reads "Confirm that you are (value) or older." Core reads crew as workforce.
   - code: registration_answer_length
     owner: core
     meaning: Keep each answer to 4000 characters.
@@ -5911,7 +5911,7 @@ refusal_rule_codes:
     meaning: You are already registered on this page.
   - code: registration_invite_limit
     owner: core
-    meaning: Invite at most 1000 people at a time. Narrow the pool or leave out past crew.
+    meaning: Invite at most 1000 people at a time. Narrow the pool or leave out past crew. Core reads crew as workforce.
   - code: registration_not_found
     owner: core
     meaning: This registration no longer exists or is not available to you.
@@ -5974,7 +5974,7 @@ refusal_rule_codes:
     meaning: The renewal terms have no version.
   - code: report_column_unknown
     owner: core
-    meaning: The source has no column %s.
+    meaning: Raised by app.report_run_rows; the message reads "The source has no column (value)."
   - code: report_columns
     owner: core
     meaning: Name between 1 and 100 columns.
@@ -6022,13 +6022,13 @@ refusal_rule_codes:
     meaning: A representation needs an expiry date in the future.
   - code: representation_extension
     owner: core
-    meaning: A representation can be shortened, not extended; propose a new one for the artist to accept.
+    meaning: A representation can be shortened, not extended; propose a new one for the artist to accept. Core reads artist as contributor.
   - code: representation_immutable
     owner: core
-    meaning: A representation keeps its artist, account and agent; propose a new one.
+    meaning: A representation keeps its artist, account and agent; propose a new one. Core reads artist as contributor.
   - code: representation_not_acceptable
     owner: core
-    meaning: Only the artist accepts a pending representation.
+    meaning: Only the artist accepts a pending representation. Core reads artist as contributor.
   - code: representation_revoked
     owner: core
     meaning: A revoked representation stays revoked.
@@ -6043,7 +6043,7 @@ refusal_rule_codes:
     meaning: A requisition spends against a budget line of its own project.
   - code: requisition_currency
     owner: core
-    meaning: The requisition is in %s but its budget is in %s.
+    meaning: Raised by private.guard_requisition; the message reads "The requisition is in (value) but its budget is in (value)."
   - code: requisition_locked
     owner: core
     meaning: A requisition's role, terms and headcount change only while it is Proposed.
@@ -6064,7 +6064,7 @@ refusal_rule_codes:
     meaning: The requester of a requisition never changes.
   - code: requisition_required
     owner: core
-    meaning: Publish Contractor, Crew and Staff opportunities from an Approved requisition.
+    meaning: Publish Contractor, Crew and Staff opportunities from an Approved requisition. Core reads crew as workforce.
   - code: requisition_scope_project
     owner: core
     meaning: A requisition's scope node belongs to its project.
@@ -6124,16 +6124,16 @@ refusal_rule_codes:
     meaning: This unit is already held for another allocation in that window.
   - code: reservation_unit_unavailable
     owner: core
-    meaning: The unit is %s and cannot be held.
+    meaning: Raised by private.guard_asset_reservation; the message reads "The unit is (value) and cannot be held."
   - code: retention_column_unknown
     owner: core
-    meaning: "%s has no column %s."
+    meaning: Raised by private.guard_retention_policy; the message reads "(value) has no column (value)."
   - code: retention_not_partitioned
     owner: core
-    meaning: "%s is not a registered partitioned table."
+    meaning: Raised by private.guard_retention_policy; the message reads "(value) is not a registered partitioned table."
   - code: retention_table_unknown
     owner: core
-    meaning: "%s is not a table."
+    meaning: Raised by private.guard_retention_policy; the message reads "(value) is not a table."
   - code: return_event_required
     owner: core
     meaning: Every return carries the event id it was recorded under.
@@ -6145,7 +6145,7 @@ refusal_rule_codes:
     meaning: Returns never exceed what the receipt line brought in.
   - code: return_line_not_stocked
     owner: core
-    meaning: This receipt line never came into stock, so it goes back without a venue.
+    meaning: This receipt line never came into stock, so it goes back without a venue. Core reads venue as site.
   - code: return_line_order
     owner: core
     meaning: A return line sends back goods received on this purchase order.
@@ -6172,7 +6172,7 @@ refusal_rule_codes:
     meaning: Name each returned unit once.
   - code: return_unit_state
     owner: core
-    meaning: The unit is %s; only an Available, Damaged or In Maintenance unit goes back.
+    meaning: Raised by app.return_goods; the message reads "The unit is (value); only an Available, Damaged or In Maintenance unit goes back."
   - code: return_units_count
     owner: core
     meaning: Name one unit for each unit returned.
@@ -6235,7 +6235,7 @@ refusal_rule_codes:
     meaning: Change a role capability by removing it and adding another.
   - code: role_code_reserved
     owner: core
-    meaning: "%s is a platform role code."
+    meaning: Raised by private.guard_role; the message reads "(value) is a platform role code."
   - code: role_definition_immutable
     owner: core
     meaning: A custom role keeps its code and band; create another role instead.
@@ -6259,7 +6259,7 @@ refusal_rule_codes:
     meaning: This engagement is complete or canceled, so its roster is closed.
   - code: roster_copy_source
     owner: core
-    meaning: Reuse a roster of the same company or artist with the same organization.
+    meaning: Reuse a roster of the same company or artist with the same organization. Core reads artist as contributor.
   - code: roster_empty_submit
     owner: core
     meaning: Add or change someone on the roster before submitting it.
@@ -6310,7 +6310,7 @@ refusal_rule_codes:
     meaning: The engaged person is on the roster through their own entry.
   - code: roster_person_not_in_team
     owner: core
-    meaning: Add people who confirmed their membership in the account, or artists you represent; invite anyone else by email.
+    meaning: Add people who confirmed their membership in the account, or artists you represent; invite anyone else by email. Core reads artists as contributor.
   - code: roster_replacement_invalid
     owner: core
     meaning: A replacement names a withdrawn entry of the same engagement.
@@ -6370,7 +6370,7 @@ refusal_rule_codes:
     meaning: A roster per diem is for an entry on the per diem's project.
   - code: same_project
     owner: core
-    meaning: "%s.%s points to a row of another project."
+    meaning: A baseline item names a record of the baseline's project.
   - code: sandbox_no_connections
     owner: core
     meaning: A sandbox connects to no outside service.
@@ -6385,7 +6385,7 @@ refusal_rule_codes:
     meaning: The rule private.purge_sandbox_org refuses with.
   - code: sandbox_purge_incomplete
     owner: core
-    meaning: "%s still holds %s rows of the sandbox."
+    meaning: The sandbox org row remains.
   - code: sandbox_removing
     owner: core
     meaning: Your last sandbox is still being removed. Try again in an hour.
@@ -6445,16 +6445,16 @@ refusal_rule_codes:
     meaning: Say why in 1 to 300 characters.
   - code: scan_override_revoked
     owner: core
-    meaning: A revoked credential is never let in. Issue a new one.
+    meaning: A revoked credential is never let in. Issue a new one. Core reads credential as access badge.
   - code: scan_override_rpc
     owner: core
     meaning: An override is recorded through app.override_access_scan.
   - code: scan_override_self
     owner: core
-    meaning: Nobody overrides a denial of their own credential.
+    meaning: Nobody overrides a denial of their own credential. Core reads credential as access badge.
   - code: scan_override_stale
     owner: core
-    meaning: A denial is overridden within 15 minutes. Scan the credential again.
+    meaning: A denial is overridden within 15 minutes. Scan the credential again. Core reads credential as access badge.
   - code: scan_override_taken
     owner: core
     meaning: This denial was already overridden.
@@ -6499,10 +6499,10 @@ refusal_rule_codes:
     meaning: The source is gone, unpublished, or its org has semantic search off.
   - code: seat_limit_reached
     owner: core
-    meaning: All %s seats are in use. Buy extra seats in Billing and Plan, or upgrade the plan.
+    meaning: Raised by private.assert_within_plan_limit; the message reads "All (value) seats are in use. Buy extra seats in Billing and Plan, or upgrade the plan."
   - code: seat_limit_upgrade
     owner: core
-    meaning: All %s seats are in use, and the %s plan sells no extra seats. Upgrade the plan to add seats.
+    meaning: Raised by private.assert_within_plan_limit; the message reads "All (value) seats are in use, and the (value) plan sells no extra seats. Upgrade the plan to add seats."
   - code: seen_mark_immutable
     owner: core
     meaning: A seen mark keeps its person, page and scope; only its instants change.
@@ -6514,7 +6514,7 @@ refusal_rule_codes:
     meaning: Name the segment before you color it.
   - code: segment_insert_before_called
     owner: core
-    meaning: Insert the segment after the last called cue.
+    meaning: Insert the segment after the last called cue. Core reads cue as a word of the events industry pack.
   - code: segment_insert_cue_limit
     owner: events
     meaning: A running order holds at most 300 cues.
@@ -6529,7 +6529,7 @@ refusal_rule_codes:
     meaning: A library segment holds at most 100 cues.
   - code: segment_library_empty
     owner: core
-    meaning: This library segment has no cues yet.
+    meaning: This library segment has no cues yet. Core reads cues as a word of the events industry pack.
   - code: segment_publish_runs
     owner: core
     meaning: Publish to between 1 and 50 running orders at a time.
@@ -6559,7 +6559,7 @@ refusal_rule_codes:
     meaning: A company holds only supplier diversity status.
   - code: sensitive_consent_required
     owner: core
-    meaning: Give your consent to %s data before saving it. Nothing else on the form needs it.
+    meaning: Raised by private.refuse_without_sensitive_consent; the message reads "Give your consent to (value) data before saving it. Nothing else on the form needs it."
   - code: sensitive_entry_not_guest
     owner: core
     meaning: "A company rosters this person by name, so the entry is theirs: remove it instead."
@@ -6583,7 +6583,7 @@ refusal_rule_codes:
     meaning: An option row keeps its option; switch it off and switch on another.
   - code: separation_option_unknown
     owner: core
-    meaning: "%s is not an option an org can switch; the built-in rules are always on."
+    meaning: Raised by private.guard_org_separation_of_duties_option; the message reads "(value) is not an option an org can switch; the built-in rules are always on."
   - code: service_account_expiry_invalid
     owner: core
     meaning: Set the expiry after now, or leave it empty.
@@ -6607,7 +6607,7 @@ refusal_rule_codes:
     meaning: Sign out of this device with Sign out instead.
   - code: session_ended
     owner: core
-    meaning: This session was signed out. Sign in again to %s.
+    meaning: This session was signed out. Sign in again to take emergency access.
   - code: session_gate_actor
     owner: core
     meaning: Name the operator who suspends the control, in 3 to 200 characters.
@@ -6628,40 +6628,40 @@ refusal_rule_codes:
     meaning: Write why the control is suspended, in 20 to 1,000 characters. The organization's Owners read it.
   - code: setting_choice
     owner: core
-    meaning: "%s is not a choice of %s."
+    meaning: Raised by private.assert_setting_value; the message reads "(value) is not a choice of (value)."
   - code: setting_fixed
     owner: core
     meaning: "Record keys are fixed: URLs, QR codes, offline Compass data and API v1 depend on them."
   - code: setting_locked
     owner: core
-    meaning: The org locked %s; lower scopes cannot override it.
+    meaning: Raised by private.guard_setting_value; the message reads "The org locked (value); lower scopes cannot override it."
   - code: setting_not_enforced
     owner: core
     meaning: XOS does not enforce this setting yet, so it keeps its default. Changing it would not protect anyone.
   - code: setting_not_lockable
     owner: core
-    meaning: "%s cannot be locked."
+    meaning: Raised by private.guard_setting_value; the message reads "(value) cannot be locked."
   - code: setting_out_of_range
     owner: core
-    meaning: "%s is outside the allowed range of %s."
+    meaning: Raised by private.assert_setting_value; the message reads "(value) is outside the allowed range of (value)."
   - code: setting_scope_immutable
     owner: core
     meaning: A setting value stays with its setting and scope; clear it and set another.
   - code: setting_scope_not_allowed
     owner: core
-    meaning: "%s cannot be set for a %s."
+    meaning: Raised by private.guard_setting_value; the message reads "(value) cannot be set for a (value)."
   - code: setting_scope_org
     owner: core
     meaning: The scope must belong to the org.
   - code: setting_too_long
     owner: core
-    meaning: "%s takes at most %s characters."
+    meaning: Raised by private.assert_setting_value; the message reads "(value) takes at most (value) characters."
   - code: setting_unknown
     owner: core
-    meaning: "%s is not a registered setting."
+    meaning: Raised by private.assert_setting_value; the message reads "(value) is not a registered setting."
   - code: setting_value_type
     owner: core
-    meaning: "%s takes one %s value."
+    meaning: Raised by private.assert_setting_value; the message reads "(value) takes one (value) value."
   - code: settlement_immutable
     owner: events
     meaning: A settlement keeps its engagement, project, number and currency.
@@ -6694,7 +6694,7 @@ refusal_rule_codes:
     meaning: A link to an Internal or Confidential file needs an expiry date.
   - code: share_link_expiry_range
     owner: core
-    meaning: A link expires after now and within %s.
+    meaning: Raised by private.guard_share_link; the message reads "A link expires after now and within (value)."
   - code: share_link_file
     owner: core
     meaning: Only a file with a version that scanned clean can be shared.
@@ -6745,7 +6745,7 @@ refusal_rule_codes:
     meaning: A canceled shift keeps its times and person; plan a new shift instead.
   - code: shift_claim_decided
     owner: core
-    meaning: This claim is %s; only a waiting claim is decided.
+    meaning: Raised by app.decide_shift_claim; the message reads "This claim is (value); only a waiting claim is decided."
   - code: shift_claim_none
     owner: core
     meaning: Nobody is waiting on this shift.
@@ -6934,7 +6934,7 @@ refusal_rule_codes:
     meaning: A plan's level is a level of the venue it draws; choose the venue first.
   - code: site_plan_live_exists
     owner: core
-    meaning: Another plan of this project, venue and level is live. Move it back to Locked first.
+    meaning: Another plan of this project, venue and level is live. Move it back to Locked first. Core reads venue as site.
   - code: site_plan_locked
     owner: core
     meaning: This plan is locked or live. Unlock it to change its layout.
@@ -6958,10 +6958,10 @@ refusal_rule_codes:
     meaning: A slate position belongs to the same opportunity.
   - code: slug_reserved
     owner: core
-    meaning: "%s is reserved by the platform."
+    meaning: Raised by private.assert_org_slug_available; the message reads "(value) is reserved by the platform."
   - code: slug_taken
     owner: core
-    meaning: "%s is already in use."
+    meaning: Raised by private.assert_org_slug_available; the message reads "(value) is already in use."
   - code: sms_phone_invalid
     owner: core
     meaning: The number is not in E.164 format.
@@ -7009,7 +7009,7 @@ refusal_rule_codes:
     meaning: The owner of a record cannot review it.
   - code: sod_registration_self
     owner: core
-    meaning: A person cannot approve or decline their own crew registration.
+    meaning: A person cannot approve or decline their own crew registration. Core reads crew as workforce.
   - code: sod_roster_reviewer
     owner: core
     meaning: Someone other than the person who added or submitted a roster entry reviews it.
@@ -7045,7 +7045,7 @@ refusal_rule_codes:
     meaning: The space is booked exclusively at that time, or this exclusive booking overlaps another.
   - code: space_booking_set_engagement
     owner: core
-    meaning: The set time belongs to another engagement.
+    meaning: The set time belongs to another engagement. Core reads set time as time slot.
   - code: space_booking_space
     owner: core
     meaning: A booking is for a live space of the org.
@@ -7060,10 +7060,10 @@ refusal_rule_codes:
     meaning: A person approves a document once; a second approval needs a different approver.
   - code: spend_authority_exceeded
     owner: core
-    meaning: This %s exceeds the approver's limit; route it to the next approver in the policy.
+    meaning: Raised by private.approve_under_spend_authority; the message reads "This (value) exceeds the approver's limit; route it to the next approver in the policy."
   - code: spend_authority_missing
     owner: core
-    meaning: No spend authority lets this person approve a %s in %s.
+    meaning: Raised by private.approve_under_spend_authority; the message reads "No spend authority lets this person approve a (value) in (value)."
   - code: spend_unpriced
     owner: core
     meaning: An unpriced amount cannot be approved; price it first.
@@ -7171,7 +7171,7 @@ refusal_rule_codes:
     meaning: A standing grant covers one read area a support session may cover; partner staff never write.
   - code: state_label_collides
     owner: core
-    meaning: "%s is the name of another record state; choose a label no state already has."
+    meaning: Raised by private.guard_org_state_label; the message reads "(value) is the name of another record state; choose a label no state already has."
   - code: state_label_state_immutable
     owner: core
     meaning: A label keeps its state; remove it and label the other state instead.
@@ -7180,13 +7180,13 @@ refusal_rule_codes:
     meaning: Exporting Restricted columns needs step-up authentication.
   - code: step_up_session_only
     owner: core
-    meaning: "%s needs a signed-in session, never an API key."
+    meaning: A recovery code needs a signed-in session, never an API key or an app.
   - code: storage_link_folder_missing
     owner: core
     meaning: An Admin has not chosen the folder files are linked from. Ask one to choose it in Settings, Integrations.
   - code: stripe_cancellation_transition_not_allowed
     owner: core
-    meaning: A Stripe cancellation cannot move from %s to %s.
+    meaning: Raised by private.guard_stripe_cancellation_state; the message reads "A Stripe cancellation cannot move from (value) to (value)."
   - code: stripe_cancellation_unknown
     owner: core
     meaning: No such Stripe cancel.
@@ -7231,7 +7231,7 @@ refusal_rule_codes:
     meaning: The subscription is not in the expected state.
   - code: subscription_transition_not_allowed
     owner: core
-    meaning: A subscription cannot move from %s to %s.
+    meaning: Raised by private.transition_subscription; the message reads "A subscription cannot move from (value) to (value)."
   - code: supervisor_punch_batch
     owner: core
     meaning: Punch between 1 and 100 people at a time.
@@ -7318,19 +7318,19 @@ refusal_rule_codes:
     meaning: A support ticket keeps what was asked and where it went; add a message instead.
   - code: support_ticket_transition_forbidden
     owner: core
-    meaning: Only the ticket's responders move a ticket from %s to %s.
+    meaning: Raised by app.transition_support_ticket; the message reads "Only the ticket's responders move a ticket from (value) to (value)."
   - code: survey_already_responded
     owner: core
     meaning: You already responded to this survey.
   - code: survey_answer_choice
     owner: core
-    meaning: Question %s takes one of its listed choices.
+    meaning: Raised by app.respond_to_survey; the message reads "Question (value) takes one of its listed choices."
   - code: survey_answer_required
     owner: core
-    meaning: Answer question %s; it is required.
+    meaning: Raised by app.respond_to_survey; the message reads "Answer question (value); it is required."
   - code: survey_answer_scale
     owner: core
-    meaning: Question %s takes a whole number from 1 to %s.
+    meaning: Raised by app.respond_to_survey; the message reads "Question (value) takes a whole number from 1 to (value)."
   - code: survey_answers
     owner: core
     meaning: Answers come as an object keyed by question id.
@@ -7372,7 +7372,7 @@ refusal_rule_codes:
     meaning: The shift changed hands since the swap was asked for.
   - code: sync_argument_unknown
     owner: core
-    meaning: The arguments name a parameter %s does not take.
+    meaning: Raised by private.sync_call; the message reads "The arguments name a parameter (value) does not take."
   - code: sync_mutation_conflict
     owner: core
     meaning: This mutation id was already used for another mutation; generate a new id.
@@ -7381,10 +7381,10 @@ refusal_rule_codes:
     meaning: Every offline mutation carries its client mutation id.
   - code: sync_rpc_not_allowed
     owner: core
-    meaning: "%s cannot be replayed from a device."
+    meaning: Raised by app.apply_sync_mutation; the message reads "(value) cannot be replayed from a device."
   - code: sync_rpc_unknown
     owner: core
-    meaning: "%s is not a single-signature RPC."
+    meaning: Raised by private.sync_call; the message reads "(value) is not a single-signature RPC."
   - code: system_banner_critical_dismissible
     owner: core
     meaning: A Critical banner stays until it ends; it cannot be dismissed.
@@ -7429,7 +7429,7 @@ refusal_rule_codes:
     meaning: Rates of one tax jurisdiction and tax type never overlap.
   - code: tax_type_unknown
     owner: core
-    meaning: "%s is not a canon tax type."
+    meaning: Raised by private.guard_tax_rate; the message reads "(value) is not a canon tax type."
   - code: template_current_version_rpc
     owner: core
     meaning: The current version changes when a version is published.
@@ -7444,10 +7444,10 @@ refusal_rule_codes:
     meaning: A published version is frozen; create a new version to change the template.
   - code: tenant_move
     owner: core
-    meaning: "%s rows cannot move to another org."
+    meaning: Raised by private.refuse_org_change; the message reads "(value) rows cannot move to another org."
   - code: tenant_purge_legal_hold
     owner: core
-    meaning: "Orgs under an active legal hold cannot be purged: %s."
+    meaning: 'Raised by private.begin_tenant_purge; the message reads "Orgs under an active legal hold cannot be purged: (value)."'
   - code: tenant_purge_scope
     owner: core
     meaning: Name at least one org to purge.
@@ -7525,7 +7525,7 @@ refusal_rule_codes:
     meaning: A time entry works a shift of the same person and project.
   - code: time_zone_unknown
     owner: core
-    meaning: "%s is not an IANA time zone."
+    meaning: Raised by private.assert_time_zone; the message reads "(value) is not an IANA time zone."
   - code: timesheet_immutable
     owner: core
     meaning: A timesheet keeps its project and person, and its period once submitted.
@@ -7639,7 +7639,7 @@ refusal_rule_codes:
     meaning: The vehicle is on another transfer at that time.
   - code: transfer_vehicle_full
     owner: core
-    meaning: The vehicle seats %s passengers.
+    meaning: Raised by private.guard_transfer; the message reads "The vehicle seats (value) passengers."
   - code: transition_reason_required
     owner: core
     meaning: Every state change carries a reason.
@@ -7678,7 +7678,7 @@ refusal_rule_codes:
     meaning: A unit keeps the receipt line it arrived on.
   - code: urid_unknown
     owner: core
-    meaning: "%s is not a canon discipline or category."
+    meaning: Raised by private.assert_urid; the message reads "(value) is not a canon discipline or category."
   - code: us_compliance_forms_off
     owner: core
     meaning: The OSHA forms and the WH-347 certified payroll are turned off for this organization.
@@ -7789,13 +7789,13 @@ refusal_rule_codes:
     meaning: Delivering Confidential columns needs the confidential export capability.
   - code: warehouse_credential_empty
     owner: core
-    meaning: A bucket credential needs a value.
+    meaning: A bucket credential needs a value. Core reads credential as access badge.
   - code: warehouse_credential_required
     owner: core
-    meaning: The destination has no stored bucket credential.
+    meaning: The destination has no stored bucket credential. Core reads credential as access badge.
   - code: warehouse_credential_too_large
     owner: core
-    meaning: A bucket credential is at most 16 KB.
+    meaning: A bucket credential is at most 16 KB. Core reads credential as access badge.
   - code: warehouse_delivery_in_progress
     owner: core
     meaning: A delivery to this destination is already on its way.
@@ -7813,7 +7813,7 @@ refusal_rule_codes:
     meaning: Resume the destination before delivering to it.
   - code: warehouse_fields_service_only
     owner: core
-    meaning: Credential and delivery details change only through the warehouse RPCs.
+    meaning: Credential and delivery details change only through the warehouse RPCs. Core reads credential as access badge.
   - code: warehouse_plan
     owner: core
     meaning: Warehouse delivery is part of the Enterprise plan.
@@ -7825,7 +7825,7 @@ refusal_rule_codes:
     meaning: A destination keeps its provider; add another destination instead.
   - code: warehouse_provider_unavailable
     owner: core
-    meaning: Delivery to %s is not available yet. Use S3 or an S3-compatible bucket.
+    meaning: Raised by private.guard_warehouse_destination; the message reads "Delivery to (value) is not available yet. Use S3 or an S3-compatible bucket."
   - code: warehouse_table_unknown
     owner: core
     meaning: The table is not part of the warehouse schema.
@@ -7834,7 +7834,7 @@ refusal_rule_codes:
     meaning: The weather feed payload is not in the expected shape.
   - code: weather_feed_unsupported
     owner: core
-    meaning: The official feed covers US venues with a location.
+    meaning: The official feed covers US venues with a location. Core reads venues as site.
   - code: weather_feed_worker_fields
     owner: core
     meaning: The feed's station, forecast URL and check time are set by the feed itself.

@@ -22,6 +22,7 @@ import {
   replaceGeneratedLists,
   TECHNICAL_EVENT_RULES,
   v1WireNames,
+  withCoreReading,
 } from "../../src/ownership/wire-codes.ts";
 import { loadTermRegistry } from "../../src/industry-pack-boundary/index.ts";
 
@@ -110,8 +111,8 @@ describe("wire codes", () => {
         owner: "core",
         meaning: "A refusal outside any function.",
       },
-      // Raised by an events and a core function: core still raises it.
-      { code: "task_closed", owner: "core", meaning: "%s is closed." },
+      // Raised by an events and a core function: core still raises it. The plain message wins.
+      { code: "task_closed", owner: "core", meaning: "The task is closed." },
       {
         code: "venue_name_taken",
         owner: "events",
@@ -199,6 +200,40 @@ describe("v1 wire names", () => {
       /pack as the stakeholder pack or Aurora AI request/,
     );
     expect(meaning("StagePlot")).toMatch(/stage plot as a word of the events industry pack/);
+  });
+});
+
+describe("neutral meanings of generated codes", () => {
+  const sql = (body: string) => [{ path: "supabase/migrations/0001_x.sql", text: body }];
+  const none: Parameters<typeof refusalRuleCodes>[1] = () => undefined;
+
+  it("reads a templated refusal message with its function and a (value) for each placeholder", () => {
+    const files = sql(
+      "create function app.pay() returns void language plpgsql as $$ begin\n" +
+        "  perform private.refuse('XOS-ENG-1', format('%s engagements %s a pay basis.', a, b));\n" +
+        "end $$;",
+    );
+    expect(refusalRuleCodes(files, none)).toEqual([
+      {
+        code: "XOS-ENG-1",
+        owner: "core",
+        meaning: 'Raised by app.pay; the message reads "(value) engagements (value) a pay basis."',
+      },
+    ]);
+  });
+
+  it("says how core reads the events words in a core-owned meaning, and leaves events-owned ones", () => {
+    // The fixture's events-owned codes, and the same codes as if core owned them.
+    const events = domainEventCodes(files, classOf).filter((c) => c.owner === "events");
+    const asCore = events.map((c) => ({ ...c, owner: "core" as const }));
+    const task = { code: "task.closed", owner: "core" as const, meaning: "A task was closed." };
+    const registry = loadTermRegistry();
+    const read = withCoreReading([...events, ...asCore, task], registry, () => undefined);
+    expect(read.slice(0, events.length)).toEqual(events);
+    read.slice(events.length, -1).forEach((c, i) => {
+      expect(c.meaning.startsWith(`${asCore[i]?.meaning} Core reads `), c.code).toBe(true);
+    });
+    expect(read.at(-1)).toEqual(task);
   });
 });
 

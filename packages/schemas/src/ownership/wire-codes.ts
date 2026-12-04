@@ -137,19 +137,38 @@ export function domainEventCodes(files: MigrationFile[], classOf: ClassOf): Gene
 /**
  * The refusal rule codes of the released migrations, sorted by code. A code raised in several places is owned by
  * events only when every place resolves to events: a code core still raises stays core. Its meaning is the
- * message of its first call, or the function that raises it when that message is missing or too short.
+ * first message of its calls with no format placeholder; else the first templated message, introduced by the
+ * function that raises it and with each placeholder read as "(value)"; else the function that raises it.
  */
 export function refusalRuleCodes(files: MigrationFile[], classOf: ClassOf): GeneratedCode[] {
-  const seen = new Map<string, { owners: Set<Owner>; meaning: string | null; fn: string | null }>();
+  type Seen = {
+    owners: Set<Owner>;
+    meaning: string | null;
+    template: string | null;
+    fn: string | null;
+  };
+  const seen = new Map<string, Seen>();
   for (const file of files) {
     for (const call of refusalCalls(file.text)) {
       if (!call.code) continue;
       const owner = call.fn ? ownerOf(classOf("function", call.fn), call.code) : "core";
-      const entry = seen.get(call.code) ?? { owners: new Set<Owner>(), meaning: null, fn: call.fn };
+      const entry: Seen = seen.get(call.code) ?? {
+        owners: new Set<Owner>(),
+        meaning: null,
+        template: null,
+        fn: call.fn,
+      };
       entry.owners.add(owner);
-      if (entry.meaning === null && call.message) {
+      if (call.message) {
         const message = cleanMeaning(call.message);
-        if (message.length >= MIN_MEANING) entry.meaning = message;
+        if (message.length >= MIN_MEANING) {
+          if (!PLACEHOLDER.test(message)) entry.meaning ??= message;
+          else if (entry.template === null) {
+            const by = call.fn ? `Raised by ${call.fn}` : "Raised outside a function";
+            const reads = message.replace(new RegExp(PLACEHOLDER.source, "g"), "(value)");
+            entry.template = cleanMeaning(`${by}; the message reads "${reads}"`);
+          }
+        }
       }
       entry.fn ??= call.fn;
       seen.set(call.code, entry);
@@ -162,10 +181,33 @@ export function refusalRuleCodes(files: MigrationFile[], classOf: ClassOf): Gene
       owner: e.owners.size === 1 && e.owners.has("events") ? "events" : "core",
       meaning:
         e.meaning ??
+        e.template ??
         (e.fn
           ? `The rule ${e.fn} refuses with.`
           : "A rule a migration refuses with outside a function."),
     }));
+}
+
+/** A format() placeholder in a refusal message: `%s`, `%I`, `%L`. */
+const PLACEHOLDER = /%[sIL]/;
+
+/**
+ * A core-owned code whose meaning still carries an events word gets the clause gate B1 uses for v1 names: `Core
+ * reads venue as site.` An events-owned code keeps its events words, as they are the events industry pack's.
+ */
+export function withCoreReading(
+  codes: readonly GeneratedCode[],
+  registry: TermRegistry,
+  coreText: (termKey: string) => string | undefined,
+): GeneratedCode[] {
+  return codes.map((c) => {
+    if (c.owner !== "core") return c;
+    const words = boundaryWords(registry, coreText, c.meaning).filter(
+      (w) => !w.includes("stakeholder pack"),
+    );
+    if (words.length === 0) return c;
+    return { ...c, meaning: cleanMeaning(`${c.meaning} Core reads ${words.join(", ")}.`) };
+  });
 }
 
 /**

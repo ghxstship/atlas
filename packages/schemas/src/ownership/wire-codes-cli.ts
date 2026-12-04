@@ -15,6 +15,7 @@ import {
   replaceGeneratedLists,
   type V1Spec,
   v1WireNames,
+  withCoreReading,
 } from "./wire-codes.ts";
 import { loadTermRegistry } from "../industry-pack-boundary/index.ts";
 
@@ -81,14 +82,12 @@ export async function generatedAllowlist(current: string) {
   const classOf = ownershipClasses();
   const events = classifyEventStrings(catalogFiles());
   const core = JSON.parse(read(CORE_TERMS_PATH)) as Record<string, { text?: string }>;
-  const v1 = v1WireNames(
-    JSON.parse(read(V1_SPEC_PATH)) as V1Spec,
-    loadTermRegistry(),
-    (key) => core[key]?.text,
-  );
+  const registry = loadTermRegistry();
+  const coreText = (key: string) => core[key]?.text;
+  const v1 = v1WireNames(JSON.parse(read(V1_SPEC_PATH)) as V1Spec, registry, coreText);
   const lists = {
-    domainEventCodes: domainEventCodes(migrations, classOf),
-    refusalRuleCodes: refusalRuleCodes(migrations, classOf),
+    domainEventCodes: withCoreReading(domainEventCodes(migrations, classOf), registry, coreText),
+    refusalRuleCodes: withCoreReading(refusalRuleCodes(migrations, classOf), registry, coreText),
     technicalEventKeys: events.technical,
     v1OperationIds: v1.operationIds,
     v1SchemaNames: v1.schemaNames,
