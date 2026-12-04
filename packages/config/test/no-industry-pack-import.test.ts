@@ -18,7 +18,7 @@ RuleTester.itOnly = it.only;
 const ROOT = path.resolve(fileURLToPath(new URL("../../..", import.meta.url)));
 const FIXTURES = path.join(ROOT, "packages/config/test/fixtures/industry-pack-boundary");
 const CORE_FILE = path.join(ROOT, "packages/ui/src/boundary-fixture.ts");
-const PACK_FILE = path.join(ROOT, "industry-packs/fixture/web/boundary-fixture.ts");
+const INDUSTRY_PACK_FILE = path.join(ROOT, "industry-packs/fixture/web/boundary-fixture.ts");
 
 const tester = new RuleTester({
   languageOptions: {
@@ -42,9 +42,9 @@ tester.run("xos/no-industry-pack-import", noIndustryPackImport, {
     { code: "const m = await import(`@xos/industry-pack-${code}`);", filename: CORE_FILE },
     { code: `const m = load("@xos/industry-pack-fixture");`, filename: CORE_FILE },
     // A pack may import core, the kit, itself and its own files.
-    { code: `import { lookupValues } from "@xos/data";`, filename: PACK_FILE },
-    { code: `import { nav } from "@xos/industry-pack-fixture/nav";`, filename: PACK_FILE },
-    { code: `import { terms } from "../messages/terms";`, filename: PACK_FILE },
+    { code: `import { lookupValues } from "@xos/data";`, filename: INDUSTRY_PACK_FILE },
+    { code: `import { nav } from "@xos/industry-pack-fixture/nav";`, filename: INDUSTRY_PACK_FILE },
+    { code: `import { terms } from "../messages/terms";`, filename: INDUSTRY_PACK_FILE },
   ],
   invalid: [
     {
@@ -103,7 +103,7 @@ tester.run("xos/no-industry-pack-import", noIndustryPackImport, {
 
 describe("industry pack paths", () => {
   it("knows a pack file by its industry-packs directory", () => {
-    expect(isIndustryPackFile(PACK_FILE)).toBe(true);
+    expect(isIndustryPackFile(INDUSTRY_PACK_FILE)).toBe(true);
     expect(isIndustryPackFile(CORE_FILE)).toBe(false);
     expect(isIndustryPackFile(path.join(ROOT, "packages/industry-pack-kit/src/index.ts"))).toBe(
       false,
@@ -160,7 +160,7 @@ describe("the boundary fixtures", () => {
 
   it("lets a pack import core, the kit and its own files", () => {
     const code = readFileSync(path.join(FIXTURES, "industry-pack-imports-core.ts.txt"), "utf8");
-    expect(lint(code, PACK_FILE)).toEqual([]);
+    expect(lint(code, INDUSTRY_PACK_FILE)).toEqual([]);
   });
 });
 
