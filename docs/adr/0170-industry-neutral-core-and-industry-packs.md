@@ -6,7 +6,7 @@
 - Plan: [`docs/plans/release-6.0-ghost-ship.md`](../plans/release-6.0-ghost-ship.md)
 - Measured map: [`docs/architecture/core-and-packs-map.md`](../architecture/core-and-packs-map.md)
 - Addresses: RRR-243
-- Migrations: none in this record. The foundation takes 905 block 00 (`9050000001` to `9050000099`) and the conversions take the 906 band (`906000BBSS`), as amended in ADR 0022 by the follow-on record
+- Migrations: none in this record. The foundation takes 905 block 00 (`905000001` to `905000099`), the conversions take the 906 band (`90600BBSS`), and the contract step takes release 6.1 (`90601BBSS`), all in the nine-digit `9MMmmBBSS` form that `infra/db/src/migration-numbers.ts` enforces, as amended in ADR 0022 by the follow-on record
 - Follow-on records: 0171 to 0181 and an ADR 0022 amendment, listed in section 11 of the plan
 
 ## Context
@@ -36,7 +36,7 @@ Event-valued enums become lookup domains (`app.lookup_values`) seeded by packs. 
 
 ### 2. The manifest
 
-Each pack declares itself in `packs/<code>/pack.yaml`: code, version, the core range it requires, modules and permission prefixes, plan features, phase sets, record kinds, lookup values by domain, canon seed files, term files, nav fragments for each app, personas, external role types, Compass audiences, conditions and contributions (dashboard tiles, create menu items, Today blocks, Gateway tabs). `packages/pack-kit` validates it with a zod schema and compiles it into `packs.generated.ts` for each app at build time. `packages/ia` merges core sitemaps with pack fragments and validates the merged tree; its closed lists become base lists that manifests extend. Every pack is in every build, and installation per org is runtime data, so Compass ships one store binary and gates packs at runtime.
+Each pack declares itself in `packs/<code>/pack.yaml`: code, version, the core range it requires, modules and permission prefixes, plan features, phase sets, record kinds, lookup values by domain, canon seed files, term files, nav fragments for each app, personas, external role types, Compass audiences, conditions and contributions (dashboard tiles, create menu items, Today blocks, Gateway tabs), fragments for the configuration registries (capabilities, notification kinds and email templates, shortcuts, settings sections, automation triggers), the canon import source, AI list kinds and the Aurora domain line, sync scopes, connector families, Edge Function handlers and demo seeds. `packages/pack-kit` validates it with a zod schema and compiles it into `packs.generated.ts` for each app at build time. `packages/ia` merges core sitemaps with pack fragments and validates the merged tree; its closed lists become base lists that manifests extend. Every pack is in every build, and installation per org is runtime data, so Compass ships one store binary and gates packs at runtime.
 
 ### 3. Vocabulary over a frozen API
 
@@ -46,15 +46,15 @@ Wire words do not change. v1 paths, operationIds, schemas, properties and enum v
 
 ### 4. What compliant means
 
-"5.0 and prior is 6.0 compliant" means, at the 6.0 tag: every event concept in the tree, from 4.x and from every PL package, is registered to the events pack; no core identifier, value, string, nav node or help article carries an event term outside the wire allowlist; core builds and runs with no pack; a test-only fixture pack adds a second industry with zero core edits; and an events org sees the same navigation, labels and data as on 4.20. Automated gates prove each clause (`pnpm lint:pack-boundary`, the pgTAP `pack_boundary` test, an import boundary, merged and core-only IA validation, core-only e2e, the fixture-pack e2e, pack-gated access tests, the v1 digest, contract snapshots, an extended migration-number test and the restore drill). The boundary gates start in report mode with a ratchet that only lets counts fall, and block at zero for the tag.
+"5.0 and prior is 6.0 compliant" means, at the 6.0 tag: every event concept in the tree, from 4.x and from every PL package, is registered to the events pack; no core identifier, value, string, nav node or help article carries an event term outside the wire allowlist, where core means every `packages/*` workspace, the four apps, `canon/import`, `supabase/functions` and `supabase/seeds`; the old enum columns and event columns kept for the deploy window are owned by events and flagged for the 6.1 contract; core builds and runs with no pack; a test-only fixture pack adds a second industry with zero core edits; and an events org sees the same navigation, labels and data as on 4.20. Automated gates prove each clause (`pnpm lint:pack-boundary`, the pgTAP `pack_boundary` test, an import boundary, merged and core-only IA validation, core-only e2e, the fixture-pack e2e, pack-gated access tests, the v1 digest, contract snapshots, an extended migration-number test and the restore drill). The boundary gates start in report mode with a ratchet that only lets counts fall, and block at zero for the tag.
 
 ### 5. 6.0 ships the split together with the 5.0 packages
 
-There is no 5.0 tag. Release 6.0 contains every approved PL package and the core and pack split, through one release train, one CI run, a restore drill, staging and production. The foundation lives on a local `train-6.0` branch in 905 block 00, which sorts before every PL block, until the fixture pack proves it; nothing of it reaches production before 6.0. PL migrations keep their 905 numbers and, never having been released, are brought into compliance in place. Conversions of 4.x objects run last in the 906 band. Released migrations are never edited; a hash check against v4.20.0 enforces this from the next 4.x train, and the PL16 edit to `0150_xpms_canon_seed.sql` is repaired by a forward migration. The 5.0 conductor is relaunched with the boundary rules in its implementer and reviewer prompts; approved packages keep their approval and receive a scoped retrofit; PL34, PL51, PL55 and PL7 wait for the spine work they depend on.
+There is no 5.0 tag. Release 6.0 contains every approved PL package and the core and pack split, through one release train, one CI run, a restore drill, staging and production. The foundation lives on a local `train-6.0` branch in 905 block 00, which sorts before every PL block; nothing of it reaches production before 6.0. PL migrations keep their 905 numbers and, never having been released, are brought into compliance in place. Conversions of 4.x objects run last in the 906 band. They expand, backfill and switch readers in 6.0 and keep the old columns synced, so the 4.20 apps keep working while the migrations land, as the production runbook's expand and contract rule requires; release 6.1 drops the old types and columns. The release order follows the runbook: CI on the release pull request, the drill, migrations to staging and production, then the merge to `main` that deploys the apps. The foundation is frozen by a fixture-pack proof before any `pl-*` branch rebases onto it. Released migrations are never edited; a hash check against v4.20.0 enforces this from the next 4.x train, and the PL16 edit to `0150_xpms_canon_seed.sql` is repaired by a forward migration. The 5.0 conductor is relaunched with the boundary rules in its implementer and reviewer prompts; approved packages keep their approval and receive a scoped retrofit; PL34, PL51, PL55 and PL7 wait for the spine work they depend on.
 
-### 6. Rules effective now
+### 6. Rules in force on approval
 
-The rules in the "Industry-neutral core (ADR 0170)" section of `AGENTS.md` apply to all new work from 2026-12-04, on main and on every `pl-*` branch.
+The rules in the "Industry-neutral core (ADR 0170)" section of `AGENTS.md` are proposed with this record. They bind all new work, on main and on every `pl-*` branch, from the day the owner approves this record; that date is written into the Status line and the AGENTS.md section. Until then only the rules that restate approved records bind: released migrations are never edited (ADR 0022) and v1 stays frozen (ADR 0014).
 
 ## Alternatives rejected
 
@@ -63,7 +63,8 @@ The rules in the "Industry-neutral core (ADR 0170)" section of `AGENTS.md` apply
 - **Ship 5.0 first and make it compliant in 6.0.** 5.0 would then release event enums, columns and strings that 6.0 must convert again under the released-migration rule, after customers hold data in them. The owner chose one release.
 - **Ship the foundation dark on main as a 4.x release.** It would make the registry, project types and canon `pack_code` released and immutable before the fixture pack proves the design, and puts part of the 5.0 and 6.0 work in production ahead of the train.
 - **Re-block every PL migration into a 6.0 band.** It renames about 213 files across 40 branches mid-build for no gain; the 905 numbers already sort correctly.
-- **Keep event enums and columns until 7.0, synchronized by triggers.** Core tables would still carry event concepts at the 6.0 tag, which is not compliant, and the cost of moving them grows with each customer.
+- **Keep event enums and columns until 7.0, synchronized by triggers.** Core tables would carry event concepts through a whole major version and the cost of moving them grows with each customer. Keeping them owned and synced for one release, until 6.1, is the minimum the expand and contract rule needs.
+- **Drop the old types and columns inside 6.0.** Migrations run before the apps deploy, so the 4.20 apps would hit dropped columns during the deploy window; it breaks the runbook's expand and contract rule.
 - **A Postgres schema per pack.** It moves hundreds of tables and every foreign key and policy for no gain over ownership by registry.
 - **API v2 with neutral names in 6.0.** It doubles the contract surface in the same release as the split; it is a later release with its own record.
 - **One Compass store build per pack.** Each pack would need its own store review, while Apple and Play enrollment are still pending.
@@ -72,7 +73,7 @@ The rules in the "Industry-neutral core (ADR 0170)" section of `AGENTS.md` apply
 
 - Every new migration after 904190999 starts with `-- pack: core` or `-- pack: events`, and every new object has an owner.
 - New industry vocabulary goes into lookup rows and pack catalogs, never into new Postgres enums or core strings.
-- The 11 approved PL packages and every package built before the conductor relaunch need a scoped retrofit (about 31 to 36 conductor units in total, estimate). The ghost ship work adds about 60 units (estimate).
+- The 11 approved PL packages and every package built before the conductor relaunch need a scoped retrofit (about 33 to 38 conductor units in total, estimate). The ghost ship work adds about 74 units (estimate).
 - About 2,900 event strings move or are rewritten in en-US and es-US together.
 - Every reader of a tagged canon dimension filters by the org's packs; a missed filter is a leak or a gap, so the pgTAP suite tests the filter.
 - Compass navigation gains a runtime pack condition; the field app is checked per audience in the simulator before release.
