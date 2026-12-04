@@ -44,6 +44,8 @@ The structure is less locked than the words: kinds, states, phases, criteria, de
 
 ### Mixed items and their split
 
+The table has 16 rows. In order they are M01 to M16, the ids G1 uses in `packages/schemas/industry-pack-boundary/ownership-seed.yaml`.
+
 | Item                                                                                        | Split                                                                                                                                |
 | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `app.projects` (0301 and 6260 additions)                                                    | Core project with `project_type_id`, a phase set and a primary place; event_scale and event_audience to an events profile            |
@@ -158,7 +160,7 @@ Runtime switches that exist and that the pack registry builds on: `app.org_modul
 | Package numbers with no branch in this checkout | 29 of 68                                                                                                                                                                              | measured |
 | Approved packages (2026-11-28)                  | 11: PL9, PL12, PL16, PL22, PL23, PL24, PL25, PL26, PL28, PL32, PL35                                                                                                                   | recorded |
 | Migration files added                           | 213, all in 905 blocks 01 and up; 0 in block 00                                                                                                                                       | measured |
-| `CREATE TYPE` lines added                       | 128 (excluding the pl-49 attempt branch)                                                                                                                                              | measured |
+| `CREATE TYPE` lines added                       | 127 on the live pl branches, plus 1 on the pl-49 attempt branch (G36)                                                                                                                 | measured |
 | Released migrations modified                    | 1: `pl-16-public-roadmap-and-dutch` modifies `supabase/migrations/0150_xpms_canon_seed.sql`                                                                                           | measured |
 | ADR numbers used                                | 0200 to 0322 for new records; amendments to 0031, 0046, 0049, 0054 and 0146; none in 0170 to 0199                                                                                     | measured |
 | Quoted event literals in branch SQL             | 17: pl-14 4, pl-47 4, pl-28 3, pl-43 2, pl-45 2, pl-12 1, pl-15 1 (regex scan, not an audit)                                                                                          | measured |
