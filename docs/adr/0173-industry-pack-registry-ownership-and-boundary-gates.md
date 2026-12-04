@@ -11,22 +11,22 @@
 
 ## Context
 
-Nothing in any schema names an industry today (0 hits, measured). The nearest switch, `app.capability_modules` with `app.org_module_states` (29 modules), hides a module but leaves its tables, enums and functions in place for every org. ADR 0170 decided that a pack is a database row, that an org installs packs, that every object has an owner, and that automated gates, starting in report mode with a ratchet, prove the boundary. This record fixes the objects and the gates.
+Nothing in any schema names an industry today (0 hits, measured). The nearest switch, `app.capability_modules` with `app.org_module_states` (29 modules), hides a module but leaves its tables, enums and functions in place for every org. ADR 0170 decided that an industry pack is a database row, that an org installs industry packs, that every object has an owner, and that automated gates, starting in report mode with a ratchet, prove the boundary. This record fixes the objects and the gates.
 
 ## Decision
 
 ### D1. The registry
 
-- `app.industry_packs(code, version)`: one row per pack.
+- `app.industry_packs(code, version)`: one row per industry pack.
 - `app.org_industry_packs(org_id, industry_pack_code, is_primary, installed_at, suspended_at)`. A partial unique index allows at most one primary row per org.
-- `app.capability_modules.industry_pack_code`: every module belongs to core or to one pack.
-- `app.org_has_industry_pack(org, code)`: true when the org has the pack and it is not suspended.
-- `app.org_primary_industry_pack(org)`: the primary pack when it is not suspended, otherwise null. Every reader treats null as core: the neutral phase set (ADR 0175) and core terms (ADR 0178).
-- `private.require_industry_pack(code)`: refuses the call when the caller's org lacks the pack. The about 98 pack RPCs (estimate) call it; pack tables' policies read `app.org_has_industry_pack`.
+- `app.capability_modules.industry_pack_code`: every module belongs to core or to one industry pack.
+- `app.org_has_industry_pack(org, code)`: true when the org has the industry pack and it is not suspended.
+- `app.org_primary_industry_pack(org)`: the primary industry pack when it is not suspended, otherwise null. Every reader treats null as core: the neutral phase set (ADR 0175) and core terms (ADR 0178).
+- `private.require_industry_pack(code)`: refuses the call when the caller's org lacks the industry pack. The about 98 industry pack RPCs (estimate) call it; industry pack tables' policies read `app.org_has_industry_pack`.
 
 ### D2. Every org gets `events` by default
 
-`private.grant_default_industry_pack()`, an AFTER INSERT trigger on `app.organizations`, installs `events` as the primary pack of every new org (decision D11). Every existing org gets the same row in the backfill. The trigger also covers an org created by the apps of the last 4.x release during the deploy window or after an Instant Rollback. The release that offers a second pack replaces the trigger with the sign-up picker's choice. The core-only seed org and the fixture seed org delete the `events` row in their own seed transaction.
+`private.grant_default_industry_pack()`, an AFTER INSERT trigger on `app.organizations`, installs `events` as the primary industry pack of every new org (decision D11). Every existing org gets the same row in the backfill. The trigger also covers an org created by the apps of the last 4.x release during the deploy window or after an Instant Rollback. The release that offers a second industry pack replaces the trigger with the sign-up picker's choice. The core-only seed org and the fixture seed org delete the `events` row in their own seed transaction.
 
 ### D3. One read path for the apps
 
@@ -35,11 +35,11 @@ Members of an org read its rows in `app.org_industry_packs` through row-level se
 ### D4. The ownership register
 
 - `private.object_owners(kind, schema, name, industry_pack_code)` holds the owner of every table, column flagged for contract, type, function, view, lookup row and pg_cron job in the app, api_public, private and xpms schemas.
-- It is generated from a header on every migration numbered above 904190999: `-- industry-pack: core` or `-- industry-pack: events`. A migration with mixed owners is split in two, or calls `private.register_industry_pack_object()` (the pack code first, then the object) for each object that differs from its header.
-- `private.permission_prefix_owner(prefix, industry_pack_code)` records who owns each permission prefix. The codes `advancing.*`, `show.*`, `hospitality.*` and `credentials.*` keep their names (decision D6); pack role seeds run only for orgs with the pack.
+- It is generated from a header on every migration numbered above 904190999: `-- industry-pack: core` or `-- industry-pack: events`. A migration with mixed owners is split in two, or calls `private.register_industry_pack_object()` (the industry pack code first, then the object) for each object that differs from its header.
+- `private.permission_prefix_owner(prefix, industry_pack_code)` records who owns each permission prefix. The codes `advancing.*`, `show.*`, `hospitality.*` and `credentials.*` keep their names (decision D6); industry pack role seeds run only for orgs with the industry pack.
 - `packages/schemas/ownership.yaml`, generated by G1, is the single list for every object outside the database: routes, sitemap nodes, i18n files, help articles and API operations.
-- Domain event codes gain `industry_pack_code` on `private.domain_event_types` (G24). An org's `app.domain_event_catalog` lists only core codes and the codes of its packs, and a webhook subscription or automation trigger on a code of a pack the org lacks is refused.
-- A pack-owned pg_cron job and a pack Edge Function do their work only for orgs that have the pack (G25, G51).
+- Domain event codes gain `industry_pack_code` on `private.domain_event_types` (G24). An org's `app.domain_event_catalog` lists only core codes and the codes of its industry packs, and a webhook subscription or automation trigger on a code of an industry pack the org lacks is refused.
+- A industry-pack-owned pg_cron job and an industry pack Edge Function do their work only for orgs that have the industry pack (G25, G51).
 
 ### D5. The boundary gates
 
@@ -47,7 +47,7 @@ Members of an org read its rows in `app.org_industry_packs` through row-level se
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | B1   | `pnpm lint:industry-pack-boundary`: no term of `industry-pack-boundary/terms.yaml` outside the wire allowlist in core source, identifiers and string literals, core catalogs, help, email, sitemaps, the schema registries and seeds |
 | B2   | `supabase/tests/industry_pack_boundary.test.sql`: every object and pg_cron job has an owner; core identifiers, enum values, comments, check constraints and string literals in core function bodies match no term unless allowlisted |
-| B7   | An org without a pack reads no pack row, calls no pack RPC, syncs no pack table, sees no pack domain event code and is skipped by pack cron jobs and Edge Functions                                                                  |
+| B7   | An org without an industry pack reads no industry pack row, calls no industry pack RPC, syncs no industry pack table, sees no industry pack domain event code and is skipped by industry pack cron jobs and Edge Functions           |
 
 B3, B4 and B5 are decided in ADRs 0172 and 0180; B9 in the ADR 0022 amendment. The term list carries the occasion rule for "event" (plan G5: named objects plus a start-anchored pattern that leaves technical names such as `domain_event_types` and `webhook_event_type` alone) and the naming rule for "pack" (plan section 3.0).
 
@@ -55,20 +55,20 @@ B3, B4 and B5 are decided in ADRs 0172 and 0180; B9 in the ADR 0022 amendment. T
 
 B1 and B2 start in report mode. `packages/schemas/industry-pack-boundary/baseline.json` (B1) and `private.industry_pack_boundary_baseline` (B2) hold the violation count per rule. A change may lower a count and never raise it. Only G1 regenerates a baseline, when it classifies objects it had not classified before, and that regeneration is reviewed. At integration (G43) every count reaches zero and B1 and B2 block the 6.0 tag. B7 blocks from the moment it exists.
 
-### D7. Console installs packs
+### D7. Console installs industry packs
 
-`apps/console` gains `tenants/[orgId]/industry-packs`, which installs, suspends and versions packs and sets the primary pack, with an audit event for each change (G30). Suspending the primary pack makes the org resolve as core: existing projects keep their phase set; new ones get the core phase set.
+`apps/console` gains `tenants/[orgId]/industry-packs`, which installs, suspends and versions industry packs and sets the primary industry pack, with an audit event for each change (G30). Suspending the primary industry pack makes the org resolve as core: existing projects keep their phase set; new ones get the core phase set.
 
 ## Alternatives rejected
 
-- **Extend `app.capability_modules` instead of a pack table.** Modules switch features within one industry; a pack also chooses phases, terms, lookups and canon. One pack owns many modules.
-- **A Postgres schema per pack.** It moves hundreds of tables, foreign keys and policies for no gain over ownership by register (ADR 0170).
+- **Extend `app.capability_modules` instead of an industry pack table.** Modules switch features within one industry; an industry pack also chooses phases, terms, lookups and canon. One industry pack owns many modules.
+- **A Postgres schema per industry pack.** It moves hundreds of tables, foreign keys and policies for no gain over ownership by register (ADR 0170).
 - **Ownership by naming convention alone.** Names cannot mark the about 89 mixed tables (estimate), and a register can be checked by pgTAP.
 - **Blocking gates from day one.** Today's counts are in the thousands; a blocking gate would stop every 4.x fix until the conversion lands. The ratchet stops growth without stopping work.
-- **An org with no pack until it chooses one.** Sign-up offers only Live Events in 6.0, and the apps of the last 4.x release create orgs without knowing about packs.
+- **An org with no industry pack until it chooses one.** Sign-up offers only Live Events in 6.0, and the apps of the last 4.x release create orgs without knowing about industry packs.
 
 ## Consequences
 
 - G11 builds D1 to D4 in 905 block 00; G15 builds B2 in report mode; G5 and G6 build B1 on main as Wave 1 tooling; G24 and G25 tag modules, permission prefixes, domain event codes, cron jobs and the 4.x event objects.
 - Every migration above 904190999 needs the header. B9 reports a missing header until G11 lands and blocks after it.
-- The pgTAP suite carries a test for every pack-gated path, and B7 must pass for an org inserted the way the last 4.x sign-up inserts one.
+- The pgTAP suite carries a test for every industry-pack-gated path, and B7 must pass for an org inserted the way the last 4.x sign-up inserts one.

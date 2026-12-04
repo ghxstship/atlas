@@ -1,4 +1,4 @@
-# ADR 0175: Canon Rows Carry an Industry Pack Code, and Phase Sets Give Each Pack Its Own Phases
+# ADR 0175: Canon Rows Carry an Industry Pack Code, and Phase Sets Give Each Industry Pack Its Own Phases
 
 - Status: Proposed
 - Date: 2026-12-04
@@ -13,7 +13,7 @@
 
 The xpms schema holds 97 global tables (no `org_id`), seeded with live-events content: 9 phases (Scope, Engage, Advance, Procure, Build, Install, Operate, Amplify, Close), 3 acts (PLAN, BUILD, SHOW), 35 gate criteria, 10 departments, 114 disciplines, 6 tiers and 35 roles, among others. 243 foreign-key clauses reference xpms (measured). Gate criteria are already evaluated as data through `app.gate_evidence` and `app.pass_gate`, so the structure is less locked than the words.
 
-The canon text is the product of rulings (ADR 0012) and is released in `0150_xpms_canon_seed.sql`, which may not be edited. A second pack needs its own phases, criteria, departments and roles beside the event ones, and an org must see only the rows of its packs.
+The canon text is the product of rulings (ADR 0012) and is released in `0150_xpms_canon_seed.sql`, which may not be edited. A second industry pack needs its own phases, criteria, departments and roles beside the event ones, and an org must see only the rows of its industry packs.
 
 ## Decision
 
@@ -27,19 +27,19 @@ No migration in 6.0 changes a canon text column. G13's pgTAP compares a hash of 
 
 ### D3. Phase sets
 
-`xpms.phase_set(code, industry_pack_code)` groups phases and gate criteria: dim_phase and dim_gate_criterion gain `phase_set_id`. Today's 9 phases and 35 criteria become the phase set `events.xpms`. `app.projects.phase_set_id` is backfilled with `events.xpms` for every existing project. A new project takes the phase set of the org's primary pack, or the core set when the org has none (ADR 0176). The gate engine reads criteria by the project's phase set (G21). Phase codes such as `ADV` stay as they are: they are wire values (ADR 0178).
+`xpms.phase_set(code, industry_pack_code)` groups phases and gate criteria: dim_phase and dim_gate_criterion gain `phase_set_id`. Today's 9 phases and 35 criteria become the phase set `events.xpms`. `app.projects.phase_set_id` is backfilled with `events.xpms` for every existing project. A new project takes the phase set of the org's primary industry pack, or the core set when the org has none (ADR 0176). The gate engine reads criteria by the project's phase set (G21). Phase codes such as `ADV` stay as they are: they are wire values (ADR 0178).
 
 ### D4. A neutral core phase set
 
-Core ships a minimal phase set of four phases, Plan, Prepare, Deliver and Close (decision D8), inserted as new rows tagged `core` in 905 block 00. It is the phase set of an org with no primary pack, or whose primary pack is suspended.
+Core ships a minimal phase set of four phases, Plan, Prepare, Deliver and Close (decision D8), inserted as new rows tagged `core` in 905 block 00. It is the phase set of an org with no primary industry pack, or whose primary industry pack is suspended.
 
-### D5. Readers filter by the org's packs
+### D5. Readers filter by the org's industry packs
 
-`xpms.visible_for_org(org)` returns the pack codes whose canon an org may see: `core` plus its installed, non-suspended packs. Every reader of a tagged dimension filters through it (G21; about 150 to 250 functions and views, estimate). The pgTAP suite carries a test that fails when a reader skips the filter, and golden gate evidence proves existing projects pass the same gates.
+`xpms.visible_for_org(org)` returns the industry pack codes whose canon an org may see: `core` plus its installed, non-suspended industry packs. Every reader of a tagged dimension filters through it (G21; about 150 to 250 functions and views, estimate). The pgTAP suite carries a test that fails when a reader skips the filter, and golden gate evidence proves existing projects pass the same gates.
 
-### D6. The importer takes a pack
+### D6. The importer takes an industry pack
 
-`canon/import` stays core. It takes a pack directory, an `industry_pack_code` and a phase set instead of fixed `canon/` paths, and writes `industry_pack_code` on every row. The events canon source (`canon/source`, `canon/map`, `canon/rulings`) moves to `industry-packs/events/canon/` (G54). Its output for events must equal today's by hash. The released canon seed is not regenerated.
+`canon/import` stays core. It takes an industry pack directory, an `industry_pack_code` and a phase set instead of fixed `canon/` paths, and writes `industry_pack_code` on every row. The events canon source (`canon/source`, `canon/map`, `canon/rulings`) moves to `industry-packs/events/canon/` (G54). Its output for events must equal today's by hash. The released canon seed is not regenerated.
 
 ### D7. Canon labels
 
@@ -49,11 +49,11 @@ Core ships a minimal phase set of four phases, Plan, Prepare, Deliver and Close 
 
 - **Copy the canon per org.** It multiplies the seed by the number of orgs and forks every ruling.
 - **Rewrite the event canon into neutral words.** It edits released text, breaks the rulings of ADR 0012 and changes what events orgs see (gate B10).
-- **Make the event phases the core phases and relabel them per pack.** A second pack's lifecycle does not have nine phases with event gates; relabeling cannot change the criteria.
-- **A separate xpms schema per pack.** It doubles the 243 foreign keys and the reader functions.
+- **Make the event phases the core phases and relabel them per industry pack.** A second industry pack's lifecycle does not have nine phases with event gates; relabeling cannot change the criteria.
+- **A separate xpms schema per industry pack.** It doubles the 243 foreign keys and the reader functions.
 
 ## Consequences
 
-- G21 is the largest risk of the train: a missed filter leaks or hides pack rows. It is tested per reader and drilled on a production snapshot.
-- The fixture pack proves the design by loading its own phase set and canon rows through the importer with zero importer edits (G56, B6).
+- G21 is the largest risk of the train: a missed filter leaks or hides industry pack rows. It is tested per reader and drilled on a production snapshot.
+- The fixture industry pack proves the design by loading its own phase set and canon rows through the importer with zero importer edits (G56, B6).
 - Canon es-US coverage stays at 178 of 930; raising it is out of scope for 6.0.

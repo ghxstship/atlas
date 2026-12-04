@@ -114,7 +114,7 @@ Status of this amendment: Proposed. Drafted by work package G4 of the release 6.
 
 Release 6.0 splits XOS into an industry-neutral core and industry packs ([ADR 0170](0170-industry-neutral-core-and-industry-packs.md)). The freeze above does not change: no frozen operation, schema, property or enum value changes, and gate 20 still hashes each whole operation object.
 
-- **The sidecar.** Which pack owns each v1 operation is recorded in `packages/api/src/catalog/industry-packs.ts`, which maps every operationId to `core` or a pack code. It sits outside `frozen-v1.digest.json`, so tagging an operation with its pack never touches the digest. Tags and summaries of frozen operations are not edited to show a pack.
+- **The sidecar.** Which industry pack owns each v1 operation is recorded in `packages/api/src/catalog/industry-packs.ts`, which maps every operationId to `core` or an industry pack code. It sits outside `frozen-v1.digest.json`, so tagging an operation with its industry pack never touches the digest. Tags and summaries of frozen operations are not edited to show an industry pack.
 - **New operations.** The one new read operation that lists an org's industry packs goes in `catalog/additions.ts` and is tagged `core` in the sidecar.
 - **Compatibility views.** Where 6.0 moves data (ADRs 0174 and 0176), v1 handlers read through views that emit the frozen shape, and contract snapshots prove identical bytes before and after.
-- **Docs and SDKs** group operations by pack from the sidecar. The SDK diff for 6.0 shows metadata only.
+- **Docs and SDKs** group operations by industry pack from the sidecar. The SDK diff for 6.0 shows metadata only.

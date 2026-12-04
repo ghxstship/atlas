@@ -11,7 +11,7 @@
 
 ## Context
 
-35 of the 328 Postgres enums carry event values (measured), for example `project_day_type` (Load In, Show, Load Out, Rehearsal), `scope_kind` (Engagement Root, Standing Venue, Show), `external_role_type` (Artist, Artist Representative, Sponsor) and `cost_center_kind` (Event). A second pack cannot add its own values to an enum without a core migration, and an enum value cannot be hidden from an org without the pack.
+35 of the 328 Postgres enums carry event values (measured), for example `project_day_type` (Load In, Show, Load Out, Rehearsal), `scope_kind` (Engagement Root, Standing Venue, Show), `external_role_type` (Artist, Artist Representative, Sponsor) and `cost_center_kind` (Event). A second industry pack cannot add its own values to an enum without a core migration, and an enum value cannot be hidden from an org without the industry pack.
 
 Three facts shape the fix:
 
@@ -44,12 +44,12 @@ An enum converts when its values are industry words, roles, purposes or kinds. M
 
 ### D5. No new industry enums
 
-From the approval of ADR 0170, no migration creates a Postgres enum whose values are industry words. Until G12 lands, a new industry-valued domain is a text column with a check constraint on a pack-owned table, or a pack-owned table of codes (addendum rule 13, plan section 6.3); the package's retrofit moves it into a lookup domain.
+From the approval of ADR 0170, no migration creates a Postgres enum whose values are industry words. Until G12 lands, a new industry-valued domain is a text column with a check constraint on an industry-pack-owned table, or an industry-pack-owned table of codes (addendum rule 13, plan section 6.3); the package's retrofit moves it into a lookup domain.
 
 ## Alternatives rejected
 
-- **Keep the enums and add pack values to them.** Every pack would need a core migration, and an org could not be kept from seeing another pack's values.
-- **One lookup table per domain.** About 35 tables with the same shape, and a new pack domain would need a new table.
+- **Keep the enums and add industry pack values to them.** Every industry pack would need a core migration, and an org could not be kept from seeing another industry pack's values.
+- **One lookup table per domain.** About 35 tables with the same shape, and a new industry pack domain would need a new table.
 - **A real foreign key to `app.lookup_values` on (domain, code).** Each referencing column would need a constant domain column beside it. The trigger check keeps the column a plain `text` and the v1 wire value unchanged.
 - **Drop the enum columns inside 6.0.** The last 4.x apps would hit dropped columns in the deploy window, which breaks the expand and contract rule.
 - **Let the helper add the enum label itself.** The value could not be used in the same transaction, so the lookup row and the old column would disagree.

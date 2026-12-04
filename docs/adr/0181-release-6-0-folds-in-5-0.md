@@ -16,7 +16,7 @@ The owner decided on 2026-11-09 that the 68 post-launch packages ship together a
 
 ### D1. There is no 5.0 tag
 
-Release 6.0 contains every PL package that passes review and the core and pack split. Earlier decisions that name 5.0 (no key rotation until 5.0; the attestation key rotation; the npm and PyPI publish approval for 4.9.0 to 5.x) read as 6.0 (decision D4). The SDKs publish 6.0.0 with the v1 surface unchanged (decision D7).
+Release 6.0 contains every PL package that passes review and the core and industry pack split. Earlier decisions that name 5.0 (no key rotation until 5.0; the attestation key rotation; the npm and PyPI publish approval for 4.9.0 to 5.x) read as 6.0 (decision D4). The SDKs publish 6.0.0 with the v1 surface unchanged (decision D7).
 
 ### D2. One train, one CI run
 
@@ -43,14 +43,14 @@ Rollback for the apps is Vercel Instant Rollback to the last 4.x deployment, whi
 
 - PL migrations keep their 905 block numbers and, never having been released, are made compliant in place.
 - The conductor, paused on 2026-12-04, relaunches right after the owner approves the plan, ADR 0170 and D15, with the rules addendum of plan section 6.3 in every implementer, reviewer and repair prompt.
-- Only steps that need the frozen foundation wait for the G56 freeze: rebases onto `train-6.0`, retrofits, registry calls, lookup rows, the pack message folder and the pack config folder. Until then packages use the interim forms of addendum rule 13.
+- Only steps that need the frozen foundation wait for the G56 freeze: rebases onto `train-6.0`, retrofits, registry calls, lookup rows, the industry pack message folder and the industry pack config folder. Until then packages use the interim forms of addendum rule 13.
 - The 11 approved packages keep their approval and get one scoped retrofit each (RF-PLn, G34), reviewed only against the boundary. Packages built before the relaunch, or with interim forms before the freeze, get a retrofit once approved (G37). G57 switches PL code onto the 906 conversions.
 - PL34, PL51, PL55 and PL7 are held until the spine work they use lands (decision D15); their migrations that use 906 objects go in 906 blocks 30 and 31.
 - The PL16 edit to the released migration `0150_xpms_canon_seed.sql` is reverted and carried as a forward migration in PL16's 905 block, before the relaunch.
 
 ### D5. The foundation freezes before any rebase
 
-The foundation (905 block 00) is frozen by the fixture pack proof (G56) after the owner approves ADRs 0171 to 0177. No `pl-*` branch rebases onto it before. A later foundation change is a forward migration in block 00, and every affected branch is re-checked (G55).
+The foundation (905 block 00) is frozen by the fixture industry pack proof (G56) after the owner approves ADRs 0171 to 0177. No `pl-*` branch rebases onto it before. A later foundation change is a forward migration in block 00, and every affected branch is re-checked (G55).
 
 ### D6. 6.1 is the contract release
 
@@ -59,7 +59,7 @@ Release 6.1 (`90601BBSS`) drops the old enum types, the `app.projects` event col
 ## Alternatives rejected
 
 - **Ship 5.0 first, then make it compliant in 6.0.** 5.0 would release event enums, columns and strings that 6.0 must convert again under the released-migration rule, after customers hold data in them (ADR 0170).
-- **Ship the foundation dark on `main` as a 4.x release.** It makes the registry released and immutable before the fixture pack proves the design (decision D1).
+- **Ship the foundation dark on `main` as a 4.x release.** It makes the registry released and immutable before the fixture industry pack proves the design (decision D1).
 - **Re-review every approved package.** The boundary is the only new rule; a scoped retrofit checks it without reopening reviews.
 - **One CI run per package.** It contradicts the owner's standing rule and spends the CI budget the train needs (pgTAP alone already needs 75 minutes).
 
@@ -67,4 +67,4 @@ Release 6.1 (`90601BBSS`) drops the old enum types, the `app.projects` event col
 
 - The ghost ship work adds about 76 conductor units and the retrofits about 37 to 42 (estimate), on top of finishing the 5.0 packages. The first re-estimate is due when G1 completes.
 - The marketing lockstep, the neutral Compass store listing, the Terms and help change with the 6.0 tag (plan section 10). Legal copy stays AI-drafted; no attorney has reviewed it.
-- G45 updates the ADR index, `docs/BUILD_REPORT.md` and `docs/release-checklist.md` with the pack gates.
+- G45 updates the ADR index, `docs/BUILD_REPORT.md` and `docs/release-checklist.md` with the industry pack gates.
