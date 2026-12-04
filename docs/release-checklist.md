@@ -433,6 +433,7 @@ Each step links to the runbook section that performs it. This is the plan as wri
 - [ ] Preflight: CI green on the tagged commit, release drill report attached, no open High or Critical finding, error budget intact (production runbook, Preflight).
 - [ ] Gate 20: `infra/ci/oasdiff.sh` passes (before the first tag it reports no baseline and passes).
 - [ ] Tag `v4.0.0` on `main`.
+- [ ] Released migrations, for every 4.x release after 4.20: right after the tag, run `pnpm --filter @xos/infra released-migrations append <tag>` and commit `infra/db/released-migrations.sha256` to `main`. It adds the SHA-256 of each migration the tag shipped; `infra/db/test/migration-numbers.test.ts` then fails on any branch that edits or deletes one (ADR 0022; release 6.0 plan, G8 and gate B9). The list started with every migration of `v4.20.0`.
 - [ ] Migrations to staging, then production (`supabase db push`, the owner typing the database password; the Supabase GitHub integration is not connected, ADR 0033 decisions 48 and 75); key-table fingerprints saved.
 - [ ] Edge Functions deployed and secrets present (names only); worker schedules confirmed.
 - [ ] Atlas through its Rolling Release (5, 25 and 100 percent, each stage approved by hand when the gate says promote); Gateway promoted with Instant Rollback ready; docs and console promoted (ADR 0033, decision 50; production runbook, Deploy order, step 3).
