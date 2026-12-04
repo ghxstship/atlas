@@ -1,5 +1,13 @@
 import { stringify } from "yaml";
-import { localeOfPath, occasionTextHits } from "../industry-pack-boundary/index.ts";
+import {
+  isOccasionName,
+  localeOfPath,
+  namingHits,
+  occasionTextHits,
+  termHits,
+  toSnakeName,
+  type TermRegistry,
+} from "../industry-pack-boundary/index.ts";
 import type { OwnerClass } from "./classify.ts";
 import { functionSpans, stripComments, withoutCommentStatements } from "./sql.ts";
 import { nameTerms, termLexicon } from "./terms.ts";
@@ -297,11 +305,96 @@ export function classifyEventStrings(catalogs: CatalogFile[]): EventStrings {
   return { technical, occasion, ruleHits };
 }
 
-/** The YAML of the three generated lists, in the order and form of wire-allowlist.yaml. */
+/** The parts of packages/api/openapi/v1.json the v1 lists read. */
+export type V1Spec = {
+  paths: Record<string, Record<string, unknown>>;
+  components: { schemas: Record<string, unknown> };
+};
+
+/** A v1 name and its meaning, as v1_operation_ids and v1_schema_names hold them. */
+export type V1WireName = { name: string; meaning: string };
+
+/**
+ * The boundary words a v1 name carries, each with the core word it reads as: `venue as site`. A term
+ * with no core word reads as a word of the events pack. The name is read as a name and as text, the
+ * way gate B1 reads a capitalized string.
+ */
+export function boundaryWords(
+  registry: TermRegistry,
+  coreText: (termKey: string) => string | undefined,
+  name: string,
+): string[] {
+  const words: string[] = [];
+  const add = (word: string) => {
+    if (!words.includes(word)) words.push(word);
+  };
+  const hits = [...termHits(registry, name, "identifier"), ...termHits(registry, name, "text")];
+  for (const h of hits) {
+    const term = registry.terms.find((t) => t.code === h.rule);
+    const core = term?.termKey ? coreText(term.termKey) : undefined;
+    const word = h.match.toLowerCase().replaceAll("_", " ");
+    add(core ? `${word} as ${core}` : `${word} as a word of the events pack`);
+  }
+  for (const h of namingHits(registry, name, "identifier")) {
+    add(`${h.match} as the stakeholder or Aurora request pack it names`);
+  }
+  const occasion = registry.occasion;
+  const named = new Set([...occasion.tables, ...occasion.columns].map((q) => q.split(".").at(-1)));
+  const parts = name.split(".");
+  if (parts.some((p) => isOccasionName(registry, p) || named.has(toSnakeName(p)))) {
+    add(`event as ${coreText(occasion.termKey) ?? "project"}`);
+  }
+  return words;
+}
+
+const HTTP_METHODS = ["get", "put", "post", "delete", "patch", "head", "options", "trace"];
+
+/**
+ * The v1 operationIds and schema names that carry a boundary word, sorted, each with its meaning. The
+ * generated SDKs (packages/sdk-ts, packages/sdk-python) and the API contract mirror these names, so
+ * gate B1 reads them, and the names derived from an operationId, as frozen.
+ */
+export function v1WireNames(
+  spec: V1Spec,
+  registry: TermRegistry,
+  coreText: (termKey: string) => string | undefined,
+): { operationIds: V1WireName[]; schemaNames: V1WireName[] } {
+  const reads = (words: string[]) => `Core reads ${words.join(", ")}.`;
+  const operationIds: V1WireName[] = [];
+  for (const [path, item] of Object.entries(spec.paths)) {
+    for (const method of HTTP_METHODS) {
+      const op = item[method] as { operationId?: string } | undefined;
+      if (!op?.operationId) continue;
+      const words = boundaryWords(registry, coreText, op.operationId);
+      if (words.length === 0) continue;
+      operationIds.push({
+        name: op.operationId,
+        meaning: cleanMeaning(
+          `The v1 operation ${method.toUpperCase()} ${path}, kept as written on the wire. ${reads(words)}`,
+        ),
+      });
+    }
+  }
+  const schemaNames: V1WireName[] = [];
+  for (const name of Object.keys(spec.components.schemas)) {
+    const words = boundaryWords(registry, coreText, name);
+    if (words.length === 0) continue;
+    schemaNames.push({
+      name,
+      meaning: cleanMeaning(`The v1 schema ${name}, kept as written on the wire. ${reads(words)}`),
+    });
+  }
+  const byName = (a: V1WireName, b: V1WireName) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+  return { operationIds: operationIds.sort(byName), schemaNames: schemaNames.sort(byName) };
+}
+
+/** The YAML of the generated lists, in the order and form of wire-allowlist.yaml. */
 export function renderGeneratedLists(lists: {
   domainEventCodes: GeneratedCode[];
   refusalRuleCodes: GeneratedCode[];
   technicalEventKeys: TechnicalEventKey[];
+  v1OperationIds: V1WireName[];
+  v1SchemaNames: V1WireName[];
 }): string {
   const q = (s: string) => stringify(s, { lineWidth: 0 }).trimEnd();
   const codes = (name: string, list: GeneratedCode[]) =>
@@ -320,16 +413,24 @@ export function renderGeneratedLists(lists: {
             (k) => `  - file: ${q(k.file)}\n    key: ${q(k.key)}\n    meaning: ${q(k.meaning)}\n`,
           )
           .join("")}`;
+  const names = (name: string, list: V1WireName[]) =>
+    list.length === 0
+      ? `${name}: []\n`
+      : `${name}:\n${list
+          .map((n) => `  - name: ${q(n.name)}\n    meaning: ${q(n.meaning)}\n`)
+          .join("")}`;
   return [
     codes("domain_event_codes", lists.domainEventCodes),
     codes("refusal_rule_codes", lists.refusalRuleCodes),
     keys,
+    names("v1_operation_ids", lists.v1OperationIds),
+    names("v1_schema_names", lists.v1SchemaNames),
   ].join("\n");
 }
 
 const GENERATED_SECTION = /^domain_event_codes:[\s\S]*?(?=^aurora_request_pack_strings:)/m;
 
-/** wire-allowlist.yaml with its three generated lists replaced. */
+/** wire-allowlist.yaml with its generated lists replaced. */
 export function replaceGeneratedLists(allowlist: string, rendered: string): string {
   if (!GENERATED_SECTION.test(allowlist)) {
     throw new Error(

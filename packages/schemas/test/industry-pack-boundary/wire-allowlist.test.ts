@@ -8,6 +8,7 @@ import {
   loadTermRegistry,
   loadWireAllowlist,
   namingHits,
+  operationIdForms,
   occasionTextHits,
   parseWireAllowlist,
   termHits,
@@ -23,7 +24,7 @@ const allowlistText = readFileSync(
 );
 
 interface OpenApi {
-  readonly paths: Record<string, Record<string, { tags?: string[] }>>;
+  readonly paths: Record<string, Record<string, { tags?: string[]; operationId?: string }>>;
   readonly components: { readonly schemas: Record<string, unknown> };
 }
 const openapi = JSON.parse(
@@ -137,6 +138,32 @@ describe("wire allowlist", () => {
       ),
     );
     for (const t of allowlist.apiTags) expect(tags.has(t.name), t.name).toBe(true);
+  });
+
+  it("lists v1 operationIds and schema names that v1 publishes, with the SDK forms", () => {
+    const operationIds = new Set(
+      Object.values(openapi.paths).flatMap((ops) =>
+        Object.values(ops).flatMap((op) =>
+          typeof op === "object" && op.operationId ? [op.operationId] : [],
+        ),
+      ),
+    );
+    const schemas = new Set(Object.keys(openapi.components.schemas));
+    expect(allowlist.v1OperationIds.length).toBeGreaterThan(100);
+    expect(allowlist.v1SchemaNames.length).toBeGreaterThan(100);
+    for (const o of allowlist.v1OperationIds) expect(operationIds.has(o.name), o.name).toBe(true);
+    for (const n of allowlist.v1SchemaNames) expect(schemas.has(n.name), n.name).toBe(true);
+    expect(operationIdForms("runsOfShow.list")).toEqual([
+      "runsOfShow.list",
+      "runsOfShow",
+      "RunsOfShowResource",
+    ]);
+    const names = wireNames(allowlist);
+    for (const name of ["runsOfShow.list", "runsOfShow", "RunsOfShowResource", "RunOfShow"]) {
+      expect(names.has(name), name).toBe(true);
+    }
+    // Only the names v1 publishes: a property of the same words is not listed this way.
+    expect(names.has("run_of_show_id")).toBe(false);
   });
 
   it("lists every v1 enum value that carries a term or the word event, with every schema", () => {

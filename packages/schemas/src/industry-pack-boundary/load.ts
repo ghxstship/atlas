@@ -232,6 +232,15 @@ const allowlistFileSchema = z.strictObject({
   technical_event_keys: z.array(
     z.strictObject({ file: z.string().min(1), key: z.string().min(1), meaning: MEANING }),
   ),
+  v1_operation_ids: z.array(
+    z.strictObject({
+      name: z.string().regex(/^[a-z][A-Za-z0-9]*(\.[a-z][A-Za-z0-9]*)+$/),
+      meaning: MEANING,
+    }),
+  ),
+  v1_schema_names: z.array(
+    z.strictObject({ name: z.string().regex(/^[A-Z][A-Za-z0-9]*$/), meaning: MEANING }),
+  ),
   aurora_request_pack_strings: z.array(
     z.strictObject({
       file: z.string().min(1),
@@ -263,6 +272,8 @@ export function parseWireAllowlist(text: string): WireAllowlist {
     ["domain_event_codes", file.domain_event_codes],
     ["refusal_rule_codes", file.refusal_rule_codes],
     ["technical_event_keys", file.technical_event_keys],
+    ["v1_operation_ids", file.v1_operation_ids],
+    ["v1_schema_names", file.v1_schema_names],
     ["aurora_request_pack_strings", file.aurora_request_pack_strings],
   ];
   for (const [list, entries] of lists) {
@@ -294,6 +305,8 @@ export function parseWireAllowlist(text: string): WireAllowlist {
     domainEventCodes: file.domain_event_codes,
     refusalRuleCodes: file.refusal_rule_codes,
     technicalEventKeys: file.technical_event_keys,
+    v1OperationIds: file.v1_operation_ids,
+    v1SchemaNames: file.v1_schema_names,
     auroraRequestPackStrings: file.aurora_request_pack_strings,
   };
 }

@@ -38,11 +38,11 @@ The register is an inventory, not a gate; `test/ownership` checks that the gener
 
 ## Generated lists of wire-allowlist.yaml (G1)
 
-`domain_event_codes`, `refusal_rule_codes` and `technical_event_keys` are generated:
+`domain_event_codes`, `refusal_rule_codes`, `technical_event_keys`, `v1_operation_ids` and `v1_schema_names` are generated:
 
 ```
 pnpm --filter @xos/schemas generate:wire-codes   # write
 pnpm --filter @xos/schemas check:wire-codes      # exit 1 when out of date
 ```
 
-Domain event codes come from the `private.domain_event_types` seeds and refusal codes from the `private.refuse` calls of the released migrations. Each code takes the class of its subject table or raising function in `ownership.yaml`: events stays events, core stays core, and a mixed object gives events only to a code that carries a term. A refusal code raised by more than one function is events only when every one of them gives events. Technical event keys are the catalog keys that a rule in `src/ownership/wire-codes.ts` matches; every other "event" string (in es-US also "evento") is an occasion use, left for a term token. Run `generate:ownership` first when the register changed.
+Domain event codes come from the `private.domain_event_types` seeds and refusal codes from the `private.refuse` calls of the released migrations. Each code takes the class of its subject table or raising function in `ownership.yaml`: events stays events, core stays core, and a mixed object gives events only to a code that carries a term. A refusal code raised by more than one function is events only when every one of them gives events. Technical event keys are the catalog keys that a rule in `src/ownership/wire-codes.ts` matches; every other "event" string (in es-US also "evento") is an occasion use, left for a term token. The v1 lists hold every operationId and schema name of `packages/api/openapi/v1.json` that carries a term, the occasion or a bare pack. The generated SDKs and the API contract mirror them, so gate B1 accepts them, the resource of each operationId and its SDK class, instead of counting them. Run `generate:ownership` first when the register changed.

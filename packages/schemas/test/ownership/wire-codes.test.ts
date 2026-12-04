@@ -21,7 +21,9 @@ import {
   renderGeneratedLists,
   replaceGeneratedLists,
   TECHNICAL_EVENT_RULES,
+  v1WireNames,
 } from "../../src/ownership/wire-codes.ts";
+import { loadTermRegistry } from "../../src/industry-pack-boundary/index.ts";
 
 /** G1 wire codes: the generated lists of wire-allowlist.yaml. */
 
@@ -151,11 +153,50 @@ describe("wire codes", () => {
       domainEventCodes: [{ code: "a.b", owner: "core", meaning: "Something: with a colon." }],
       refusalRuleCodes: [],
       technicalEventKeys: [],
+      v1OperationIds: [{ name: "cues.list", meaning: "The v1 operation GET /cues." }],
+      v1SchemaNames: [],
     });
     expect(replaceGeneratedLists(text, rendered)).toBe(
-      'version: 1\n\ndomain_event_codes:\n  - code: a.b\n    owner: core\n    meaning: "Something: with a colon."\n\nrefusal_rule_codes: []\n\ntechnical_event_keys: []\n\naurora_request_pack_strings: []\n',
+      'version: 1\n\ndomain_event_codes:\n  - code: a.b\n    owner: core\n    meaning: "Something: with a colon."\n\nrefusal_rule_codes: []\n\ntechnical_event_keys: []\n\nv1_operation_ids:\n  - name: cues.list\n    meaning: The v1 operation GET /cues.\n\nv1_schema_names: []\n\naurora_request_pack_strings: []\n',
     );
     expect(() => replaceGeneratedLists("version: 1\n", rendered)).toThrow();
+  });
+});
+
+describe("v1 wire names", () => {
+  const spec = {
+    paths: {
+      "/runs-of-show": { get: { operationId: "runsOfShow.list" }, parameters: [] },
+      "/projects": {
+        get: { operationId: "projects.list" },
+        post: { operationId: "projects.create" },
+      },
+      "/event-types": { get: { operationId: "eventTypes.list" } },
+      "/share-links": { post: { operationId: "packLinks.create" } },
+    },
+    components: { schemas: { RunOfShow: {}, Project: {}, StagePlot: {}, ProjectPage: {} } },
+  };
+  const core = (key: string) => ({ runSheet: "run sheet", occasion: "project" })[key];
+  const lists = v1WireNames(spec, loadTermRegistry(), core);
+
+  it("lists the operationIds and schema names that carry a boundary word, and only those", () => {
+    expect(lists.operationIds.map((n) => n.name)).toEqual([
+      "eventTypes.list",
+      "packLinks.create",
+      "runsOfShow.list",
+    ]);
+    expect(lists.schemaNames.map((n) => n.name)).toEqual(["RunOfShow", "StagePlot"]);
+  });
+
+  it("gives each name a meaning that says how core reads its words", () => {
+    const meaning = (name: string) =>
+      [...lists.operationIds, ...lists.schemaNames].find((n) => n.name === name)?.meaning;
+    expect(meaning("runsOfShow.list")).toBe(
+      "The v1 operation GET /runs-of-show, kept as written on the wire. Core reads runs of show as run sheet.",
+    );
+    expect(meaning("eventTypes.list")).toMatch(/Core reads event as project\.$/);
+    expect(meaning("packLinks.create")).toMatch(/pack as the stakeholder or Aurora request pack/);
+    expect(meaning("StagePlot")).toMatch(/stage plot as a word of the events pack/);
   });
 });
 

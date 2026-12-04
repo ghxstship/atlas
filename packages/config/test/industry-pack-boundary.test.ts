@@ -246,6 +246,23 @@ describe("rules of a token", () => {
     expect(rulesOf("name", "venueId")).toEqual(["venue"]);
   });
 
+  it("accepts v1 operationIds and schema names, and the SDK names derived from them", () => {
+    for (const value of [
+      "runsOfShow.list",
+      "runsOfShow",
+      "RunsOfShowResource",
+      "RunOfShow",
+      "#/components/schemas/RunOfShow",
+      "AdvanceAllocation",
+    ]) {
+      expect(isWireName(ctx, value), value).toBe(true);
+      expect(rulesOf("name", value), value).toEqual([]);
+    }
+    // A new name with the same words is still counted.
+    expect(rulesOf("name", "RunOfShowCard")).toEqual(["run_of_show"]);
+    expect(isWireName(ctx, "#/components/schemas/RunOfShowCard")).toBe(false);
+  });
+
   it("applies the occasion rule to occasion names and not to technical event names", () => {
     for (const name of [
       "event_type_id",

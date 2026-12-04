@@ -293,7 +293,25 @@ export interface WireAllowlist {
   readonly domainEventCodes: readonly GeneratedCode[];
   readonly refusalRuleCodes: readonly GeneratedCode[];
   readonly technicalEventKeys: readonly TechnicalEventKey[];
+  /** v1 operationIds (`runsOfShow.list`) that carry a term, the occasion or a bare pack. */
+  readonly v1OperationIds: readonly WireName[];
+  /** v1 schema names (`RunOfShow`, `VenuePage`) that carry a term, the occasion or a bare pack. */
+  readonly v1SchemaNames: readonly WireName[];
   readonly auroraRequestPackStrings: readonly AuroraRequestPackString[];
+}
+
+function pascalCase(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+/**
+ * The names the generated SDKs and the API contract derive from a v1 operationId: the id itself
+ * (`runsOfShow.list`), its resource (`runsOfShow`, the SDK accessor) and the SDK resource class
+ * (`RunsOfShowResource`).
+ */
+export function operationIdForms(operationId: string): string[] {
+  const resource = operationId.split(".")[0] ?? operationId;
+  return [operationId, resource, `${pascalCase(resource)}Resource`];
 }
 
 /** Every allowlisted wire name, as written. */
@@ -308,6 +326,8 @@ export function wireNames(allowlist: WireAllowlist): Set<string> {
     ...allowlist.v1EnumValues.map((n) => n.name),
     ...allowlist.domainEventCodes.map((n) => n.code),
     ...allowlist.refusalRuleCodes.map((n) => n.code),
+    ...allowlist.v1OperationIds.flatMap((n) => operationIdForms(n.name)),
+    ...allowlist.v1SchemaNames.map((n) => n.name),
   ]);
 }
 

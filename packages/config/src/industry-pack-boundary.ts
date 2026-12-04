@@ -543,6 +543,8 @@ export function ruleCodes(registry: TermRegistry): string[] {
 /** Whether a token is a name frozen in API v1 (wire-allowlist.yaml). */
 export function isWireName(ctx: BoundaryContext, value: string): boolean {
   if (ctx.wire.has(value)) return true;
+  const schema = /^#\/components\/schemas\/([A-Za-z0-9]+)$/.exec(value);
+  if (schema) return ctx.wire.has(schema[1] ?? "");
   const path = value.replace(/^\/(api\/)?v1(?=\/)/, "");
   return ctx.wirePaths.some(
     (w) => path === w || path.startsWith(`${w}/`) || path.startsWith(`${w}?`),
