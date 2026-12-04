@@ -1,0 +1,234 @@
+{
+  "accessBadge": {
+    "label": "Access badge",
+    "labelPlural": "Access badges",
+    "text": "access badge",
+    "textPlural": "access badges"
+  },
+  "accessList": {
+    "label": "Access list",
+    "labelPlural": "Access lists",
+    "text": "access list",
+    "textPlural": "access lists"
+  },
+  "callSheet": {
+    "label": "Assignment sheet",
+    "labelPlural": "Assignment sheets",
+    "text": "assignment sheet",
+    "textPlural": "assignment sheets"
+  },
+  "changingRoom": {
+    "label": "Changing room",
+    "labelPlural": "Changing rooms",
+    "text": "changing room",
+    "textPlural": "changing rooms"
+  },
+  "client": {
+    "label": "Client",
+    "labelPlural": "Clients",
+    "text": "client",
+    "textPlural": "clients"
+  },
+  "closeout": {
+    "label": "Closeout",
+    "labelPlural": "Closeouts",
+    "text": "closeout",
+    "textPlural": "closeouts"
+  },
+  "contributor": {
+    "label": "Contributor",
+    "labelPlural": "Contributors",
+    "text": "contributor",
+    "textPlural": "contributors"
+  },
+  "contributorRepresentative": {
+    "label": "Contributor representative",
+    "labelPlural": "Contributor representatives",
+    "text": "contributor representative",
+    "textPlural": "contributor representatives"
+  },
+  "daySheet": {
+    "label": "Daily brief",
+    "labelPlural": "Daily briefs",
+    "text": "daily brief",
+    "textPlural": "daily briefs"
+  },
+  "holdingRoom": {
+    "label": "Holding room",
+    "labelPlural": "Holding rooms",
+    "text": "holding room",
+    "textPlural": "holding rooms"
+  },
+  "meals": {
+    "label": "Meals",
+    "labelPlural": "Meals",
+    "text": "meals",
+    "textPlural": "meals"
+  },
+  "moveIn": {
+    "label": "Move-in",
+    "labelPlural": "Move-ins",
+    "text": "move-in",
+    "textPlural": "move-ins"
+  },
+  "moveOut": {
+    "label": "Move-out",
+    "labelPlural": "Move-outs",
+    "text": "move-out",
+    "textPlural": "move-outs"
+  },
+  "occasion": {
+    "label": "Project",
+    "labelPlural": "Projects",
+    "text": "project",
+    "textPlural": "projects"
+  },
+  "opening": {
+    "label": "Opening",
+    "labelPlural": "Openings",
+    "text": "opening",
+    "textPlural": "openings"
+  },
+  "operate": {
+    "label": "Operate",
+    "labelPlural": "Operate",
+    "text": "operate",
+    "textPlural": "operate"
+  },
+  "operatingDay": {
+    "label": "Operating day",
+    "labelPlural": "Operating days",
+    "text": "operating day",
+    "textPlural": "operating days"
+  },
+  "operationsCaller": {
+    "label": "Operations caller",
+    "labelPlural": "Operations callers",
+    "text": "operations caller",
+    "textPlural": "operations callers"
+  },
+  "partner": {
+    "label": "Partner",
+    "labelPlural": "Partners",
+    "text": "partner",
+    "textPlural": "partners"
+  },
+  "partnership": {
+    "label": "Partnership",
+    "labelPlural": "Partnerships",
+    "text": "partnership",
+    "textPlural": "partnerships"
+  },
+  "preparation": {
+    "label": "Preparation",
+    "labelPlural": "Preparations",
+    "text": "preparation",
+    "textPlural": "preparations"
+  },
+  "prepare": {
+    "label": "Prepare",
+    "labelPlural": "Prepare",
+    "text": "prepare",
+    "textPlural": "prepare"
+  },
+  "projectsGroup": {
+    "label": "Projects",
+    "labelPlural": "Projects",
+    "text": "projects",
+    "textPlural": "projects"
+  },
+  "projectType": {
+    "label": "Project type",
+    "labelPlural": "Project types",
+    "text": "project type",
+    "textPlural": "project types"
+  },
+  "proofOfDelivery": {
+    "label": "Proof of delivery",
+    "labelPlural": "Proofs of delivery",
+    "text": "proof of delivery",
+    "textPlural": "proofs of delivery"
+  },
+  "requirements": {
+    "label": "Requirements document",
+    "labelPlural": "Requirements documents",
+    "text": "requirements document",
+    "textPlural": "requirements documents"
+  },
+  "runSheet": {
+    "label": "Run sheet",
+    "labelPlural": "Run sheets",
+    "text": "run sheet",
+    "textPlural": "run sheets"
+  },
+  "serviceOrder": {
+    "label": "Service order",
+    "labelPlural": "Service orders",
+    "text": "service order",
+    "textPlural": "service orders"
+  },
+  "site": {
+    "label": "Site",
+    "labelPlural": "Sites",
+    "text": "site",
+    "textPlural": "sites"
+  },
+  "systemsCheck": {
+    "label": "Systems check",
+    "labelPlural": "Systems checks",
+    "text": "systems check",
+    "textPlural": "systems checks"
+  },
+  "teardown": {
+    "label": "Teardown",
+    "labelPlural": "Teardowns",
+    "text": "teardown",
+    "textPlural": "teardowns"
+  },
+  "timeSlot": {
+    "label": "Time slot",
+    "labelPlural": "Time slots",
+    "text": "time slot",
+    "textPlural": "time slots"
+  },
+  "travelAndLodging": {
+    "label": "Travel and lodging",
+    "labelPlural": "Travel and lodging",
+    "text": "travel and lodging",
+    "textPlural": "travel and lodging"
+  },
+  "trialRun": {
+    "label": "Trial run",
+    "labelPlural": "Trial runs",
+    "text": "trial run",
+    "textPlural": "trial runs"
+  },
+  "visitor": {
+    "label": "Visitor",
+    "labelPlural": "Visitors",
+    "text": "visitor",
+    "textPlural": "visitors"
+  },
+  "workArea": {
+    "label": "Work area",
+    "labelPlural": "Work areas",
+    "text": "work area",
+    "textPlural": "work areas"
+  },
+  "workforce": {
+    "label": "Workforce",
+    "labelPlural": "Workforce",
+    "text": "workforce",
+    "textPlural": "workforce",
+    "short": "Team",
+    "shortPlural": "Teams",
+    "shortText": "team",
+    "shortTextPlural": "teams"
+  },
+  "workforceMember": {
+    "label": "Team member",
+    "labelPlural": "Team members",
+    "text": "team member",
+    "textPlural": "team members"
+  }
+}
