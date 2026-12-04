@@ -532,6 +532,8 @@ Updates also go to ADR 0014 (frozen v1: the sidecar map) and ADR 0020 (plan pack
 
 ## 12. Owner decisions
 
+Decided on 2026-12-04: the owner approved every recommendation below as written, and approved ADR 0170.
+
 | #   | Question                                         | Recommendation                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | --- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | D1  | Where the foundation lives before 6.0            | On a local `train-6.0` branch in 905 block 00. Not shipped dark on main as 4.21: that would make it released and immutable before the fixture pack proves it, and 5.0 work ships whole                                                                                                                                                                                                                                                        |
@@ -592,10 +594,10 @@ Plus approval of ADR 0170 in the first round, and of ADRs 0171 to 0181 and the A
 
 Dates after 2026-12-04 are targets, not commitments.
 
-- [ ] **2026-12-04** Commit this plan, ADR 0170 (Proposed), the measured map and the AGENTS.md rules on branch `r421-industry-packs`. Do not push. Bring D1 to D18 and ADR 0170 to the owner.
+- [x] **2026-12-04** Commit this plan, ADR 0170 (Proposed), the measured map and the AGENTS.md rules on branch `r421-industry-packs`. Do not push. Bring D1 to D18 and ADR 0170 to the owner.
 - [x] **2026-12-04** Done by the owner: the 5.0 conductor is paused until this plan is approved, and every `pl-*` branch is bundled to a local backup.
 - [ ] **2026-12-04** G9: prepare the relaunch (addendum, interim forms, hold list, dry run) while the owner reviews.
-- [ ] **by 2026-12-07** Owner decisions D1 to D18 and the approval of this plan and ADR 0170 recorded in memory and in ADR 0170 (its Status becomes Accepted and the AGENTS.md section loses its proposed marker).
+- [x] **2026-12-04** (done early) Owner decisions D1 to D18 and the approval of this plan and ADR 0170 recorded in memory and in ADR 0170 (its Status becomes Accepted and the AGENTS.md section loses its proposed marker).
 - [ ] **right after that approval** RF-PL16 released-migration repair (section 6.2); then relaunch the conductor with the section 6.3 addendum, interim forms and hold list (G35).
 - [ ] **by 2026-12-09** G1 and G3 complete; then G2 (it needs D5); G36 complete.
 - [ ] **by 2026-12-09** G4: ADRs 0171 to 0181 and the ADR 0022 amendment drafted; owner approval round.

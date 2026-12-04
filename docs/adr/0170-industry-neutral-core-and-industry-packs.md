@@ -1,6 +1,6 @@
 # ADR 0170: An Industry-Neutral Core with Industry Packs, Shipped in 6.0 with the 5.0 Packages
 
-- Status: Proposed
+- Status: Accepted (approved by the owner on 2026-12-04, together with the release 6.0 plan and its decisions D1 to D18)
 - Date: 2026-12-04
 - Decider: the owner. The goal is the owner's of 2026-12-04: "Let's just do this correctly. Create a comprehensive plan now so that we can ship 5.0 and the ghost ship model as 6.0 together so 5.0 and prior is already 6.0 compliant." This record proposes the decisions; the owner decisions it needs are listed in section 12 of the plan
 - Plan: [`docs/plans/release-6.0-ghost-ship.md`](../plans/release-6.0-ghost-ship.md)
