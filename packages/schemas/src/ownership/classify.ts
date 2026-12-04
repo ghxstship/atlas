@@ -11,7 +11,7 @@ import type {
   SitemapObject,
   TableObject,
 } from "./catalog.ts";
-import { findTerms, isOccasion, strongest, type Term } from "./terms.ts";
+import { isOccasion, nameTerms, strongest, type Term, textTerms, valueTerms } from "./terms.ts";
 
 /**
  * The G1 classification rules. Each object gets a class (core, events or mixed), the rule that decided it (`basis`)
@@ -73,18 +73,6 @@ export const EVENT_TAGS = new Set(["Advancing", "Show", "Hospitality"]);
 export const MIXED_TAGS = new Set(["Credentials", "Crew"]);
 /** The event catalogs in packages/i18n/messages. */
 export const EVENT_CATALOGS = new Set(["advancing.json", "show.json", "hospitality.json"]);
-/** Words too common as verbs or plain English to count in prose. */
-const PROSE_IGNORED = new Set([
-  "show",
-  "stage",
-  "strike",
-  "cue",
-  "dock",
-  "talent",
-  "speaker",
-  "guest",
-]);
-
 const LIST_LIMIT = 12;
 
 function termNames(hits: Term[]): string[] {
@@ -104,12 +92,12 @@ function valueLike(literal: string): boolean {
 function termLiterals(lits: string[]): { literal: string; hits: Term[] }[] {
   return lits
     .filter(valueLike)
-    .map((literal) => ({ literal, hits: findTerms(literal) }))
+    .map((literal) => ({ literal, hits: valueTerms(literal) }))
     .filter((x) => x.hits.length > 0);
 }
 
 function proseHits(text: string): Term[] {
-  return findTerms(text).filter((h) => !PROSE_IGNORED.has(h.term));
+  return textTerms(text);
 }
 
 function nameSplit(hits: Term[]): Split {
@@ -279,7 +267,7 @@ function byName(id: string): Verdict | null {
   if (isOccasion(name, id)) {
     return { class: "events", basis: "occasion", terms: ["event (occasion)"] };
   }
-  const hits = findTerms(name);
+  const hits = nameTerms(name);
   const s = strongest(hits);
   if (s === "events") return { class: "events", basis: "name", terms: termNames(hits) };
   if (s === "mixed")
@@ -289,7 +277,8 @@ function byName(id: string): Verdict | null {
 
 export function classifyType(o: TypeObject): Verdict {
   if (o.typeKind === "composite") return byName(o.id) ?? { class: "core", basis: "composite" };
-  const eventValues = o.values.filter((v) => findTerms(v).length > 0);
+  const valueHits = (v: string) => (o.typeKind === "composite" ? nameTerms(v) : valueTerms(v));
+  const eventValues = o.values.filter((v) => valueHits(v).length > 0);
   const coreValues = o.values.filter((v) => !eventValues.includes(v));
   const named = byName(o.id);
   if (named?.class === "events") return named;
@@ -300,7 +289,7 @@ export function classifyType(o: TypeObject): Verdict {
     };
   }
   if (eventValues.length === 0) return { class: "core", basis: "values" };
-  const terms = termNames(eventValues.flatMap((v) => findTerms(v)));
+  const terms = termNames(eventValues.flatMap((v) => valueHits(v)));
   if (coreValues.length === 0) return { class: "events", basis: "values", terms };
   return {
     class: "mixed",
@@ -325,9 +314,9 @@ export function classifyTable(
   const eventColumns: string[] = [];
   const hits: Term[] = [];
   for (const c of o.columns) {
-    const columnHits = findTerms(c.name, o.id);
+    const columnHits = nameTerms(c.name, lastName(o.id));
     const typeClass = enumClass(c.type.replace(/\[\]$/, "")) ?? enumClass(`app.${c.type}`);
-    if (isOccasion(c.name, `${o.id}.${c.name}`)) {
+    if (isOccasion(c.name, `${o.id}.${c.name}`, c.references)) {
       eventColumns.push(`${c.name} (occasion)`);
     } else if (columnHits.length > 0) {
       eventColumns.push(c.name);
@@ -366,7 +355,7 @@ export function classifyTable(
 export function classifyFunction(o: FunctionObject): Verdict {
   const named = byName(o.id);
   if (named) return named;
-  const params = o.params.filter((p) => isOccasion(p) || findTerms(p, o.id).length > 0);
+  const params = o.params.filter((p) => isOccasion(p) || nameTerms(p, lastName(o.id)).length > 0);
   const lits = termLiterals(o.literals).filter(
     (l) => strongest(l.hits) === "events" || /_/.test(l.literal),
   );
@@ -389,7 +378,7 @@ export function classifyFunction(o: FunctionObject): Verdict {
   return {
     class: "mixed",
     basis: params.length ? "params" : "body",
-    terms: termNames([...params.flatMap((p) => findTerms(p)), ...lits.flatMap((l) => l.hits)]),
+    terms: termNames([...params.flatMap((p) => nameTerms(p)), ...lits.flatMap((l) => l.hits)]),
     split,
   };
 }
@@ -418,9 +407,9 @@ export function classifyNode(
     return { class: "events", basis: "audience" };
   }
   const hits = [
-    ...findTerms(n.node),
-    ...(n.route ? findTerms(n.route) : []),
-    ...(n.label ? findTerms(n.label) : []),
+    ...nameTerms(n.node),
+    ...(n.route ? nameTerms(n.route.replace(/\{[^}]*\}/g, "")) : []),
+    ...(n.label ? nameTerms(n.label) : []),
   ];
   const s = strongest(hits);
   if (s === "events") return { class: "events", basis: "name", terms: termNames(hits) };
@@ -448,7 +437,7 @@ export function classifyRoute(o: RouteObject, routeIndex: Map<string, Entry>): V
     if (node.split) v.split = node.split;
     return v;
   }
-  const hits = findTerms(o.route.replace(/\{[^}]*\}/g, ""));
+  const hits = nameTerms(o.route.replace(/\{[^}]*\}/g, ""));
   const s = strongest(hits);
   if (s === "events") return { class: "events", basis: "path", terms: termNames(hits) };
   if (s === "mixed")
@@ -500,7 +489,7 @@ export function classifyHelp(
 
 export function classifyOperation(o: OperationObject): Verdict {
   if (o.tags.some((t) => EVENT_TAGS.has(t))) return { class: "events", basis: "tag" };
-  const hits = [...findTerms(o.id), ...findTerms(o.path.replace(/\{[^}]*\}/g, ""))];
+  const hits = [...nameTerms(o.id), ...nameTerms(o.path.replace(/\{[^}]*\}/g, ""))];
   const s = strongest(hits);
   if (s === "events") return { class: "events", basis: "name", terms: termNames(hits) };
   const wire = {

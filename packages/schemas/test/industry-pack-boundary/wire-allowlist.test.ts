@@ -8,6 +8,7 @@ import {
   loadTermRegistry,
   loadWireAllowlist,
   namingHits,
+  operationIdForms,
   occasionTextHits,
   parseWireAllowlist,
   termHits,
@@ -23,7 +24,7 @@ const allowlistText = readFileSync(
 );
 
 interface OpenApi {
-  readonly paths: Record<string, Record<string, { tags?: string[] }>>;
+  readonly paths: Record<string, Record<string, { tags?: string[]; operationId?: string }>>;
   readonly components: { readonly schemas: Record<string, unknown> };
 }
 const openapi = JSON.parse(
@@ -139,6 +140,32 @@ describe("wire allowlist", () => {
     for (const t of allowlist.apiTags) expect(tags.has(t.name), t.name).toBe(true);
   });
 
+  it("lists v1 operationIds and schema names that v1 publishes, with the SDK forms", () => {
+    const operationIds = new Set(
+      Object.values(openapi.paths).flatMap((ops) =>
+        Object.values(ops).flatMap((op) =>
+          typeof op === "object" && op.operationId ? [op.operationId] : [],
+        ),
+      ),
+    );
+    const schemas = new Set(Object.keys(openapi.components.schemas));
+    expect(allowlist.v1OperationIds.length).toBeGreaterThan(100);
+    expect(allowlist.v1SchemaNames.length).toBeGreaterThan(100);
+    for (const o of allowlist.v1OperationIds) expect(operationIds.has(o.name), o.name).toBe(true);
+    for (const n of allowlist.v1SchemaNames) expect(schemas.has(n.name), n.name).toBe(true);
+    expect(operationIdForms("runsOfShow.list")).toEqual([
+      "runsOfShow.list",
+      "runsOfShow",
+      "RunsOfShowResource",
+    ]);
+    const names = wireNames(allowlist);
+    for (const name of ["runsOfShow.list", "runsOfShow", "RunsOfShowResource", "RunOfShow"]) {
+      expect(names.has(name), name).toBe(true);
+    }
+    // Only the names v1 publishes: a property of the same words is not listed this way.
+    expect(names.has("run_of_show_id")).toBe(false);
+  });
+
   it("lists every v1 enum value that carries a term or the word event, with every schema", () => {
     const expected = new Map<string, string[]>();
     for (const [value, schemas] of v1EnumValues()) {
@@ -163,10 +190,26 @@ describe("wire allowlist", () => {
     expect(allowlist.permissionCodes.map((p) => p.name).sort()).toEqual(expected.sort());
   });
 
-  it("leaves the generated lists to G1", () => {
-    expect(allowlist.domainEventCodes).toEqual([]);
-    expect(allowlist.refusalRuleCodes).toEqual([]);
-    expect(allowlist.technicalEventKeys).toEqual([]);
+  it("holds the lists G1 generates, each code with an owner", () => {
+    // test/ownership/wire-codes.test.ts checks them against the migrations and catalogs.
+    expect(allowlist.domainEventCodes.length).toBeGreaterThan(300);
+    expect(allowlist.refusalRuleCodes.length).toBeGreaterThan(2000);
+    expect(allowlist.technicalEventKeys.length).toBeGreaterThan(0);
+    const names = wireNames(allowlist);
+    for (const code of [
+      "advance_packet.sent",
+      "beo.approved",
+      "credential.issued",
+      "tenant_move",
+    ]) {
+      expect(names.has(code), code).toBe(true);
+    }
+    const owner = (code: string) =>
+      [...allowlist.domainEventCodes, ...allowlist.refusalRuleCodes].find((c) => c.code === code)
+        ?.owner;
+    expect(owner("advance_packet.sent")).toBe("events");
+    expect(owner("project.created")).toBe("core");
+    expect(owner("tenant_move")).toBe("core");
   });
 
   it("lists Aurora request pack strings as they read today", () => {

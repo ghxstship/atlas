@@ -14,7 +14,9 @@
  */
 import ts from "typescript";
 import {
+  isLegacyPackName,
   isOccasionName,
+  localeOfPath,
   namingHits,
   OCCASION_RULE,
   occasionTextHits,
@@ -22,6 +24,7 @@ import {
   toSnakeName,
   wireNames,
   type TermRegistry,
+  type TextPlace,
   type WireAllowlist,
 } from "../../schemas/src/industry-pack-boundary/index.ts";
 
@@ -71,7 +74,17 @@ export const LAST_RELEASED_MIGRATION = 904190999;
 export const EXEMPT_PATHS: ReadonlyArray<{ readonly pattern: RegExp; readonly reason: string }> = [
   {
     pattern: /^packages\/schemas\/industry-pack-boundary\//,
-    reason: "The definition of the boundary: terms.yaml, wire-allowlist.yaml and baseline.json.",
+    reason:
+      "The definition of the boundary: terms.yaml, wire-allowlist.yaml, baseline.json, ownership-seed.yaml and pl-enum-audit.yaml.",
+  },
+  {
+    pattern: /(^|\/)pl-enum-audit\.(yaml|test\.ts)$/,
+    reason: "The audit of the post-launch enum values, which quotes the values it audits.",
+  },
+  {
+    pattern: /^packages\/schemas\/ownership\.yaml$/,
+    reason:
+      "The G1 register of every object by its name today; it lists the old names on purpose, and each object is counted where it is defined.",
   },
   {
     pattern: /^packages\/schemas\/(src|test)\/industry-pack-boundary\//,
@@ -514,14 +527,24 @@ export function createContext(registry: TermRegistry, allowlist: WireAllowlist):
   };
 }
 
-/** Every rule the gate counts: each term code, the occasion rule and the naming rule. */
+/**
+ * Every rule the gate counts: each term code, the occasion rule, the naming rule and the stakeholder
+ * pack names in use before 6.0, which the naming rule counts apart.
+ */
 export function ruleCodes(registry: TermRegistry): string[] {
-  return [...registry.terms.map((t) => t.code), OCCASION_RULE, registry.naming.code];
+  return [
+    ...registry.terms.map((t) => t.code),
+    OCCASION_RULE,
+    registry.naming.code,
+    registry.naming.legacy.code,
+  ];
 }
 
 /** Whether a token is a name frozen in API v1 (wire-allowlist.yaml). */
 export function isWireName(ctx: BoundaryContext, value: string): boolean {
   if (ctx.wire.has(value)) return true;
+  const schema = /^#\/components\/schemas\/([A-Za-z0-9]+)$/.exec(value);
+  if (schema) return ctx.wire.has(schema[1] ?? "");
   const path = value.replace(/^\/(api\/)?v1(?=\/)/, "");
   return ctx.wirePaths.some(
     (w) => path === w || path.startsWith(`${w}/`) || path.startsWith(`${w}?`),
@@ -553,33 +576,41 @@ function isNamedOccasionObject(ctx: BoundaryContext, value: string): boolean {
 
 function nameHits(ctx: BoundaryContext, value: string, out: Hits): void {
   addHits(out, termHits(ctx.registry, value, "identifier"));
-  addHits(out, namingHits(ctx.registry, value, "identifier"));
+  const naming = namingHits(ctx.registry, value, "identifier");
+  if (naming.length > 0 && isLegacyPackName(ctx.registry, value)) {
+    if (!out.has(ctx.registry.naming.legacy.code)) {
+      out.set(ctx.registry.naming.legacy.code, naming[0]?.match ?? value);
+    }
+  } else {
+    addHits(out, naming);
+  }
   const occasion =
     isNamedOccasionObject(ctx, value) ||
     value.split(/[/:#?]+/).some((part) => part !== "" && isOccasionName(ctx.registry, part));
   if (occasion) out.set(OCCASION_RULE, value);
 }
 
-function textHits(ctx: BoundaryContext, value: string, occasionText: boolean, out: Hits): void {
+function textHits(ctx: BoundaryContext, value: string, place: TextPlace, out: Hits): void {
   addHits(out, termHits(ctx.registry, value, "text"));
   addHits(out, namingHits(ctx.registry, value, "text"));
-  if (occasionText) addHits(out, occasionTextHits(ctx.registry, value));
+  if (place.scope !== null) addHits(out, occasionTextHits(ctx.registry, value, place));
 }
 
 /**
  * The rules a token breaks, with the first match of each. A wire name breaks none. A string that
  * reads as a name is checked as a name, and also as text when it starts with a capital or is one
  * plain word in a text scope (so a catalog key such as `clock.event` is a name, not text); other
- * strings and text are checked as text. The occasion text rule runs only in its
- * text scope.
+ * strings and text are checked as text. The occasion text rule runs only in its text scope, and a
+ * locale pattern of it (es-US) only in a file of that locale or of none.
  */
 export function tokenRules(
   ctx: BoundaryContext,
   token: Pick<Token, "kind" | "value">,
   scope: TextScope | null,
+  locale: string | null = null,
 ): ReadonlyArray<readonly [string, string]> {
-  const occasionText = scope !== null && ctx.registry.occasion.textScope.includes(scope);
-  const cacheKey = `${token.kind}\u0000${occasionText ? 1 : 0}\u0000${token.value}`;
+  const place: TextPlace = { scope, locale };
+  const cacheKey = `${token.kind}\u0000${scope ?? ""}\u0000${locale ?? ""}\u0000${token.value}`;
   const cached = ctx.cache.get(cacheKey);
   if (cached) return cached;
   const out: Hits = new Map();
@@ -590,10 +621,10 @@ export function tokenRules(
     } else if (token.kind === "string" && isNameLike(value)) {
       nameHits(ctx, value, out);
       if (/^[A-Z]/.test(value) || (scope !== null && /^[A-Za-z]+$/.test(value))) {
-        textHits(ctx, value, occasionText, out);
+        textHits(ctx, value, place, out);
       }
     } else {
-      textHits(ctx, value, occasionText, out);
+      textHits(ctx, value, place, out);
     }
   }
   const result = [...out.entries()];
@@ -604,6 +635,7 @@ export function tokenRules(
 /** The findings of one file. The path itself is checked as a name, once. */
 export function scanFile(ctx: BoundaryContext, path: string, source: string): Finding[] {
   const scope = textScopeOf(path);
+  const locale = localeOfPath(path);
   const aurora = ctx.aurora.get(path);
   const isAurora = (token: Token) =>
     aurora !== undefined &&
@@ -614,7 +646,7 @@ export function scanFile(ctx: BoundaryContext, path: string, source: string): Fi
     findings.push({ file: path, line: 0, rule, match, token: path });
   }
   for (const token of tokenize(path, source)) {
-    for (const [rule, match] of tokenRules(ctx, token, scope)) {
+    for (const [rule, match] of tokenRules(ctx, token, scope, locale)) {
       if (rule === ctx.registry.naming.code && isAurora(token)) continue;
       if (
         rule === OCCASION_RULE &&

@@ -16,8 +16,8 @@
 
 import path from "node:path";
 
-const PACK_DIRECTORY = "industry-packs";
-const PACK_WORKSPACE = /^@xos\/industry-pack-([^/]+)(?:\/|$)/;
+const INDUSTRY_PACK_DIRECTORY = "industry-packs";
+const INDUSTRY_PACK_WORKSPACE = /^@xos\/industry-pack-([^/]+)(?:\/|$)/;
 const KIT = "kit";
 
 function segments(value) {
@@ -26,17 +26,17 @@ function segments(value) {
 
 /** Whether the file being linted belongs to a pack. */
 export function isIndustryPackFile(filename) {
-  return segments(path.resolve(filename)).includes(PACK_DIRECTORY);
+  return segments(path.resolve(filename)).includes(INDUSTRY_PACK_DIRECTORY);
 }
 
 /** Whether an import specifier, seen from `filename`, reaches a pack. */
 export function reachesIndustryPack(specifier, filename) {
-  const workspace = PACK_WORKSPACE.exec(specifier);
+  const workspace = INDUSTRY_PACK_WORKSPACE.exec(specifier);
   if (workspace) return workspace[1] !== KIT;
-  if (segments(specifier).includes(PACK_DIRECTORY)) return true;
+  if (segments(specifier).includes(INDUSTRY_PACK_DIRECTORY)) return true;
   if (specifier.startsWith("./") || specifier.startsWith("../")) {
     const resolved = path.resolve(path.dirname(path.resolve(filename)), specifier);
-    return segments(resolved).includes(PACK_DIRECTORY);
+    return segments(resolved).includes(INDUSTRY_PACK_DIRECTORY);
   }
   return false;
 }

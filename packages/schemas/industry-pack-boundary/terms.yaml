@@ -104,8 +104,10 @@ terms:
     identifier_exclude:
       - "(^|_)(release|funnel|pipeline|deal|workflow|approval|review|sales|lifecycle|rollout|build|deploy|migration|product_funnel)_stages?(_|$)"
       - "(^|_)stages?_(of|order|index|number|count)(_|$)"
+      - "(^|_)stage_?plots?(_|$)"
     text: '\b(stages?|stagehands?|backstage|onstage|offstage)\b'
     text_exclude:
+      - '\bstage[- ]plots?\b'
       - '\bstages? of\b'
       - '\b(pipeline|deal|funnel|release|approval|review|workflow|sales|current|next|previous|first|second|third|final|early|earlier|late|later|this|that|any|each|every|which|what) stages?\b'
       - '\bstages? \d'
@@ -199,7 +201,7 @@ terms:
     # Sign-in and integration credentials are the generic sense.
     identifier: "(^|_)(credentials?|accreditations?)(_|$)"
     identifier_exclude:
-      - "(^|_)(api|oauth|login|user|client|service|aws|db|database|smtp|webauthn|stored|provider|integration|connector|signing|sign_in|account)_credentials?(_|$)"
+      - "(^|_)(api|oauth|login|user|client|service|aws|db|database|smtp|webauthn|passkey|stored|provider|integration|connector|signing|sign_in|account|warehouse)_credentials?(_|$)"
       - "(^|_)credentials?_(json|file|provider|providers|store|secret|secrets|vault|rotation)(_|$)"
     text: '\b(credentials?|accreditations?)\b'
     text_exclude:
@@ -302,6 +304,69 @@ terms:
     identifier: "(^|_)box_?offices?(_|$)"
     text: '\bbox[- ]?offices?\b'
 
+  # The terms below were added by the G1 follow-up, so that the ownership scan reads only this file.
+  # They are words the scan classified with that the registry did not have yet; none has a G2 term key,
+  # because each concept moves to the pack.
+  - code: show_stop
+    words: [show stop]
+    term_key: null
+    identifier: "(^|_)show_?stops?(_|$)"
+    text: '\bshow[- ]?stops?\b'
+
+  - code: cue
+    words: [cue]
+    term_key: null
+    identifier: "(^|_)cues?(_|$)"
+    text: '\bcues?\b'
+
+  - code: stage_plot
+    words: [stage plot]
+    term_key: null
+    identifier: "(^|_)stage_?plots?(_|$)"
+    text: '\bstage[- ]?plots?\b'
+
+  - code: prompter
+    words: [prompter]
+    term_key: null
+    identifier: "(^|_)prompters?(_|$)"
+    text: '\bprompters?\b'
+
+  - code: rigging
+    words: [rigging]
+    term_key: null
+    identifier: "(^|_)rigging(_|$)"
+    text: '\brigging\b'
+
+  - code: performer
+    words: [performer]
+    term_key: null
+    identifier: "(^|_)performers?(_|$)"
+    text: '\bperformers?\b'
+
+  - code: touring
+    words: [touring, tour book]
+    term_key: null
+    identifier: "(^|_)(touring|tour_?books?)(_|$)"
+    text: '\b(touring|tour[- ]?books?)\b'
+
+  - code: wristband
+    words: [wristband]
+    term_key: null
+    identifier: "(^|_)wristbands?(_|$)"
+    text: '\bwristbands?\b'
+
+  - code: ticketing
+    words: [ticketing]
+    term_key: null
+    identifier: "(^|_)ticketing(_|$)"
+    text: '\bticketing\b'
+
+  - code: changeover
+    words: [changeover]
+    term_key: null
+    identifier: "(^|_)changeovers?(_|$)"
+    text: '\bchange-?overs?\b'
+
 # G2 term keys that no term names, and why.
 unregistered_term_keys:
   visitor: Its events word, Guest, is also the generic word for a visitor; the occasion it belongs to is caught by the terms around it.
@@ -348,6 +413,14 @@ occasion_rule:
   # in wire-allowlist.yaml with its technical meaning.
   text: '\bevents?\b'
   text_scope: [core_catalogs, help, email]
+  # The same rule in other locales, each with its own words and text scope. A file under a locale folder
+  # (`es-US/`, `es.lproj/`) reads the pattern of its locale; a file with no locale folder (a generated
+  # help body that holds both locales) reads every pattern.
+  locale_text:
+    # Spanish catalogs and help: every "evento" or "eventos" word, rewritten or listed as above.
+    - locale: es-US
+      text: '\beventos?\b'
+      text_scope: [core_catalogs, help]
 
 # The naming rule (plan section 3.0, decision D18). "Pack" already names stakeholder packs and Aurora
 # AI request packs, so a new identifier or core string never uses `pack` or `packs` as a word unless it
@@ -372,3 +445,146 @@ naming_rule:
     - '\bpack\.yaml\b'
   file_names:
     - pack.yaml
+  # Stakeholder pack names in use before 6.0 (ADR 0141, the share link route included). The rule
+  # applies to new names only (plan section 3.0), so gate B1 counts a name listed here under its own
+  # ratchet, `industry_pack_naming_legacy`, and a new name with a bare `pack` still counts under
+  # `industry_pack_naming`. Display text is not listed: it takes the "stakeholder pack" wording.
+  legacy:
+    code: industry_pack_naming_legacy
+    # The snake form of a whole name, or of each part of a dotted or slashed name
+    # (`refusals.pack_item_unavailable`, `./pack-editor-dialog`).
+    names:
+      - add_pack_grant
+      - add_pack_item
+      - add_pack_item_action
+      - add_pack_recipient
+      - added_pack_recipient
+      - clear_pack_schedule
+      - compose_pack_email
+      - deliver_packs
+      - get_pack_schedule
+      - lazy_pack_email_composer
+      - list_pack_activity
+      - list_pack_file_choices
+      - list_pack_items
+      - list_pack_recipients
+      - list_pack_signatures
+      - list_pack_suppliers
+      - list_packs_action
+      - load_pack_action
+      - load_pack_deliveries
+      - manage_packs
+      - max_pack_days
+      - max_pack_grants
+      - minted_pack_link
+      - new_pack
+      - no_packs
+      - opened_pack
+      - order_pack_items
+      - order_pack_items_action
+      - p_pack_id
+      - pack_1
+      - pack_access_code
+      - pack_access_code_required
+      - pack_asks_for_code
+      - pack_cadence
+      - pack_code_form
+      - pack_columns
+      - pack_deliver
+      - pack_deliver_job
+      - pack_delivery_env
+      - pack_delivery_result
+      - pack_delivery_store
+      - pack_details
+      - pack_editor
+      - pack_editor_data
+      - pack_editor_dialog
+      - pack_email_composer
+      - pack_email_facts
+      - pack_email_links
+      - pack_email_options
+      - pack_event_action
+      - pack_expires
+      - pack_expiry_text
+      - pack_file_choice
+      - pack_file_ticket
+      - pack_grant
+      - pack_grant_cookie
+      - pack_grants_from_header
+      - pack_header
+      - pack_hour
+      - pack_id
+      - pack_item
+      - pack_item_ack
+      - pack_item_choice
+      - pack_item_choices_action
+      - pack_item_kind
+      - pack_item_not_acknowledgeable
+      - pack_item_row
+      - pack_item_subject
+      - pack_item_title
+      - pack_item_unavailable
+      - pack_link_ended
+      - pack_link_expired
+      - pack_link_invalid
+      - pack_link_rate_limited
+      - pack_link_token
+      - pack_locked
+      - pack_mail
+      - pack_message
+      - pack_meta
+      - pack_month_day
+      - pack_name
+      - pack_note
+      - pack_opened
+      - pack_path
+      - pack_recipient
+      - pack_recipient_activity
+      - pack_recipient_email
+      - pack_recipient_label
+      - pack_recipient_name
+      - pack_recipient_revoked
+      - pack_recipient_supplier
+      - pack_refusal
+      - pack_refusals
+      - pack_refused
+      - pack_revoked
+      - pack_row
+      - pack_schedule
+      - pack_signature
+      - pack_signer_name
+      - pack_summary
+      - pack_supplier_choices_action
+      - pack_unsubscribe_page
+      - pack_unsubscribe_path
+      - pack_unsubscribe_token
+      - pack_weekday
+      - parse_pack_grants
+      - parse_pack_refusal
+      - public_pack
+      - public_pack_item
+      - queue_due_pack_schedules
+      - read_pack_item
+      - remove_pack_item
+      - remove_pack_item_action
+      - reset_pack_recipient_code
+      - revoke_pack
+      - revoke_pack_action
+      - revoke_pack_recipient
+      - run_pack_deliveries
+      - save_pack_action
+      - save_pack_schedule_action
+      - send_pack_action
+      - set_pack_id
+      - set_pack_schedule
+      - set_packs
+      - sign_pack_item
+      - supabase_pack_delivery_store
+      - to_pack
+      - unsubscribe_pack_by_token
+      - xos_pack_grant
+      - xos_pack_opened
+    # A route: the route and every path under it (`/share/pack/[token]/open`, the files of
+    # `apps/atlas/app/share/pack/`, `https://atlas.test/share/pack/`).
+    routes:
+      - /share/pack

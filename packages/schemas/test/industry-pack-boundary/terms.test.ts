@@ -2,9 +2,11 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
+  isLegacyPackName,
   isOccasionName,
   isOccasionValue,
   loadTermRegistry,
+  localeOfPath,
   namingHits,
   occasionTextHits,
   parseTermRegistry,
@@ -293,6 +295,43 @@ describe("occasion rule", () => {
     expect(occasionTextHits(registry, "Eventually")).toEqual([]);
     expect(registry.occasion.textScope).toEqual(["core_catalogs", "help", "email"]);
   });
+
+  it("flags evento and eventos in es-US catalogs and help", () => {
+    const es = { scope: "core_catalogs", locale: "es-US" };
+    expect(
+      occasionTextHits(registry, "Eventos de hoy. Agrega un evento.", es).map((h) => h.match),
+    ).toEqual(["Eventos", "evento"]);
+    expect(occasionTextHits(registry, "Eventualmente", es)).toEqual([]);
+    expect(
+      occasionTextHits(registry, "Un evento", { scope: "help", locale: "es-US" }),
+    ).toHaveLength(1);
+    expect(occasionTextHits(registry, "Un evento", { scope: "help", locale: null })).toHaveLength(
+      1,
+    );
+    expect(occasionTextHits(registry, "Un evento", { scope: "email", locale: "es-US" })).toEqual(
+      [],
+    );
+    expect(occasionTextHits(registry, "Un evento", { scope: "help", locale: "en-US" })).toEqual([]);
+    expect(occasionTextHits(registry, "Un evento", { scope: null, locale: "es-US" })).toEqual([]);
+    // The English word stays flagged in es-US files, where it appears untranslated.
+    expect(occasionTextHits(registry, "Webhook events", es)).toHaveLength(1);
+    const events = termFile("events", "es-US")[registry.occasion.termKey] ?? {};
+    for (const f of FORMS)
+      expect(occasionTextHits(registry, events[f] ?? "", es), f).toHaveLength(1);
+    const core = termFile("core", "es-US");
+    for (const [key, forms] of Object.entries(core)) {
+      for (const word of Object.values(forms)) {
+        expect(occasionTextHits(registry, word, es), `${key}: ${word}`).toEqual([]);
+      }
+    }
+  });
+
+  it("reads the locale of a path from its locale folder", () => {
+    expect(localeOfPath("packages/i18n/messages/es-US/projects.json")).toBe("es-US");
+    expect(localeOfPath("apps/gateway/help/articles/en-US/a.md")).toBe("en-US");
+    expect(localeOfPath("apps/compass/targets/es.lproj/Localizable.strings")).toBe("es-US");
+    expect(localeOfPath("apps/compass/src/help/content.generated.ts")).toBeNull();
+  });
 });
 
 describe("naming rule", () => {
@@ -358,6 +397,37 @@ describe("naming rule", () => {
     expect(namingHits(registry, "Manage packs", "text").map((h) => h.match)).toEqual(["packs"]);
     expect(namingHits(registry, "Pack", "text").length).toBe(1);
   });
+
+  it("knows the stakeholder pack names in use before 6.0", () => {
+    const legacy = registry.naming.legacy;
+    expect(legacy.code).toBe("industry_pack_naming_legacy");
+    expect(legacy.routes).toEqual(["/share/pack"]);
+    expect(legacy.names.has("pack_id")).toBe(true);
+    // Bare words stay under the naming rule: a new local name `pack` is not told apart from an old one.
+    expect(legacy.names.has("pack")).toBe(false);
+    expect(legacy.names.has("packs")).toBe(false);
+    for (const name of [
+      "packId",
+      "pack_id",
+      "PackItemKind",
+      "app.queue_due_pack_schedules",
+      "/share/pack",
+      "/share/pack?x=1",
+      "Path=/share/pack",
+      "?reason=pack_grant",
+    ]) {
+      expect(isLegacyPackName(registry, name), name).toBe(true);
+    }
+    for (const name of [
+      "packIdList",
+      "pack",
+      "/share/packs",
+      "/share/package/pack",
+      "auroraPack.buy",
+    ]) {
+      expect(isLegacyPackName(registry, name), name).toBe(false);
+    }
+  });
 });
 
 describe("parseTermRegistry", () => {
@@ -379,6 +449,21 @@ describe("parseTermRegistry", () => {
     const production = registry.terms.find((t) => t.code === "production");
     expect(production?.textExclude.at(-1)?.flags).toBe("");
     expect(production?.text.flags).toBe("i");
+  });
+
+  it("checks the legacy pack names", () => {
+    const twice = termsText.replace("      - pack_id\n", "      - pack_id\n      - pack_id\n");
+    expect(() => parseTermRegistry(twice)).toThrow(/pack_id is listed twice/);
+    const clean = termsText.replace(
+      "      - pack_id\n",
+      "      - pack_identity_card\n      - share_link\n",
+    );
+    expect(() => parseTermRegistry(clean)).toThrow(/share_link breaks no naming rule/);
+    const own = termsText.replace(
+      "code: industry_pack_naming_legacy",
+      "code: industry_pack_naming",
+    );
+    expect(() => parseTermRegistry(own)).toThrow(/the code is the rule's own/);
   });
 
   it("rejects an unknown field and a bad occasion pattern", () => {

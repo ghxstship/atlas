@@ -92,7 +92,7 @@ describe("term files", () => {
           expect(typeof value, at).toBe("string");
           expect(value.trim(), at).toBe(value);
           expect(value.length, at).toBeGreaterThan(0);
-          expect(value, at).not.toMatch(/[{}#<>—]/);
+          expect(value, at).not.toMatch(/[{}#<>\u2014]/u);
         }
       }
     }
