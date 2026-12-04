@@ -3,6 +3,10 @@
  * baseline.json holds the violation count of each rule. A change may lower a count and never raise
  * it. Lowered counts are written back with `--update`, which never raises a count; only G1 may
  * regenerate the baseline upward, and that regeneration is reviewed.
+ *
+ * Each regeneration (`--init --reason "..."`) is recorded in the baseline with `review: "pending"`.
+ * The CLI compares the baseline with the copy on `main` (or `--base <ref>`): a count above that copy
+ * fails the gate unless the branch records a new regeneration whose review names the reviewer.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -11,6 +15,20 @@ import { fileURLToPath } from "node:url";
 export const BASELINE_PATH = fileURLToPath(
   new URL("../../schemas/industry-pack-boundary/baseline.json", import.meta.url),
 );
+
+/** One upward regeneration of the baseline, recorded so that review can find it. */
+export interface Regeneration {
+  /** The day the counts were written. */
+  readonly date: string;
+  /** The total the regeneration wrote. */
+  readonly total: number;
+  /** Why the counts were rewritten. */
+  readonly reason: string;
+  /** "pending", or who reviewed the regeneration and when. */
+  readonly review: string;
+}
+
+export const REVIEW_PENDING = "pending";
 
 export interface Baseline {
   readonly version: 1;
@@ -21,6 +39,8 @@ export interface Baseline {
   readonly updated: string;
   readonly total: number;
   readonly rules: Readonly<Record<string, number>>;
+  /** Every upward regeneration, oldest first. */
+  readonly regenerations: readonly Regeneration[];
 }
 
 export interface RuleChange {
@@ -71,7 +91,36 @@ export function parseBaseline(text: string): Baseline {
     updated: typeof data["updated"] === "string" ? data["updated"] : "",
     total,
     rules,
+    regenerations: parseRegenerations(data["regenerations"]),
   };
+}
+
+function parseRegenerations(value: unknown): Regeneration[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) throw new Error("baseline.json: regenerations must be a list.");
+  return value.map((item: unknown, i) => {
+    const r = item as Record<string, unknown>;
+    const ok =
+      typeof r === "object" &&
+      r !== null &&
+      typeof r["date"] === "string" &&
+      Number.isInteger(r["total"]) &&
+      typeof r["reason"] === "string" &&
+      r["reason"] !== "" &&
+      typeof r["review"] === "string" &&
+      r["review"] !== "";
+    if (!ok) {
+      throw new Error(
+        `baseline.json: regeneration ${i + 1} needs a date, total, reason and review.`,
+      );
+    }
+    return {
+      date: r["date"] as string,
+      total: r["total"] as number,
+      reason: r["reason"] as string,
+      review: r["review"] as string,
+    };
+  });
 }
 
 export function readBaseline(path: string = BASELINE_PATH): Baseline {
@@ -122,24 +171,62 @@ export function ratchetBaseline(
     updated: today,
     total: Object.values(next).reduce((a, b) => a + b, 0),
     rules: next,
+    regenerations: baseline.regenerations,
   };
 }
 
-/** A baseline written from counts as they are. Only the first write and G1 use it. */
+/**
+ * A baseline written from counts as they are. Only the first write and G1 use it; it keeps the
+ * regenerations recorded before and adds this one, with its review pending.
+ */
 export function freshBaseline(
   current: Readonly<Record<string, number>>,
   rules: readonly string[],
   today: string,
+  reason: string,
+  previous: readonly Regeneration[] = [],
 ): Baseline {
+  if (reason.trim() === "") throw new Error("A regeneration needs a reason.");
   const counts: Record<string, number> = Object.fromEntries(rules.map((r) => [r, current[r] ?? 0]));
+  const total = Object.values(counts).reduce((a, b) => a + b, 0);
   return {
     version: 1,
     gate: "B1",
     about: BASELINE_ABOUT,
     updated: today,
-    total: Object.values(counts).reduce((a, b) => a + b, 0),
+    total,
     rules: counts,
+    regenerations: [
+      ...previous,
+      { date: today, total, reason: reason.trim(), review: REVIEW_PENDING },
+    ],
   };
+}
+
+export interface BaseComparison {
+  /** Rules whose count in the branch's baseline is above the base copy. */
+  readonly raised: readonly RuleChange[];
+  /** The regenerations the branch records that the base copy does not. */
+  readonly added: readonly Regeneration[];
+  /** True when nothing was raised, or a new regeneration records its review. */
+  readonly accepted: boolean;
+}
+
+/**
+ * Compares a branch's baseline with the copy on the base branch. Raising a count is G1's reviewed
+ * regeneration: it is accepted only when the branch records a new regeneration that names its
+ * reviewer (review is not "pending").
+ */
+export function compareWithBase(base: Baseline, head: Baseline): BaseComparison {
+  const raised: RuleChange[] = [];
+  for (const [rule, count] of Object.entries(head.rules)) {
+    const before = base.rules[rule] ?? 0;
+    if (count > before) raised.push({ rule, baseline: before, current: count });
+  }
+  const known = new Set(base.regenerations.map((r) => `${r.date}|${r.total}|${r.reason}`));
+  const added = head.regenerations.filter((r) => !known.has(`${r.date}|${r.total}|${r.reason}`));
+  const reviewed = added.some((r) => r.review !== REVIEW_PENDING);
+  return { raised, added, accepted: raised.length === 0 || reviewed };
 }
 
 export function formatBaseline(baseline: Baseline): string {

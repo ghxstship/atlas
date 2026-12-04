@@ -3,10 +3,14 @@
  * rule against the ratchet in packages/schemas/industry-pack-boundary/baseline.json and exits 0,
  * unless a count rose, then exits 1.
  *
- *   --update      write lowered counts to the baseline (never raises a count)
- *   --init        write the baseline from today's counts (first write and G1 only; reviewed)
- *   --list RULE   list every finding of one rule (or `all`)
- *   --json        print the result as JSON
+ *   --update        write lowered counts to the baseline (never raises a count)
+ *   --init          write the baseline from today's counts (G1 only; reviewed). Needs
+ *                   --reason "<why>"; the regeneration is recorded with its review pending
+ *   --base REF      the branch whose baseline.json this one may not exceed (default `main`, then
+ *                   `origin/main`); a raised count fails unless a new regeneration records its
+ *                   reviewer. Skipped when the ref has no baseline.
+ *   --list RULE     list every finding of one rule (or `all`)
+ *   --json          print the result as JSON
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -16,8 +20,11 @@ import {
 } from "../../schemas/src/industry-pack-boundary/index.ts";
 import { countByArea, createContext, scanFiles } from "./industry-pack-boundary.ts";
 import {
+  BASELINE_PATH,
   compareCounts,
+  compareWithBase,
   freshBaseline,
+  parseBaseline,
   ratchetBaseline,
   readBaseline,
   writeBaseline,
@@ -26,6 +33,10 @@ import {
 const args = process.argv.slice(2);
 const listIndex = args.indexOf("--list");
 const listRule = listIndex >= 0 ? (args[listIndex + 1] ?? "all") : null;
+const option = (name: string): string | null => {
+  const i = args.indexOf(name);
+  return i >= 0 ? (args[i + 1] ?? null) : null;
+};
 const today = new Date().toISOString().slice(0, 10);
 
 const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
@@ -41,8 +52,15 @@ const paths = execFileSync("git", ["ls-files", "-co", "--exclude-standard"], {
 const result = scanFiles(ctx, paths, (p) => readFileSync(p, "utf8"));
 
 if (args.includes("--init")) {
-  writeBaseline(freshBaseline(result.counts, ctx.rules, today));
+  const reason = option("--reason");
+  if (reason === null || reason.trim() === "") {
+    console.error('--init needs --reason "<why the counts are rewritten>". Only G1 regenerates.');
+    process.exit(2);
+  }
+  const previous = existsSync(BASELINE_PATH) ? readBaseline().regenerations : [];
+  writeBaseline(freshBaseline(result.counts, ctx.rules, today, reason, previous));
   console.log(`Baseline written from today's counts: ${result.findings.length} findings.`);
+  console.log('The regeneration is recorded with review "pending"; the reviewer fills it in.');
   process.exit(0);
 }
 
@@ -99,6 +117,41 @@ if (args.includes("--update")) {
   console.log("Baseline lowered to today's counts where they fell.");
 }
 
+// The baseline itself may not rise above the base branch's copy without a reviewed regeneration.
+const baseRefs = option("--base") !== null ? [option("--base") as string] : ["main", "origin/main"];
+let baseRef = baseRefs[0] as string;
+let baseText: string | null = null;
+for (const ref of baseRefs) {
+  try {
+    baseText = execFileSync(
+      "git",
+      ["show", `${ref}:packages/schemas/industry-pack-boundary/baseline.json`],
+      { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
+    );
+    baseRef = ref;
+    break;
+  } catch {
+    // The ref or its baseline.json is missing; try the next one.
+  }
+}
+if (baseText === null) {
+  console.log("");
+  console.log(
+    `No baseline.json on ${baseRefs.join(" or ")}; the baseline is not compared with it.`,
+  );
+}
+let baseFailed = false;
+if (baseText !== null) {
+  const vsBase = compareWithBase(parseBaseline(baseText), baseline);
+  if (!vsBase.accepted) {
+    baseFailed = true;
+    console.error("");
+    console.error(`baseline.json raises counts above ${baseRef} without a reviewed regeneration:`);
+    for (const r of vsBase.raised) console.error(`  ${r.rule}: ${r.baseline} -> ${r.current}`);
+    console.error("Only G1 regenerates (--init --reason), and its review is recorded in the file.");
+  }
+}
+
 if (comparison.risen.length > 0) {
   console.error("");
   console.error("A count rose above the baseline. Use the core word or a term token instead:");
@@ -108,6 +161,7 @@ if (comparison.risen.length > 0) {
   console.error("List the findings with: pnpm lint:industry-pack-boundary --list <rule>");
   process.exit(1);
 }
+if (baseFailed) process.exit(1);
 if (comparison.lowered.length > 0 && !args.includes("--update")) {
   console.log("");
   console.log("Counts fell. Lock them in with: pnpm lint:industry-pack-boundary --update");

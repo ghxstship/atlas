@@ -6,7 +6,9 @@ import { loadTermRegistry } from "../../schemas/src/industry-pack-boundary/index
 import { ruleCodes } from "../src/industry-pack-boundary.ts";
 import {
   BASELINE_ABOUT,
+  REVIEW_PENDING,
   compareCounts,
+  compareWithBase,
   formatBaseline,
   freshBaseline,
   parseBaseline,
@@ -23,6 +25,7 @@ const baseline = (rules: Record<string, number>): Baseline => ({
   updated: "2026-12-04",
   total: Object.values(rules).reduce((a, b) => a + b, 0),
   rules,
+  regenerations: [],
 });
 
 describe("the B1 ratchet", () => {
@@ -57,11 +60,41 @@ describe("the B1 ratchet", () => {
     expect(next.updated).toBe("2026-12-05");
   });
 
-  it("writes a fresh baseline with every rule", () => {
-    const fresh = freshBaseline({ venue: 2 }, ["venue", "crew"], "2026-12-04");
+  it("writes a fresh baseline with every rule and records the regeneration, review pending", () => {
+    const fresh = freshBaseline({ venue: 2 }, ["venue", "crew"], "2026-12-04", "new terms");
     expect(fresh.rules).toEqual({ venue: 2, crew: 0 });
     expect(fresh.total).toBe(2);
+    expect(fresh.regenerations).toEqual([
+      { date: "2026-12-04", total: 2, reason: "new terms", review: REVIEW_PENDING },
+    ]);
     expect(parseBaseline(formatBaseline(fresh))).toEqual(fresh);
+    expect(() => freshBaseline({}, [], "2026-12-04", " ")).toThrow(/reason/);
+    const again = freshBaseline({ venue: 3 }, ["venue"], "2026-12-05", "more", fresh.regenerations);
+    expect(again.regenerations.map((r) => r.reason)).toEqual(["new terms", "more"]);
+    // An update keeps the record.
+    expect(ratchetBaseline(again, { venue: 1 }, ["venue"], "2026-12-06").regenerations).toEqual(
+      again.regenerations,
+    );
+  });
+
+  it("refuses a baseline raised above the base branch without a reviewed regeneration", () => {
+    const base = baseline({ venue: 5, crew: 3 });
+    expect(compareWithBase(base, baseline({ venue: 4, crew: 3 })).accepted).toBe(true);
+    const raised = { ...baseline({ venue: 6, crew: 3 }) };
+    const c = compareWithBase(base, raised);
+    expect(c.accepted).toBe(false);
+    expect(c.raised).toEqual([{ rule: "venue", baseline: 5, current: 6 }]);
+    const pending = freshBaseline({ venue: 6, crew: 3 }, ["venue", "crew"], "2026-12-05", "why");
+    expect(compareWithBase(base, pending).accepted).toBe(false);
+    const reviewed: Baseline = {
+      ...pending,
+      regenerations: pending.regenerations.map((r) => ({ ...r, review: "G1 review, 2026-12-05" })),
+    };
+    expect(compareWithBase(base, reviewed).accepted).toBe(true);
+    // A regeneration already on the base branch does not cover a new raise.
+    expect(compareWithBase(reviewed, { ...reviewed, rules: { venue: 7, crew: 3 } }).accepted).toBe(
+      false,
+    );
   });
 
   it("round-trips through a file", () => {
@@ -84,6 +117,12 @@ describe("the B1 ratchet", () => {
     const minimal = parseBaseline('{"version":1,"gate":"B1","total":1,"rules":{"a":1}}');
     expect(minimal.about).toBe(BASELINE_ABOUT);
     expect(minimal.updated).toBe("");
+    expect(minimal.regenerations).toEqual([]);
+    expect(() =>
+      parseBaseline(
+        '{"version":1,"gate":"B1","total":0,"rules":{},"regenerations":[{"date":"x"}]}',
+      ),
+    ).toThrow(/regeneration 1/);
   });
 
   it("the committed baseline lists exactly the rules of terms.yaml", () => {
