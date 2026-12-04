@@ -314,21 +314,46 @@ export function operationIdForms(operationId: string): string[] {
   return [operationId, resource, `${pascalCase(resource)}Resource`];
 }
 
-/** Every allowlisted wire name, as written. */
+/**
+ * Whether a v1 enum value or tag is written as a code (`advance_packet`, `show`) rather than as a
+ * display word (`Guest List`, `Crew`).
+ */
+export function isCodeForm(value: string): boolean {
+  return /^[a-z0-9_.:/-]+$/.test(value);
+}
+
+/**
+ * The allowlisted wire names a name or a string may carry anywhere outside a text scope: the codes,
+ * keys, paths, operationIds and schema names of v1, and the v1 enum values and tags written as codes.
+ * The display-form values of v1 are in {@link wireValues} instead.
+ */
 export function wireNames(allowlist: WireAllowlist): Set<string> {
   return new Set([
     ...allowlist.properties.map((n) => n.name),
     ...allowlist.paths.map((n) => n.name),
     ...allowlist.phaseCodes.map((n) => n.name),
-    ...allowlist.apiTags.map((n) => n.name),
+    ...allowlist.apiTags.map((n) => n.name).filter(isCodeForm),
     ...allowlist.moduleCodes.map((n) => n.name),
     ...allowlist.permissionCodes.map((n) => n.name),
-    ...allowlist.v1EnumValues.map((n) => n.name),
+    ...allowlist.v1EnumValues.map((n) => n.name).filter(isCodeForm),
     ...allowlist.domainEventCodes.map((n) => n.code),
     ...allowlist.refusalRuleCodes.map((n) => n.code),
     ...allowlist.v1OperationIds.flatMap((n) => operationIdForms(n.name)),
     ...allowlist.v1SchemaNames.map((n) => n.name),
   ]);
+}
+
+/**
+ * The v1 enum values and tags written as display words (`Crew`, `Guest List`, `Load In`). They read
+ * exactly like display text, so gate B1 accepts them only as a whole name or string in code and data,
+ * never as text (JSX, catalogs, help, email) and never in UI markup files (TSX, JSX, Markdown, HTML).
+ */
+export function wireValues(allowlist: WireAllowlist): Set<string> {
+  return new Set(
+    [...allowlist.apiTags.map((n) => n.name), ...allowlist.v1EnumValues.map((n) => n.name)].filter(
+      (v) => !isCodeForm(v),
+    ),
+  );
 }
 
 /** Whether a text is an allowlisted Aurora request pack string of the given message file and key. */

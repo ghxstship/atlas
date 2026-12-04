@@ -13,6 +13,7 @@ import {
   parseWireAllowlist,
   termHits,
   wireNames,
+  wireValues,
 } from "../../src/industry-pack-boundary/index.ts";
 
 const registry = loadTermRegistry();
@@ -93,7 +94,6 @@ describe("wire allowlist", () => {
       "/venues",
       "production_state",
       "ADV",
-      "Crew",
       "advancing",
       "show",
       "hospitality",
@@ -101,6 +101,14 @@ describe("wire allowlist", () => {
     ]) {
       expect(names.has(name), name).toBe(true);
     }
+    // Display-form v1 values and tags read like display text, so they are kept apart.
+    const values = wireValues(allowlist);
+    for (const value of ["Crew", "Guest List", "Load In", "Show", "Event"]) {
+      expect(names.has(value), value).toBe(false);
+      expect(values.has(value), value).toBe(true);
+    }
+    expect(values.has("advance_packet")).toBe(false);
+    expect(names.has("advance_packet")).toBe(true);
     for (const prefix of ["advancing.", "show.", "hospitality.", "credentials."]) {
       expect(
         allowlist.permissionCodes.some((p) => p.name.startsWith(prefix)),

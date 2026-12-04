@@ -23,6 +23,7 @@ import {
   termHits,
   toSnakeName,
   wireNames,
+  wireValues,
   type TermRegistry,
   type TextPlace,
   type WireAllowlist,
@@ -488,6 +489,8 @@ export interface BoundaryContext {
   readonly registry: TermRegistry;
   readonly allowlist: WireAllowlist;
   readonly wire: ReadonlySet<string>;
+  /** Display-form v1 enum values and tags, accepted only as a whole name or string in code. */
+  readonly wireValues: ReadonlySet<string>;
   readonly wirePaths: readonly string[];
   /** Named occasion objects by their last part, as written (`event_types`, `event_type_id`). */
   readonly occasionNames: ReadonlySet<string>;
@@ -516,6 +519,7 @@ export function createContext(registry: TermRegistry, allowlist: WireAllowlist):
     registry,
     allowlist,
     wire: wireNames(allowlist),
+    wireValues: wireValues(allowlist),
     wirePaths: allowlist.paths.map((p) => p.name),
     occasionNames: new Set(
       [...occasion.tables, ...occasion.columns].map((q) => q.split(".").at(-1) ?? q),
@@ -540,15 +544,37 @@ export function ruleCodes(registry: TermRegistry): string[] {
   ];
 }
 
-/** Whether a token is a name frozen in API v1 (wire-allowlist.yaml). */
-export function isWireName(ctx: BoundaryContext, value: string): boolean {
-  if (ctx.wire.has(value)) return true;
+/**
+ * The part of a token that the wire allowlist does not cover: "" for a name frozen in API v1
+ * (wire-allowlist.yaml), the rest after an allowlisted path prefix (`/venues/rider-upload` leaves
+ * `/rider-upload`, which is checked), and the token itself otherwise.
+ */
+export function wireRest(ctx: BoundaryContext, value: string): string {
+  if (ctx.wire.has(value)) return "";
   const schema = /^#\/components\/schemas\/([A-Za-z0-9]+)$/.exec(value);
-  if (schema) return ctx.wire.has(schema[1] ?? "");
+  if (schema && ctx.wire.has(schema[1] ?? "")) return "";
   const path = value.replace(/^\/(api\/)?v1(?=\/)/, "");
-  return ctx.wirePaths.some(
-    (w) => path === w || path.startsWith(`${w}/`) || path.startsWith(`${w}?`),
-  );
+  for (const w of ctx.wirePaths) {
+    if (path === w) return "";
+    if (path.startsWith(`${w}/`) || path.startsWith(`${w}?`)) {
+      const rest = path.slice(w.length);
+      return /^\/*$/.test(rest) ? "" : rest;
+    }
+  }
+  return value;
+}
+
+/** Whether a token is wholly a name frozen in API v1 (wire-allowlist.yaml). */
+export function isWireName(ctx: BoundaryContext, value: string): boolean {
+  return wireRest(ctx, value) === "";
+}
+
+/**
+ * Whether a file may carry the display-form v1 values (`Crew`, `Guest List`) as whole names or
+ * strings: code and data outside the text scopes, and not UI markup (TSX, JSX, Markdown, HTML).
+ */
+export function acceptsWireValues(path: string): boolean {
+  return textScopeOf(path) === null && !/\.(tsx|jsx|md|mdx|html)$/i.test(path);
 }
 
 /** A string with no white space that reads as a name: a code, key, path, slug or one word. */
@@ -597,25 +623,47 @@ function textHits(ctx: BoundaryContext, value: string, place: TextPlace, out: Hi
 }
 
 /**
- * The rules a token breaks, with the first match of each. A wire name breaks none. A string that
- * reads as a name is checked as a name, and also as text when it starts with a capital or is one
- * plain word in a text scope (so a catalog key such as `clock.event` is a name, not text); other
- * strings and text are checked as text. The occasion text rule runs only in its text scope, and a
- * locale pattern of it (es-US) only in a file of that locale or of none.
+ * The rules a token breaks, with the first match of each. The wire allowlist covers names and
+ * strings outside a text scope only: a wire name breaks none, and after an allowlisted path prefix
+ * the rest is checked. A display-form v1 value (`Crew`, `Guest List`) is accepted only as a whole
+ * name or string where `wireValuesAccepted` (see {@link acceptsWireValues}). Text, and every token of a text
+ * scope, is checked whatever the allowlist lists. A string that reads as a name is checked as a name,
+ * and also as text when it starts with a capital or is one plain word in a text scope (so a catalog
+ * key such as `clock.event` is a name, not text); other strings and text are checked as text. The
+ * occasion text rule runs only in its text scope, and a locale pattern of it (es-US) only in a file
+ * of that locale or of none.
  */
 export function tokenRules(
   ctx: BoundaryContext,
   token: Pick<Token, "kind" | "value">,
   scope: TextScope | null,
   locale: string | null = null,
+  wireValuesAccepted: boolean = scope === null,
 ): ReadonlyArray<readonly [string, string]> {
   const place: TextPlace = { scope, locale };
-  const cacheKey = `${token.kind}\u0000${scope ?? ""}\u0000${locale ?? ""}\u0000${token.value}`;
+  const cacheKey = `${token.kind}\u0000${scope ?? ""}\u0000${locale ?? ""}\u0000${wireValuesAccepted ? 1 : 0}\u0000${token.value}`;
   const cached = ctx.cache.get(cacheKey);
   if (cached) return cached;
   const out: Hits = new Map();
-  const value = token.value;
-  if (value.trim() !== "" && !isWireName(ctx, value.trim())) {
+  let value = token.value;
+  const trimmed = value.trim();
+  let wire = false;
+  // In UI markup a string that reads as display words (`Rider`, `Guest List`) is display text, even
+  // when a v1 schema or value has the same spelling.
+  const display =
+    !wireValuesAccepted &&
+    token.kind === "string" &&
+    /^[A-Z][a-z]+(?: [A-Za-z][a-z]*)*$/.test(trimmed);
+  if (trimmed !== "" && token.kind !== "text" && scope === null && !display) {
+    if (wireValuesAccepted && ctx.wireValues.has(trimmed)) {
+      wire = true;
+    } else {
+      const rest = wireRest(ctx, trimmed);
+      if (rest === "") wire = true;
+      else if (rest !== trimmed) value = rest;
+    }
+  }
+  if (trimmed !== "" && !wire) {
     if (token.kind === "name") {
       nameHits(ctx, value, out);
     } else if (token.kind === "string" && isNameLike(value)) {
@@ -636,6 +684,7 @@ export function tokenRules(
 export function scanFile(ctx: BoundaryContext, path: string, source: string): Finding[] {
   const scope = textScopeOf(path);
   const locale = localeOfPath(path);
+  const valuesAccepted = acceptsWireValues(path);
   const aurora = ctx.aurora.get(path);
   const isAurora = (token: Token) =>
     aurora !== undefined &&
@@ -646,7 +695,7 @@ export function scanFile(ctx: BoundaryContext, path: string, source: string): Fi
     findings.push({ file: path, line: 0, rule, match, token: path });
   }
   for (const token of tokenize(path, source)) {
-    for (const [rule, match] of tokenRules(ctx, token, scope, locale)) {
+    for (const [rule, match] of tokenRules(ctx, token, scope, locale, valuesAccepted)) {
       if (rule === ctx.registry.naming.code && isAurora(token)) continue;
       if (
         rule === OCCASION_RULE &&

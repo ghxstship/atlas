@@ -12,6 +12,7 @@ import {
   createContext,
   inScope,
   isScanned,
+  acceptsWireValues,
   isWireName,
   ruleCodes,
   scanFile,
@@ -21,6 +22,7 @@ import {
   tokenizeSql,
   tokenizeYaml,
   tokenRules,
+  wireRest,
   type BoundaryContext,
   type Finding,
   type TextScope,
@@ -231,19 +233,68 @@ describe("rules of a token", () => {
       "venue_id",
       "home_venue_id",
       "/venues",
-      "/venues/{venueId}",
+      "/venues/",
       "/api/v1/venues/",
-      "/v1/venues?x=1",
       "ADV",
       "advancing.packet.read",
       "advancing",
-      "Catering",
     ]) {
       expect(isWireName(ctx, value), value).toBe(true);
       expect(rulesOf("string", value), value).toEqual([]);
     }
+    for (const value of ["/venues/{id}", "/v1/venues?x=1"]) {
+      expect(rulesOf("string", value), value).toEqual([]);
+    }
     expect(isWireName(ctx, "/venuesx")).toBe(false);
     expect(rulesOf("name", "venueId")).toEqual(["venue"]);
+  });
+
+  it("checks the part of a path after an allowlisted prefix", () => {
+    expect(wireRest(ctx, "/venues/rider-upload")).toBe("/rider-upload");
+    expect(rulesOf("string", "/venues/rider-upload")).toEqual(["rider"]);
+    expect(rulesOf("string", "/v1/venues/foo/artists")).toEqual(["artist"]);
+    expect(rulesOf("string", "/api/v1/venues/{venueId}")).toEqual(["venue"]);
+  });
+
+  it("accepts a display-form v1 value only as a whole name or string in code", () => {
+    // `Catering` and `Guest List` are v1 enum values, `Crew` a v1 tag and enum value.
+    for (const value of ["Catering", "Guest List", "Crew"]) {
+      expect(isWireName(ctx, value), value).toBe(false);
+      expect(rulesOf("string", value), value).toEqual([]);
+    }
+    expect(rulesOf("name", "Crew")).toEqual([]);
+    // Not as text, not in a text scope and not in UI markup.
+    expect(rulesOf("text", "Catering")).toEqual(["catering"]);
+    expect(rulesOf("string", "Guest List", "core_catalogs")).toEqual(["guest_list"]);
+    expect(
+      tokenRules(ctx, { kind: "string", value: "Crew" }, null, null, false).map(([r]) => r),
+    ).toEqual(["crew"]);
+    expect(acceptsWireValues("packages/api/src/app.ts")).toBe(true);
+    expect(acceptsWireValues("apps/atlas/components/nav.tsx")).toBe(false);
+    expect(acceptsWireValues("packages/i18n/messages/en-US/nav.json")).toBe(false);
+    expect(acceptsWireValues("apps/atlas/help/crew.md")).toBe(false);
+  });
+
+  it("counts wire words used as display text in UI files and catalogs", () => {
+    const tsx = scanFile(
+      ctx,
+      "apps/atlas/src/probe.tsx",
+      'export const P = () => <p><b>Venue</b><i>Guest List</i><u>Crew</u></p>; const l = "Rider";',
+    );
+    expect(tsx.map((f) => f.rule).sort()).toEqual(["crew", "guest_list", "rider", "venue"]);
+    const catalog = scanFile(
+      ctx,
+      "packages/i18n/messages/en-US/probe.json",
+      JSON.stringify({ a: "Venue", b: "Guest List", c: "Event", d: "Catering", crew: "x" }),
+    );
+    // The key `crew` is also the v1 module code; a catalog key is display, so it counts.
+    expect(catalog.map((f) => f.rule).sort()).toEqual([
+      "catering",
+      "crew",
+      "guest_list",
+      "occasion",
+      "venue",
+    ]);
   });
 
   it("accepts v1 operationIds and schema names, and the SDK names derived from them", () => {
@@ -343,8 +394,9 @@ describe("rules of a token", () => {
   });
 
   it("checks a capitalized name-like string as text too, and a lowercase verb only as a name", () => {
-    // "Show" is the v1 tag of the operating-day operations, so the wire allowlist accepts it.
+    // "Show" is the v1 tag of the operating-day operations, so the wire allowlist accepts it in code.
     expect(rulesOf("string", "Show")).toEqual([]);
+    expect(rulesOf("string", "Show", "core_catalogs")).toEqual(["show"]);
     expect(rulesOf("string", "show")).toEqual([]);
     expect(rulesOf("string", "Headliner")).toEqual(["headliner"]);
     expect(rulesOf("string", "shows")).toEqual(["show"]);
