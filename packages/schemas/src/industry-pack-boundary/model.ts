@@ -34,6 +34,21 @@ export interface OccasionRule {
   readonly identifier: RegExp;
   readonly text: RegExp;
   readonly textScope: readonly string[];
+  /** The text rule in other locales (`es-US`: evento, eventos), each with its own scope. */
+  readonly localeText: readonly OccasionLocaleText[];
+}
+
+export interface OccasionLocaleText {
+  /** BCP 47 tag of the locale, as the catalog folders name it (`es-US`). */
+  readonly locale: string;
+  readonly text: RegExp;
+  readonly textScope: readonly string[];
+}
+
+/** Where a text is read: its text scope and the locale of its file (null when the file has none). */
+export interface TextPlace {
+  readonly scope?: string | null;
+  readonly locale?: string | null;
 }
 
 export interface NamingRule {
@@ -157,9 +172,34 @@ export function isOccasionValue(registry: TermRegistry, value: string, enumName?
   return rule.enumValues.some((v) => v.enum === enumName.toLowerCase() && v.value === value);
 }
 
-/** Every "event" or "events" word in a core catalog, help or email text. */
-export function occasionTextHits(registry: TermRegistry, text: string): Hit[] {
-  return hitsOf(OCCASION_RULE, registry.occasion.text, [], text);
+/**
+ * Every occasion word in a core catalog, help or email text: "event" or "events", and the words of each
+ * locale pattern ("evento", "eventos" in es-US). With a place, a pattern runs only in its text scope,
+ * and a locale pattern only in a file of its locale or of no locale. Without one, every pattern runs.
+ */
+export function occasionTextHits(
+  registry: TermRegistry,
+  text: string,
+  place: TextPlace = {},
+): Hit[] {
+  const rule = registry.occasion;
+  const inScope = (scopes: readonly string[]) =>
+    place.scope === undefined || (place.scope !== null && scopes.includes(place.scope));
+  const hits = inScope(rule.textScope) ? hitsOf(OCCASION_RULE, rule.text, [], text) : [];
+  for (const l of rule.localeText) {
+    const inLocale =
+      place.locale === undefined || place.locale === null || place.locale === l.locale;
+    if (inLocale && inScope(l.textScope)) hits.push(...hitsOf(OCCASION_RULE, l.text, [], text));
+  }
+  return hits.sort((a, b) => a.index - b.index);
+}
+
+/** The locale of a repository path, from its locale folder (`es-US/`, `es.lproj/`), or null. */
+export function localeOfPath(path: string): string | null {
+  const folder = /(?:^|\/)([a-z]{2}-[A-Z]{2})\//.exec(path);
+  if (folder) return folder[1] ?? null;
+  const lproj = /(?:^|\/)([a-z]{2})\.lproj\//.exec(path);
+  return lproj ? `${lproj[1]}-US` : null;
 }
 
 /**

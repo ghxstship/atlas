@@ -15,6 +15,7 @@
 import ts from "typescript";
 import {
   isOccasionName,
+  localeOfPath,
   namingHits,
   OCCASION_RULE,
   occasionTextHits,
@@ -22,6 +23,7 @@ import {
   toSnakeName,
   wireNames,
   type TermRegistry,
+  type TextPlace,
   type WireAllowlist,
 } from "../../schemas/src/industry-pack-boundary/index.ts";
 
@@ -570,26 +572,27 @@ function nameHits(ctx: BoundaryContext, value: string, out: Hits): void {
   if (occasion) out.set(OCCASION_RULE, value);
 }
 
-function textHits(ctx: BoundaryContext, value: string, occasionText: boolean, out: Hits): void {
+function textHits(ctx: BoundaryContext, value: string, place: TextPlace, out: Hits): void {
   addHits(out, termHits(ctx.registry, value, "text"));
   addHits(out, namingHits(ctx.registry, value, "text"));
-  if (occasionText) addHits(out, occasionTextHits(ctx.registry, value));
+  if (place.scope !== null) addHits(out, occasionTextHits(ctx.registry, value, place));
 }
 
 /**
  * The rules a token breaks, with the first match of each. A wire name breaks none. A string that
  * reads as a name is checked as a name, and also as text when it starts with a capital or is one
  * plain word in a text scope (so a catalog key such as `clock.event` is a name, not text); other
- * strings and text are checked as text. The occasion text rule runs only in its
- * text scope.
+ * strings and text are checked as text. The occasion text rule runs only in its text scope, and a
+ * locale pattern of it (es-US) only in a file of that locale or of none.
  */
 export function tokenRules(
   ctx: BoundaryContext,
   token: Pick<Token, "kind" | "value">,
   scope: TextScope | null,
+  locale: string | null = null,
 ): ReadonlyArray<readonly [string, string]> {
-  const occasionText = scope !== null && ctx.registry.occasion.textScope.includes(scope);
-  const cacheKey = `${token.kind}\u0000${occasionText ? 1 : 0}\u0000${token.value}`;
+  const place: TextPlace = { scope, locale };
+  const cacheKey = `${token.kind}\u0000${scope ?? ""}\u0000${locale ?? ""}\u0000${token.value}`;
   const cached = ctx.cache.get(cacheKey);
   if (cached) return cached;
   const out: Hits = new Map();
@@ -600,10 +603,10 @@ export function tokenRules(
     } else if (token.kind === "string" && isNameLike(value)) {
       nameHits(ctx, value, out);
       if (/^[A-Z]/.test(value) || (scope !== null && /^[A-Za-z]+$/.test(value))) {
-        textHits(ctx, value, occasionText, out);
+        textHits(ctx, value, place, out);
       }
     } else {
-      textHits(ctx, value, occasionText, out);
+      textHits(ctx, value, place, out);
     }
   }
   const result = [...out.entries()];
@@ -614,6 +617,7 @@ export function tokenRules(
 /** The findings of one file. The path itself is checked as a name, once. */
 export function scanFile(ctx: BoundaryContext, path: string, source: string): Finding[] {
   const scope = textScopeOf(path);
+  const locale = localeOfPath(path);
   const aurora = ctx.aurora.get(path);
   const isAurora = (token: Token) =>
     aurora !== undefined &&
@@ -624,7 +628,7 @@ export function scanFile(ctx: BoundaryContext, path: string, source: string): Fi
     findings.push({ file: path, line: 0, rule, match, token: path });
   }
   for (const token of tokenize(path, source)) {
-    for (const [rule, match] of tokenRules(ctx, token, scope)) {
+    for (const [rule, match] of tokenRules(ctx, token, scope, locale)) {
       if (rule === ctx.registry.naming.code && isAurora(token)) continue;
       if (
         rule === OCCASION_RULE &&

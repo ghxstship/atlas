@@ -179,7 +179,9 @@ describe("wire-allowlist.yaml", () => {
       ),
     );
     for (const k of allowlist.technicalEventKeys) {
-      expect(strings.get(`${k.file}#${k.key}`), `${k.file} ${k.key}`).toMatch(/\bevents?\b/i);
+      expect(strings.get(`${k.file}#${k.key}`), `${k.file} ${k.key}`).toMatch(
+        /\b(events?|eventos?)\b/i,
+      );
     }
     expect(
       allowlist.domainEventCodes.every((c) => /^[a-z][a-z_]*\.[a-z][a-z_]*$/.test(c.code)),

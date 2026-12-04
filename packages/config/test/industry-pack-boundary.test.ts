@@ -316,10 +316,11 @@ describe("rules of a token", () => {
 describe("scanning files", () => {
   it("finds exactly the fixture findings", () => {
     const result = scanFiles(ctx, fixturePaths, readFixture);
-    expect(result.files).toBe(10);
+    expect(result.files).toBe(13);
     expect(brief(result.findings)).toEqual([
       "apps/atlas/help/articles/en-US/sites.md:3 occasion event",
       "apps/atlas/help/articles/en-US/sites.md:8 show Tonight's show",
+      "apps/atlas/help/articles/es-US/sites.md:3 occasion evento",
       "apps/compass/targets/Localizable.strings:3 occasion Event",
       "packages/demo/registry/nav.yaml:4 run_of_show Run of show",
       "packages/demo/registry/nav.yaml:6 venue venue",
@@ -338,6 +339,8 @@ describe("scanning files", () => {
       "packages/i18n/messages/en-US/demo.json:0 occasion events",
       "packages/i18n/messages/en-US/demo.json:0 occasion events",
       "packages/i18n/messages/en-US/demo.json:0 industry_pack_naming pack",
+      "packages/i18n/messages/es-US/demo.json:0 occasion eventos",
+      "packages/i18n/messages/es-US/demo.json:0 occasion evento",
       "supabase/migrations/904200001_new.sql:2 headliner headliners",
       "supabase/seeds/demo.sql:2 occasion event_type_id",
       "supabase/seeds/demo.sql:2 rehearsal Rehearsal",
@@ -346,7 +349,7 @@ describe("scanning files", () => {
       "supabase/seeds/demo.sql:5 green_room green room",
       "supabase/templates/invite.html:4 occasion event",
     ]);
-    expect(result.counts["occasion"]).toBe(9);
+    expect(result.counts["occasion"]).toBe(12);
     expect(result.counts["venue"]).toBe(4);
     expect(result.counts["setlist"]).toBe(0);
     expect(Object.keys(result.counts)).toEqual(ruleCodes(ctx.registry));
@@ -384,6 +387,20 @@ describe("scanning files", () => {
     expect(brief(scanFile(withKey, "packages/i18n/messages/en-US/a.json", source))).toEqual([
       "packages/i18n/messages/en-US/a.json:0 occasion Events",
     ]);
+  });
+
+  it("reads evento and eventos in es-US catalogs and help, and nowhere else", () => {
+    const source = JSON.stringify({ a: "Próximos eventos", b: "Eventualmente" });
+    expect(brief(scanFile(ctx, "packages/i18n/messages/es-US/a.json", source))).toEqual([
+      "packages/i18n/messages/es-US/a.json:0 occasion eventos",
+    ]);
+    expect(scanFile(ctx, "packages/i18n/messages/en-US/a.json", source)).toEqual([]);
+    expect(scanFile(ctx, "packages/email/src/templates/a.tsx", "<p>Al evento</p>;")).toEqual([]);
+    expect(scanFile(ctx, "packages/ui/src/a.ts", 'const a = "Al evento";')).toEqual([]);
+    // A help body that holds both locales has no locale folder, so it reads every pattern.
+    expect(
+      brief(scanFile(ctx, "apps/compass/src/help/content.generated.ts", 'const a = "Al evento";')),
+    ).toEqual(["apps/compass/src/help/content.generated.ts:1 occasion evento"]);
   });
 
   it("counts every rule, zero included", () => {

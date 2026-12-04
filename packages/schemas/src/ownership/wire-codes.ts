@@ -1,5 +1,5 @@
 import { stringify } from "yaml";
-import { occasionTextHits } from "../industry-pack-boundary/index.ts";
+import { localeOfPath, occasionTextHits } from "../industry-pack-boundary/index.ts";
 import type { OwnerClass } from "./classify.ts";
 import { functionSpans, stripComments, withoutCommentStatements } from "./sql.ts";
 import { nameTerms, termLexicon } from "./terms.ts";
@@ -278,8 +278,9 @@ export function classifyEventStrings(catalogs: CatalogFile[]): EventStrings {
   const ruleHits = TECHNICAL_EVENT_RULES.map(() => 0);
   for (const catalog of [...catalogs].sort((a, b) => (a.path < b.path ? -1 : 1))) {
     const name = catalog.path.split("/").at(-1) ?? catalog.path;
+    const place = { scope: "core_catalogs", locale: localeOfPath(catalog.path) };
     for (const { key, text } of catalogStrings(catalog.json)) {
-      if (occasionTextHits(registry, text).length === 0) continue;
+      if (occasionTextHits(registry, text, place).length === 0) continue;
       const index = TECHNICAL_EVENT_RULES.findIndex((r) => r.file === name && r.key.test(key));
       if (index < 0) {
         occasion.push({ file: catalog.path, key });

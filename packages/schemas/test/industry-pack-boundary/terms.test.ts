@@ -5,6 +5,7 @@ import {
   isOccasionName,
   isOccasionValue,
   loadTermRegistry,
+  localeOfPath,
   namingHits,
   occasionTextHits,
   parseTermRegistry,
@@ -292,6 +293,43 @@ describe("occasion rule", () => {
     ).toEqual(["Events", "event"]);
     expect(occasionTextHits(registry, "Eventually")).toEqual([]);
     expect(registry.occasion.textScope).toEqual(["core_catalogs", "help", "email"]);
+  });
+
+  it("flags evento and eventos in es-US catalogs and help", () => {
+    const es = { scope: "core_catalogs", locale: "es-US" };
+    expect(
+      occasionTextHits(registry, "Eventos de hoy. Agrega un evento.", es).map((h) => h.match),
+    ).toEqual(["Eventos", "evento"]);
+    expect(occasionTextHits(registry, "Eventualmente", es)).toEqual([]);
+    expect(
+      occasionTextHits(registry, "Un evento", { scope: "help", locale: "es-US" }),
+    ).toHaveLength(1);
+    expect(occasionTextHits(registry, "Un evento", { scope: "help", locale: null })).toHaveLength(
+      1,
+    );
+    expect(occasionTextHits(registry, "Un evento", { scope: "email", locale: "es-US" })).toEqual(
+      [],
+    );
+    expect(occasionTextHits(registry, "Un evento", { scope: "help", locale: "en-US" })).toEqual([]);
+    expect(occasionTextHits(registry, "Un evento", { scope: null, locale: "es-US" })).toEqual([]);
+    // The English word stays flagged in es-US files, where it appears untranslated.
+    expect(occasionTextHits(registry, "Webhook events", es)).toHaveLength(1);
+    const events = termFile("events", "es-US")[registry.occasion.termKey] ?? {};
+    for (const f of FORMS)
+      expect(occasionTextHits(registry, events[f] ?? "", es), f).toHaveLength(1);
+    const core = termFile("core", "es-US");
+    for (const [key, forms] of Object.entries(core)) {
+      for (const word of Object.values(forms)) {
+        expect(occasionTextHits(registry, word, es), `${key}: ${word}`).toEqual([]);
+      }
+    }
+  });
+
+  it("reads the locale of a path from its locale folder", () => {
+    expect(localeOfPath("packages/i18n/messages/es-US/projects.json")).toBe("es-US");
+    expect(localeOfPath("apps/gateway/help/articles/en-US/a.md")).toBe("en-US");
+    expect(localeOfPath("apps/compass/targets/es.lproj/Localizable.strings")).toBe("es-US");
+    expect(localeOfPath("apps/compass/src/help/content.generated.ts")).toBeNull();
   });
 });
 

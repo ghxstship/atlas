@@ -413,6 +413,14 @@ occasion_rule:
   # in wire-allowlist.yaml with its technical meaning.
   text: '\bevents?\b'
   text_scope: [core_catalogs, help, email]
+  # The same rule in other locales, each with its own words and text scope. A file under a locale folder
+  # (`es-US/`, `es.lproj/`) reads the pattern of its locale; a file with no locale folder (a generated
+  # help body that holds both locales) reads every pattern.
+  locale_text:
+    # Spanish catalogs and help: every "evento" or "eventos" word, rewritten or listed as above.
+    - locale: es-US
+      text: '\beventos?\b'
+      text_scope: [core_catalogs, help]
 
 # The naming rule (plan section 3.0, decision D18). "Pack" already names stakeholder packs and Aurora
 # AI request packs, so a new identifier or core string never uses `pack` or `packs` as a word unless it

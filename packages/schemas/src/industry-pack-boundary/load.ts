@@ -23,6 +23,8 @@ const exclude = z.union([
   z.strictObject({ pattern: z.string().min(1), case: z.literal("sensitive") }),
 ]);
 
+const TEXT_SCOPE = z.enum(["core_catalogs", "help", "email"]);
+
 const termsFileSchema = z.strictObject({
   version: z.literal(1),
   terms: z
@@ -52,7 +54,16 @@ const termsFileSchema = z.strictObject({
     }),
     identifier: z.string().startsWith("^"),
     text: z.string().min(1),
-    text_scope: z.array(z.enum(["core_catalogs", "help", "email"])).min(1),
+    text_scope: z.array(TEXT_SCOPE).min(1),
+    locale_text: z
+      .array(
+        z.strictObject({
+          locale: z.string().regex(/^[a-z]{2}-[A-Z]{2}$/),
+          text: z.string().min(1),
+          text_scope: z.array(TEXT_SCOPE).min(1),
+        }),
+      )
+      .optional(),
   }),
   naming_rule: z.strictObject({
     code: z.string().regex(CODE),
@@ -140,6 +151,11 @@ export function parseTermRegistry(text: string): TermRegistry {
       identifier: compile(o.identifier, "", "occasion_rule.identifier", problems),
       text: compile(o.text, "i", "occasion_rule.text", problems),
       textScope: o.text_scope,
+      localeText: (o.locale_text ?? []).map((l, i) => ({
+        locale: l.locale,
+        text: compile(l.text, "i", `occasion_rule.locale_text[${i}].text`, problems),
+        textScope: l.text_scope,
+      })),
     },
     naming: {
       code: n.code,
