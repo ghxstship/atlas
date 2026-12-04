@@ -31,7 +31,18 @@ Rules run in order; the first that applies wins, and `basis` names it:
 
 1. `seed:Mnn`: the mixed items of the measured map, in `ownership-seed.yaml`. `override`: a reviewed exception in the same file.
 2. `g36:<action>`: the class G36 gave a type a pl branch adds.
-3. `name` or `occasion`: an event term in the object's name (see `src/ownership/terms.ts`), or an occasion use of "event".
+3. `name` or `occasion`: an event term in the object's name, or an occasion use of "event". Terms come from `terms.yaml` (G5), the same registry the gates read; `src/ownership/terms.ts` only adds which terms are mixed (venue, crew) and their core meaning from `packages/i18n/terms`.
 4. The facts inside the object: `values`, `composite`, `columns`, `checks`, `seed-rows`, `body`, `params`, `module:<code>`, `parent:<node>`, `audience`, `node:<node>`, `path`, `event-catalog`, `strings`, `nodes`, `tag`, `twin:<en-US file>`.
 
-The term list here is a working list for the scan. The gates use G5's `terms.yaml`. The register is an inventory, not a gate; `test/ownership` checks that the generator registers each catalog object once and that the committed register covers every object in the working tree.
+The register is an inventory, not a gate; `test/ownership` checks that the generator registers each catalog object once and that the committed register covers every object in the working tree.
+
+## Generated lists of wire-allowlist.yaml (G1)
+
+`domain_event_codes`, `refusal_rule_codes` and `technical_event_keys` are generated:
+
+```
+pnpm --filter @xos/schemas generate:wire-codes   # write
+pnpm --filter @xos/schemas check:wire-codes      # exit 1 when out of date
+```
+
+Domain event codes come from the `private.domain_event_types` seeds and refusal codes from the `private.refuse` calls of the released migrations. Each code takes the class of its subject table or raising function in `ownership.yaml`: events stays events, core stays core, and a mixed object gives events only to a code that carries a term. A refusal code raised by more than one function is events only when every one of them gives events. Technical event keys are the catalog keys that a rule in `src/ownership/wire-codes.ts` matches; every other "event" string is an occasion use, left for a term token. Run `generate:ownership` first when the register changed.

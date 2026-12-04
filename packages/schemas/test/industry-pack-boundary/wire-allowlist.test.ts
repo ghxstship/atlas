@@ -163,10 +163,26 @@ describe("wire allowlist", () => {
     expect(allowlist.permissionCodes.map((p) => p.name).sort()).toEqual(expected.sort());
   });
 
-  it("leaves the generated lists to G1", () => {
-    expect(allowlist.domainEventCodes).toEqual([]);
-    expect(allowlist.refusalRuleCodes).toEqual([]);
-    expect(allowlist.technicalEventKeys).toEqual([]);
+  it("holds the lists G1 generates, each code with an owner", () => {
+    // test/ownership/wire-codes.test.ts checks them against the migrations and catalogs.
+    expect(allowlist.domainEventCodes.length).toBeGreaterThan(300);
+    expect(allowlist.refusalRuleCodes.length).toBeGreaterThan(2000);
+    expect(allowlist.technicalEventKeys.length).toBeGreaterThan(0);
+    const names = wireNames(allowlist);
+    for (const code of [
+      "advance_packet.sent",
+      "beo.approved",
+      "credential.issued",
+      "tenant_move",
+    ]) {
+      expect(names.has(code), code).toBe(true);
+    }
+    const owner = (code: string) =>
+      [...allowlist.domainEventCodes, ...allowlist.refusalRuleCodes].find((c) => c.code === code)
+        ?.owner;
+    expect(owner("advance_packet.sent")).toBe("events");
+    expect(owner("project.created")).toBe("core");
+    expect(owner("tenant_move")).toBe("core");
   });
 
   it("lists Aurora request pack strings as they read today", () => {

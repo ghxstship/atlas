@@ -56,7 +56,9 @@
     "check:airports": "node --experimental-strip-types --no-warnings src/airports/generate-cli.ts --check",
     "fetch:airports": "node --experimental-strip-types --no-warnings src/airports/fetch-cli.ts",
     "generate:ownership": "node --experimental-strip-types --no-warnings src/ownership/generate-cli.ts",
-    "check:ownership": "node --experimental-strip-types --no-warnings src/ownership/generate-cli.ts --check"
+    "check:ownership": "node --experimental-strip-types --no-warnings src/ownership/generate-cli.ts --check",
+    "generate:wire-codes": "node --experimental-strip-types --no-warnings src/ownership/wire-codes-cli.ts",
+    "check:wire-codes": "node --experimental-strip-types --no-warnings src/ownership/wire-codes-cli.ts --check"
   },
   "dependencies": {
     "yaml": "2.9.1",
