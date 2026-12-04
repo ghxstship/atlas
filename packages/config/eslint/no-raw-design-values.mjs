@@ -11,6 +11,7 @@
  * Module specifiers and directives are not design values and are skipped.
  */
 
+import { noIndustryPackImport } from "./no-industry-pack-import.mjs";
 import { noRestatedEnums } from "./no-restated-enums.mjs";
 import { noServerConsole } from "./no-server-console.mjs";
 import { registeredCapability } from "./registered-capability.mjs";
@@ -175,6 +176,7 @@ export const noRawDesignValues = {
 export const xosPlugin = {
   meta: { name: "@xos/eslint-plugin" },
   rules: {
+    "no-industry-pack-import": noIndustryPackImport,
     "no-raw-design-values": noRawDesignValues,
     "no-restated-enums": noRestatedEnums,
     "no-server-console": noServerConsole,

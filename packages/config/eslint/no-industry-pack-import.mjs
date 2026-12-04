@@ -1,0 +1,114 @@
+/**
+ * xos/no-industry-pack-import (release 6.0 gate B3, ADR 0170 rule 10).
+ *
+ * Core never imports an industry pack. Core is every `packages/*` workspace, the four apps,
+ * `canon/import` and `supabase/functions`. A pack lives in `industry-packs/<code>/` and is published
+ * as `@xos/industry-pack-<code>`; apps reach a pack only through the registries of
+ * `@xos/industry-pack-kit`, which is core and stays importable.
+ *
+ * The rule checks every way a module names another: `import` and `export … from`, `import()`,
+ * `require()`, `import x = require()` and `typeof import()` types. A specifier is refused when
+ *   - it is `@xos/industry-pack-<code>` or a subpath of one, other than `@xos/industry-pack-kit`;
+ *   - one of its path segments is `industry-packs` (a bare, aliased or absolute path);
+ *   - it is relative and resolves into a directory named `industry-packs`.
+ * A file that itself sits under `industry-packs/` is a pack and may import what it needs.
+ */
+
+import path from "node:path";
+
+const PACK_DIRECTORY = "industry-packs";
+const PACK_WORKSPACE = /^@xos\/industry-pack-([^/]+)(?:\/|$)/;
+const KIT = "kit";
+
+function segments(value) {
+  return value.split(/[\\/]+/);
+}
+
+/** Whether the file being linted belongs to a pack. */
+export function isIndustryPackFile(filename) {
+  return segments(path.resolve(filename)).includes(PACK_DIRECTORY);
+}
+
+/** Whether an import specifier, seen from `filename`, reaches a pack. */
+export function reachesIndustryPack(specifier, filename) {
+  const workspace = PACK_WORKSPACE.exec(specifier);
+  if (workspace) return workspace[1] !== KIT;
+  if (segments(specifier).includes(PACK_DIRECTORY)) return true;
+  if (specifier.startsWith("./") || specifier.startsWith("../")) {
+    const resolved = path.resolve(path.dirname(path.resolve(filename)), specifier);
+    return segments(resolved).includes(PACK_DIRECTORY);
+  }
+  return false;
+}
+
+/** The text of a static string or a template literal without `${…}` parts. */
+function staticText(node) {
+  if (!node) return null;
+  if (node.type === "Literal" && typeof node.value === "string") return node.value;
+  if (node.type === "TemplateLiteral" && node.expressions.length === 0) {
+    return node.quasis[0]?.value.cooked ?? null;
+  }
+  return null;
+}
+
+/** @type {import("eslint").Rule.RuleModule} */
+export const noIndustryPackImport = {
+  meta: {
+    type: "problem",
+    docs: {
+      description:
+        "Disallow core code from importing an industry pack; reach a pack through @xos/industry-pack-kit.",
+    },
+    schema: [],
+    messages: {
+      industryPack:
+        "Core never imports an industry pack ('{{specifier}}'). Reach the pack through the @xos/industry-pack-kit registries (ADR 0170, gate B3).",
+    },
+  },
+  create(context) {
+    const filename = context.filename;
+    if (isIndustryPackFile(filename)) return {};
+    function check(source) {
+      const specifier = staticText(source);
+      if (specifier === null || !reachesIndustryPack(specifier, filename)) return;
+      context.report({ node: source, messageId: "industryPack", data: { specifier } });
+    }
+    return {
+      ImportDeclaration: (node) => check(node.source),
+      ExportNamedDeclaration: (node) => check(node.source),
+      ExportAllDeclaration: (node) => check(node.source),
+      ImportExpression: (node) => check(node.source),
+      TSExternalModuleReference: (node) => check(node.expression),
+      TSImportType(node) {
+        // typescript-eslint 8 names the specifier `source`; older releases kept it in `argument`.
+        if (node.source !== undefined) return check(node.source);
+        const argument = node.argument;
+        check(argument?.type === "TSLiteralType" ? argument.literal : argument);
+      },
+      CallExpression(node) {
+        if (node.callee.type !== "Identifier" || node.callee.name !== "require") return;
+        check(node.arguments[0]);
+      },
+    };
+  },
+};
+
+/**
+ * Flat config block for every core workspace. Tests are core too: a test that imports a pack ties
+ * core to that pack, so they are not exempt.
+ */
+export const industryPackImports = [
+  {
+    files: [
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.mts",
+      "**/*.cts",
+      "**/*.js",
+      "**/*.jsx",
+      "**/*.mjs",
+      "**/*.cjs",
+    ],
+    rules: { "xos/no-industry-pack-import": "error" },
+  },
+];
