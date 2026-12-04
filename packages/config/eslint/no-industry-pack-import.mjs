@@ -57,12 +57,12 @@ export const noIndustryPackImport = {
     type: "problem",
     docs: {
       description:
-        "Disallow core code from importing an industry pack; reach a pack through @xos/industry-pack-kit.",
+        "Disallow core code from importing an industry pack; reach an industry pack through @xos/industry-pack-kit.",
     },
     schema: [],
     messages: {
       industryPack:
-        "Core never imports an industry pack ('{{specifier}}'). Reach the pack through the @xos/industry-pack-kit registries (ADR 0170, gate B3).",
+        "Core never imports an industry pack ('{{specifier}}'). Reach the industry pack through the @xos/industry-pack-kit registries (ADR 0170, gate B3).",
     },
   },
   create(context) {

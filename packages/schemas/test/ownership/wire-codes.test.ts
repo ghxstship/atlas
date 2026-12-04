@@ -87,7 +87,7 @@ describe("wire codes", () => {
     expect(calls[1]?.message).toBe("%s is closed.");
   });
 
-  it("owns each code by the pack of its table or function", () => {
+  it("owns each code by the industry pack of its table or function", () => {
     expect(ownerOf("events", "anything")).toBe("events");
     expect(ownerOf("mixed", "venue.created")).toBe("events");
     expect(ownerOf("mixed", "name_required")).toBe("core");
@@ -195,8 +195,10 @@ describe("v1 wire names", () => {
       "The v1 operation GET /runs-of-show, kept as written on the wire. Core reads runs of show as run sheet.",
     );
     expect(meaning("eventTypes.list")).toMatch(/Core reads event as project\.$/);
-    expect(meaning("packLinks.create")).toMatch(/pack as the stakeholder or Aurora request pack/);
-    expect(meaning("StagePlot")).toMatch(/stage plot as a word of the events pack/);
+    expect(meaning("packLinks.create")).toMatch(
+      /pack as the stakeholder pack or Aurora AI request/,
+    );
+    expect(meaning("StagePlot")).toMatch(/stage plot as a word of the events industry pack/);
   });
 });
 

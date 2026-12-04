@@ -19,6 +19,7 @@ import {
  * from every local pl-* branch, read with `git show` and never checked out.
  *   generate-cli.ts                 writes ownership.yaml from the current pl-* heads
  *   generate-cli.ts --check         exits 1 when ownership.yaml is out of date
+ *   generate-cli.ts --pinned        rewrites ownership.yaml from the branch commits its basis records (a rule change)
  *   generate-cli.ts --base <ref>    the ref each branch is diffed against (default origin/main)
  * Attempt branches (`*-attempt-*`) are left out, as G36 counts them apart.
  *
@@ -46,9 +47,11 @@ try {
 } catch {
   current = "";
 }
-/** In check mode, the basis the file records: the branches and their commits, and the base commit. */
+/** With --check or --pinned, the basis the file records: the branches and their commits, and the base commit. */
 const pinned: Basis | null =
-  check && current !== "" ? ((parse(current) as { basis?: Basis }).basis ?? null) : null;
+  (check || args.includes("--pinned")) && current !== ""
+    ? ((parse(current) as { basis?: Basis }).basis ?? null)
+    : null;
 const resolves = (rev: string): boolean => {
   try {
     git("rev-parse", "--verify", "--quiet", `${rev}^{commit}`);

@@ -8604,33 +8604,33 @@ v1_operation_ids:
   - name: credentials.revoke
     meaning: The v1 operation POST /credentials/{id}/revoke, kept as written on the wire. Core reads credentials as access badge.
   - name: cueCalls.create
-    meaning: The v1 operation POST /cue-calls, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 operation POST /cue-calls, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: cueCalls.delete
-    meaning: The v1 operation DELETE /cue-calls/{id}, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 operation DELETE /cue-calls/{id}, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: cueCalls.get
-    meaning: The v1 operation GET /cue-calls/{id}, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 operation GET /cue-calls/{id}, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: cueCalls.list
-    meaning: The v1 operation GET /cue-calls, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 operation GET /cue-calls, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: cueCalls.update
-    meaning: The v1 operation PATCH /cue-calls/{id}, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 operation PATCH /cue-calls/{id}, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: cueFieldAudiences.create
-    meaning: The v1 operation POST /cue-field-audiences, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 operation POST /cue-field-audiences, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: cueFieldAudiences.delete
-    meaning: The v1 operation DELETE /cue-field-audiences/{id}, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 operation DELETE /cue-field-audiences/{id}, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: cueFieldAudiences.list
-    meaning: The v1 operation GET /cue-field-audiences, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 operation GET /cue-field-audiences, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: cues.create
-    meaning: The v1 operation POST /cues, kept as written on the wire. Core reads cues as a word of the events pack.
+    meaning: The v1 operation POST /cues, kept as written on the wire. Core reads cues as a word of the events industry pack.
   - name: cues.delete
-    meaning: The v1 operation DELETE /cues/{id}, kept as written on the wire. Core reads cues as a word of the events pack.
+    meaning: The v1 operation DELETE /cues/{id}, kept as written on the wire. Core reads cues as a word of the events industry pack.
   - name: cues.fire
-    meaning: The v1 operation POST /cues/{id}/fire, kept as written on the wire. Core reads cues as a word of the events pack.
+    meaning: The v1 operation POST /cues/{id}/fire, kept as written on the wire. Core reads cues as a word of the events industry pack.
   - name: cues.get
-    meaning: The v1 operation GET /cues/{id}, kept as written on the wire. Core reads cues as a word of the events pack.
+    meaning: The v1 operation GET /cues/{id}, kept as written on the wire. Core reads cues as a word of the events industry pack.
   - name: cues.list
-    meaning: The v1 operation GET /cues, kept as written on the wire. Core reads cues as a word of the events pack.
+    meaning: The v1 operation GET /cues, kept as written on the wire. Core reads cues as a word of the events industry pack.
   - name: cues.update
-    meaning: The v1 operation PATCH /cues/{id}, kept as written on the wire. Core reads cues as a word of the events pack.
+    meaning: The v1 operation PATCH /cues/{id}, kept as written on the wire. Core reads cues as a word of the events industry pack.
   - name: daySheets.create
     meaning: The v1 operation POST /day-sheets, kept as written on the wire. Core reads day sheets as daily brief, daysheets as daily brief.
   - name: daySheets.delete
@@ -8698,25 +8698,25 @@ v1_operation_ids:
   - name: runsOfShow.update
     meaning: The v1 operation PATCH /run-of-show/{id}, kept as written on the wire. Core reads runs of show as run sheet.
   - name: segmentLibraryCueCalls.create
-    meaning: The v1 operation POST /segment-library-cue-calls, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 operation POST /segment-library-cue-calls, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: segmentLibraryCueCalls.delete
-    meaning: The v1 operation DELETE /segment-library-cue-calls/{id}, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 operation DELETE /segment-library-cue-calls/{id}, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: segmentLibraryCueCalls.get
-    meaning: The v1 operation GET /segment-library-cue-calls/{id}, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 operation GET /segment-library-cue-calls/{id}, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: segmentLibraryCueCalls.list
-    meaning: The v1 operation GET /segment-library-cue-calls, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 operation GET /segment-library-cue-calls, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: segmentLibraryCueCalls.update
-    meaning: The v1 operation PATCH /segment-library-cue-calls/{id}, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 operation PATCH /segment-library-cue-calls/{id}, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: segmentLibraryCues.create
-    meaning: The v1 operation POST /segment-library-cues, kept as written on the wire. Core reads cues as a word of the events pack.
+    meaning: The v1 operation POST /segment-library-cues, kept as written on the wire. Core reads cues as a word of the events industry pack.
   - name: segmentLibraryCues.delete
-    meaning: The v1 operation DELETE /segment-library-cues/{id}, kept as written on the wire. Core reads cues as a word of the events pack.
+    meaning: The v1 operation DELETE /segment-library-cues/{id}, kept as written on the wire. Core reads cues as a word of the events industry pack.
   - name: segmentLibraryCues.get
-    meaning: The v1 operation GET /segment-library-cues/{id}, kept as written on the wire. Core reads cues as a word of the events pack.
+    meaning: The v1 operation GET /segment-library-cues/{id}, kept as written on the wire. Core reads cues as a word of the events industry pack.
   - name: segmentLibraryCues.list
-    meaning: The v1 operation GET /segment-library-cues, kept as written on the wire. Core reads cues as a word of the events pack.
+    meaning: The v1 operation GET /segment-library-cues, kept as written on the wire. Core reads cues as a word of the events industry pack.
   - name: segmentLibraryCues.update
-    meaning: The v1 operation PATCH /segment-library-cues/{id}, kept as written on the wire. Core reads cues as a word of the events pack.
+    meaning: The v1 operation PATCH /segment-library-cues/{id}, kept as written on the wire. Core reads cues as a word of the events industry pack.
   - name: showcallerLinks.create
     meaning: The v1 operation POST /showcaller-links/create, kept as written on the wire. Core reads showcaller as operations caller.
   - name: showcallerLinks.get
@@ -8912,27 +8912,27 @@ v1_schema_names:
   - name: CredentialPage
     meaning: The v1 schema CredentialPage, kept as written on the wire. Core reads credential as access badge.
   - name: Cue
-    meaning: The v1 schema Cue, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 schema Cue, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: CueCall
-    meaning: The v1 schema CueCall, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 schema CueCall, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: CueCallCreate
-    meaning: The v1 schema CueCallCreate, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 schema CueCallCreate, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: CueCallPage
-    meaning: The v1 schema CueCallPage, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 schema CueCallPage, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: CueCallUpdate
-    meaning: The v1 schema CueCallUpdate, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 schema CueCallUpdate, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: CueCreate
-    meaning: The v1 schema CueCreate, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 schema CueCreate, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: CueFieldAudience
-    meaning: The v1 schema CueFieldAudience, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 schema CueFieldAudience, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: CueFieldAudienceCreate
-    meaning: The v1 schema CueFieldAudienceCreate, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 schema CueFieldAudienceCreate, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: CueFieldAudiencePage
-    meaning: The v1 schema CueFieldAudiencePage, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 schema CueFieldAudiencePage, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: CuePage
-    meaning: The v1 schema CuePage, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 schema CuePage, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: CueUpdate
-    meaning: The v1 schema CueUpdate, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 schema CueUpdate, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: DaySheet
     meaning: The v1 schema DaySheet, kept as written on the wire. Core reads day sheet as daily brief, daysheet as daily brief.
   - name: DaySheetCreate
@@ -8974,21 +8974,21 @@ v1_schema_names:
   - name: RunOfShowUpdate
     meaning: The v1 schema RunOfShowUpdate, kept as written on the wire. Core reads run of show as run sheet.
   - name: SegmentLibraryCue
-    meaning: The v1 schema SegmentLibraryCue, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 schema SegmentLibraryCue, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: SegmentLibraryCueCall
-    meaning: The v1 schema SegmentLibraryCueCall, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 schema SegmentLibraryCueCall, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: SegmentLibraryCueCallCreate
-    meaning: The v1 schema SegmentLibraryCueCallCreate, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 schema SegmentLibraryCueCallCreate, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: SegmentLibraryCueCallPage
-    meaning: The v1 schema SegmentLibraryCueCallPage, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 schema SegmentLibraryCueCallPage, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: SegmentLibraryCueCallUpdate
-    meaning: The v1 schema SegmentLibraryCueCallUpdate, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 schema SegmentLibraryCueCallUpdate, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: SegmentLibraryCueCreate
-    meaning: The v1 schema SegmentLibraryCueCreate, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 schema SegmentLibraryCueCreate, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: SegmentLibraryCuePage
-    meaning: The v1 schema SegmentLibraryCuePage, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 schema SegmentLibraryCuePage, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: SegmentLibraryCueUpdate
-    meaning: The v1 schema SegmentLibraryCueUpdate, kept as written on the wire. Core reads cue as a word of the events pack.
+    meaning: The v1 schema SegmentLibraryCueUpdate, kept as written on the wire. Core reads cue as a word of the events industry pack.
   - name: ShowChannelConversation
     meaning: The v1 schema ShowChannelConversation, kept as written on the wire. Core reads show channel as operate.
   - name: ShowChannelJoinRequest

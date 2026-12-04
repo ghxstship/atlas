@@ -335,7 +335,7 @@ export function classifyTable(
     core: "The table stays in core.",
     events: [
       eventColumns.length
-        ? "Event columns move to a pack extension table or become lookups (G20, G23)"
+        ? "Event columns move to an industry pack extension table or become lookups (G20, G23)"
         : "",
       lits.length ? "event values in checks and defaults become lookups (G19)" : "",
       seedLits.length ? "seed rows with event values are tagged events (G21, G52)" : "",
@@ -363,9 +363,9 @@ export function classifyFunction(o: FunctionObject): Verdict {
   const split: Split = {
     core: "The function stays in core.",
     events: [
-      params.length ? "Event parameters move to a pack function or take neutral names" : "",
+      params.length ? "Event parameters move to an industry pack function or take neutral names" : "",
       lits.length
-        ? "event literals in the body become lookup reads or pack code; released refusal and event codes stay as allowlisted wire values"
+        ? "event literals in the body become lookup reads or industry pack code; released refusal and event codes stay as allowlisted wire values"
         : "",
     ]
       .filter(Boolean)
@@ -422,7 +422,7 @@ export function classifyNode(
       split: {
         core: `The node stays in core under the ${module} module.`,
         events:
-          "Event wording on it takes term tokens; event-only children go to the pack fragment (G16).",
+          "Event wording on it takes term tokens; event-only children go to the industry pack fragment (G16).",
       },
     };
   }

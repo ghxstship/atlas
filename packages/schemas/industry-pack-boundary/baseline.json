@@ -3,7 +3,7 @@
   "gate": "B1",
   "about": "Gate B1 ratchet (ADR 0170, plan section 4.2): today's violation count per rule. A change may lower a count and never raise it.",
   "updated": "2026-12-04",
-  "total": 41712,
+  "total": 41698,
   "rules": {
     "show": 1502,
     "show_day": 344,
@@ -52,7 +52,7 @@
     "ticketing": 139,
     "changeover": 72,
     "occasion": 577,
-    "industry_pack_naming": 508,
+    "industry_pack_naming": 494,
     "industry_pack_naming_legacy": 869
   },
   "regenerations": [

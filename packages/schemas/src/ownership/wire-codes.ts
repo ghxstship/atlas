@@ -316,7 +316,7 @@ export type V1WireName = { name: string; meaning: string };
 
 /**
  * The boundary words a v1 name carries, each with the core word it reads as: `venue as site`. A term
- * with no core word reads as a word of the events pack. The name is read as a name and as text, the
+ * with no core word reads as a word of the events industry pack. The name is read as a name and as text, the
  * way gate B1 reads a capitalized string.
  */
 export function boundaryWords(
@@ -333,10 +333,10 @@ export function boundaryWords(
     const term = registry.terms.find((t) => t.code === h.rule);
     const core = term?.termKey ? coreText(term.termKey) : undefined;
     const word = h.match.toLowerCase().replaceAll("_", " ");
-    add(core ? `${word} as ${core}` : `${word} as a word of the events pack`);
+    add(core ? `${word} as ${core}` : `${word} as a word of the events industry pack`);
   }
   for (const h of namingHits(registry, name, "identifier")) {
-    add(`${h.match} as the stakeholder or Aurora request pack it names`);
+    add(`${h.match} as the stakeholder pack or Aurora AI request it names`);
   }
   const occasion = registry.occasion;
   const named = new Set([...occasion.tables, ...occasion.columns].map((q) => q.split(".").at(-1)));

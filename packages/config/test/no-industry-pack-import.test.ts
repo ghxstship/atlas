@@ -88,7 +88,7 @@ tester.run("xos/no-industry-pack-import", noIndustryPackImport, {
       errors: [refused("@xos/industry-pack-fixture/catalog")],
     },
     {
-      code: `const pack = require("@xos/industry-pack-fixture");`,
+      code: `const industryPack = require("@xos/industry-pack-fixture");`,
       filename: CORE_FILE,
       errors: [refused("@xos/industry-pack-fixture")],
     },
@@ -102,7 +102,7 @@ tester.run("xos/no-industry-pack-import", noIndustryPackImport, {
 });
 
 describe("industry pack paths", () => {
-  it("knows a pack file by its industry-packs directory", () => {
+  it("knows an industry pack file by its industry-packs directory", () => {
     expect(isIndustryPackFile(INDUSTRY_PACK_FILE)).toBe(true);
     expect(isIndustryPackFile(CORE_FILE)).toBe(false);
     expect(isIndustryPackFile(path.join(ROOT, "packages/industry-pack-kit/src/index.ts"))).toBe(
@@ -150,7 +150,7 @@ function lint(code: string, filename: string) {
 }
 
 describe("the boundary fixtures", () => {
-  it("refuses each pack import of the core fixture and keeps the allowed ones", () => {
+  it("refuses each industry pack import of the core fixture and keeps the allowed ones", () => {
     const code = readFileSync(path.join(FIXTURES, "core-imports-industry-pack.ts.txt"), "utf8");
     const messages = lint(code, CORE_FILE);
     expect(messages.map((message) => [message.line, message.ruleId])).toEqual(
@@ -158,7 +158,7 @@ describe("the boundary fixtures", () => {
     );
   });
 
-  it("lets a pack import core, the kit and its own files", () => {
+  it("lets an industry pack import core, the kit and its own files", () => {
     const code = readFileSync(path.join(FIXTURES, "industry-pack-imports-core.ts.txt"), "utf8");
     expect(lint(code, INDUSTRY_PACK_FILE)).toEqual([]);
   });

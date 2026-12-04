@@ -1,4 +1,4 @@
-// An industry pack module: a pack may import core, the kit and its own files.
+// An industry pack module: an industry pack may import core, the kit and its own files.
 import { lookupValues } from "@xos/data";
 import { registerIndustryPack } from "@xos/industry-pack-kit";
 import { alphaTerms } from "../messages/terms";
