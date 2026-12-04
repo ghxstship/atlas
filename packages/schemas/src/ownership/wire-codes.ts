@@ -137,8 +137,8 @@ export function domainEventCodes(files: MigrationFile[], classOf: ClassOf): Gene
 /**
  * The refusal rule codes of the released migrations, sorted by code. A code raised in several places is owned by
  * events only when every place resolves to events: a code core still raises stays core. Its meaning is the
- * first message of its calls with no format placeholder; else the first templated message, introduced by the
- * function that raises it and with each placeholder read as "(value)"; else the function that raises it.
+ * first message of its calls with no format specifier; else the first templated message, introduced by the
+ * function that raises it and with each format specifier read as "(value)"; else the function that raises it.
  */
 export function refusalRuleCodes(files: MigrationFile[], classOf: ClassOf): GeneratedCode[] {
   type Seen = {
@@ -162,10 +162,10 @@ export function refusalRuleCodes(files: MigrationFile[], classOf: ClassOf): Gene
       if (call.message) {
         const message = cleanMeaning(call.message);
         if (message.length >= MIN_MEANING) {
-          if (!PLACEHOLDER.test(message)) entry.meaning ??= message;
+          if (!FORMAT_SPEC.test(message)) entry.meaning ??= message;
           else if (entry.template === null) {
             const by = call.fn ? `Raised by ${call.fn}` : "Raised outside a function";
-            const reads = message.replace(new RegExp(PLACEHOLDER.source, "g"), "(value)");
+            const reads = message.replace(new RegExp(FORMAT_SPEC.source, "g"), "(value)");
             entry.template = cleanMeaning(`${by}; the message reads "${reads}"`);
           }
         }
@@ -188,8 +188,8 @@ export function refusalRuleCodes(files: MigrationFile[], classOf: ClassOf): Gene
     }));
 }
 
-/** A format() placeholder in a refusal message: `%s`, `%I`, `%L`. */
-const PLACEHOLDER = /%[sIL]/;
+/** A format() specifier in a refusal message: `%s`, `%I`, `%L`. */
+const FORMAT_SPEC = /%[sIL]/;
 
 /**
  * A core-owned code whose meaning still carries an events word gets the clause gate B1 uses for v1 names: `Core

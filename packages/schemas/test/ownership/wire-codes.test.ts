@@ -207,7 +207,7 @@ describe("neutral meanings of generated codes", () => {
   const sql = (body: string) => [{ path: "supabase/migrations/0001_x.sql", text: body }];
   const none: Parameters<typeof refusalRuleCodes>[1] = () => undefined;
 
-  it("reads a templated refusal message with its function and a (value) for each placeholder", () => {
+  it("reads a templated refusal message with its function and a (value) for each format specifier", () => {
     const files = sql(
       "create function app.pay() returns void language plpgsql as $$ begin\n" +
         "  perform private.refuse('XOS-ENG-1', format('%s engagements %s a pay basis.', a, b));\n" +

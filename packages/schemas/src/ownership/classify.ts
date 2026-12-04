@@ -363,7 +363,9 @@ export function classifyFunction(o: FunctionObject): Verdict {
   const split: Split = {
     core: "The function stays in core.",
     events: [
-      params.length ? "Event parameters move to an industry pack function or take neutral names" : "",
+      params.length
+        ? "Event parameters move to an industry pack function or take neutral names"
+        : "",
       lits.length
         ? "event literals in the body become lookup reads or industry pack code; released refusal and event codes stay as allowlisted wire values"
         : "",
