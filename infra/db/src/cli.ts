@@ -44,15 +44,10 @@ switch (command) {
     break;
   }
   case "check": {
-    const { failures, notYetPresent } = checkReleased(readList(), (path) => {
+    const { failures } = checkReleased(readList(), (path) => {
       const file = join(repo, path);
       return existsSync(file) ? readFileSync(file) : null;
     });
-    if (notYetPresent.length > 0) {
-      console.log(
-        `${notYetPresent.length} released migrations not on this branch yet (cut before their release)`,
-      );
-    }
     for (const f of failures) console.error(f);
     process.exitCode = failures.length > 0 ? 1 : 0;
     break;

@@ -2,7 +2,9 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
+  bandProblems,
   isFoundation,
+  isOpenBand,
   needsIndustryPackHeader,
   parseMigrationName,
   releaseNumber,
@@ -70,6 +72,16 @@ describe("the repository's migrations (ADR 0022)", () => {
     }
     // Report mode: the header becomes required when G11 lands the pack registry (plan, gate B9).
   });
+
+  it("stay in the open bands and out of 905 block 00 (plan, gate B9; reported until the foundation)", () => {
+    const problems = bandProblems(migrations);
+    if (problems.length > 0) {
+      console.warn(
+        `${problems.length} migrations break the 6.0 numbering:\n  ${problems.join("\n  ")}`,
+      );
+    }
+    // Report mode: blocking from the foundation (G56), which lists its own block 00 migrations.
+  });
 });
 
 describe("the released migrations (ADR 0022: never edited)", () => {
@@ -84,14 +96,9 @@ describe("the released migrations (ADR 0022: never edited)", () => {
   });
 
   it("are unchanged on this branch", () => {
-    const { failures, notYetPresent } = checkReleased(list, (path) =>
+    const { failures } = checkReleased(list, (path) =>
       existsSync(`${repo}${path}`) ? readFileSync(`${repo}${path}`) : null,
     );
-    if (notYetPresent.length > 0) {
-      console.warn(
-        `${notYetPresent.length} released migrations are not on this branch yet; rebase it`,
-      );
-    }
     expect(failures).toEqual([]);
   });
 });
@@ -126,7 +133,7 @@ describe("released migration checks", () => {
 
   it("pass when every file matches", () => {
     const read = files({ [a.path]: "a", [b.path]: "b", [c.path]: "c" });
-    expect(checkReleased([a, b, c], read)).toEqual({ failures: [], notYetPresent: [] });
+    expect(checkReleased([a, b, c], read)).toEqual({ failures: [] });
   });
 
   it("fail when a released migration changes", () => {
@@ -136,14 +143,17 @@ describe("released migration checks", () => {
     ]);
   });
 
-  it("fail when a released migration is deleted, but only report one a branch has not reached", () => {
+  it("fail when a released migration is deleted, the newest of the list included", () => {
     expect(checkReleased([a, b, c], files({ [a.path]: "a", [c.path]: "c" })).failures).toEqual([
       `${b.path}: a released migration was deleted`,
     ]);
-    expect(checkReleased([a, b, c], files({ [a.path]: "a" }))).toEqual({
-      failures: [],
-      notYetPresent: [b.path, c.path],
-    });
+    expect(checkReleased([a, b, c], files({ [a.path]: "a", [b.path]: "b" })).failures).toEqual([
+      `${c.path}: a released migration was deleted`,
+    ]);
+    expect(checkReleased([a, b, c], files({ [a.path]: "a" })).failures).toEqual([
+      `${b.path}: a released migration was deleted`,
+      `${c.path}: a released migration was deleted`,
+    ]);
   });
 
   it("hash a revision's migrations from git", () => {
@@ -220,6 +230,25 @@ describe("parseMigrationName", () => {
     expect(isFoundation(parseMigrationName("906000001_x"))).toBe(false);
     expect(isFoundation(parseMigrationName("904190001_x"))).toBe(false);
     expect(isFoundation(parseMigrationName("0001_x"))).toBe(false);
+  });
+
+  it("keeps 4.x, 5.0 and 6.0 open and reports 905 block 00 outside the foundation", () => {
+    expect(isOpenBand(parseMigrationName("0100_x"))).toBe(true);
+    expect(isOpenBand(parseMigrationName("904210101_x"))).toBe(true);
+    expect(isOpenBand(parseMigrationName("905000101_x"))).toBe(true);
+    expect(isOpenBand(parseMigrationName("906000101_x"))).toBe(true);
+    expect(isOpenBand(parseMigrationName("907000001_x"))).toBe(false);
+    expect(isOpenBand(parseMigrationName("905010101_x"))).toBe(false);
+    expect(isOpenBand(parseMigrationName("999000001_x"))).toBe(false);
+    expect(
+      bandProblems(
+        ["905000001_pl1_probe", "907000001_probe", "905000002_registry", "905000101_pl1", "bad"],
+        ["905000002_registry"],
+      ),
+    ).toEqual([
+      "905000001_pl1_probe: 905 block 00 is reserved for the 6.0 foundation; a package starts at 905000101",
+      "907000001_probe: release 7.0 is not open; 6.0 numbers are in the 905 and 906 bands",
+    ]);
   });
 
   it("asks for an -- industry-pack: header after 904190999 only", () => {

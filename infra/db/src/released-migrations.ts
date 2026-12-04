@@ -5,9 +5,9 @@
  * each later 4.x release appends its own (a release checklist step, `pnpm --filter @xos/infra released-migrations
  * append <tag>`).
  *
- * The check fails when a listed file's bytes differ, or when a listed file is missing while a later listed file is
- * present (a deleted released migration). A branch cut before a release lacks that release's migrations at the end
- * of the list; those are reported, not failed, so an older branch still passes until it is rebased.
+ * The check fails when a listed file's bytes differ or a listed file is missing. The list lives on the same branch as
+ * the migrations it lists, so a branch that carries an entry also carries its file: a missing file is a deleted
+ * released migration, wherever it sits in the list.
  */
 
 import { execFileSync } from "node:child_process";
@@ -73,10 +73,8 @@ export function appendEntries(
 }
 
 export interface CheckResult {
-  /** Listed files whose bytes changed, or that are missing while a later listed file is present. */
+  /** Listed files whose bytes changed, or that are missing. */
   readonly failures: readonly string[];
-  /** Listed files missing at the end of the list: the branch predates the release that shipped them. */
-  readonly notYetPresent: readonly string[];
 }
 
 /** Compares the list with the files `read` returns (null for a missing file). */
@@ -86,23 +84,17 @@ export function checkReleased(
 ): CheckResult {
   const sorted = [...list].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
   const failures: string[] = [];
-  const missing: string[] = [];
   for (const entry of sorted) {
     const bytes = read(entry.path);
     if (bytes === null) {
-      missing.push(entry.path);
-      continue;
-    }
-    // A present file after missing ones: those were deleted, not merely not reached yet.
-    failures.push(...missing.map((path) => `${path}: a released migration was deleted`));
-    missing.length = 0;
-    if (sha256(bytes) !== entry.sha256) {
+      failures.push(`${entry.path}: a released migration was deleted`);
+    } else if (sha256(bytes) !== entry.sha256) {
       failures.push(
         `${entry.path}: changed since it was released; add a forward migration instead`,
       );
     }
   }
-  return { failures, notYetPresent: missing };
+  return { failures };
 }
 
 /** Every migration file at a git revision, hashed from the bytes git holds for it. */

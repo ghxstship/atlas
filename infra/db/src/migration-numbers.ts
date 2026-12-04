@@ -105,6 +105,48 @@ export function isFoundation(parsed: MigrationNumber): boolean {
   );
 }
 
+/**
+ * The 905 block 00 migrations of the 6.0 foundation, by base name. G56 lists them when it lands; no other migration
+ * takes the block.
+ */
+export const FOUNDATION_MIGRATIONS: readonly string[] = [];
+
+/** True for a release a migration may name while 6.0 is built: 4.9 onward on the 4.x train, 5.0 (905) and 6.0 (906). */
+export function isOpenBand(parsed: MigrationNumber): boolean {
+  if (parsed.era === "legacy") return true;
+  if (parsed.major === 4) return true;
+  return parsed.minor === 0 && (parsed.major === 5 || parsed.major === 6);
+}
+
+/**
+ * The numbering problems of gate B9 beyond `parseMigrationName`: a release outside the open bands, and a migration in
+ * 905 block 00 that the foundation does not list. Names that do not parse are left to `parseMigrationName`.
+ */
+export function bandProblems(
+  names: readonly string[],
+  foundation: readonly string[] = FOUNDATION_MIGRATIONS,
+): string[] {
+  return names.flatMap((name) => {
+    let parsed: MigrationNumber;
+    try {
+      parsed = parseMigrationName(name);
+    } catch {
+      return [];
+    }
+    if (!isOpenBand(parsed)) {
+      return [
+        `${name}: release ${releaseOf(parsed)} is not open; 6.0 numbers are in the 905 and 906 bands`,
+      ];
+    }
+    if (isFoundation(parsed) && !foundation.includes(name)) {
+      return [
+        `${name}: 905 block 00 is reserved for the 6.0 foundation; a package starts at 905000101`,
+      ];
+    }
+    return [];
+  });
+}
+
 /** True for a migration numbered after 904190999, which must carry an `-- industry-pack:` header. */
 export function needsIndustryPackHeader(parsed: MigrationNumber): boolean {
   if (parsed.era === "legacy") return false;
