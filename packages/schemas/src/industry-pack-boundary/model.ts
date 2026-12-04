@@ -58,6 +58,17 @@ export interface NamingRule {
   readonly text: RegExp;
   readonly textAllowed: readonly RegExp[];
   readonly fileNames: readonly string[];
+  /** Stakeholder pack names in use before 6.0, counted under their own code. */
+  readonly legacy: LegacyPackNames;
+}
+
+export interface LegacyPackNames {
+  /** The rule code legacy names count under (`industry_pack_naming_legacy`). */
+  readonly code: string;
+  /** Snake forms of whole names, or of parts of dotted or slashed names. */
+  readonly names: ReadonlySet<string>;
+  /** Routes; the route and every path under it. */
+  readonly routes: readonly string[];
 }
 
 export interface TermRegistry {
@@ -217,6 +228,29 @@ export function namingHits(registry: TermRegistry, input: string, kind: MatchKin
     return hitsOf(rule.code, rule.identifier, rule.identifierAllowed, toSnakeName(subject));
   }
   return hitsOf(rule.code, rule.text, rule.textAllowed, input);
+}
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Whether a name with a naming rule hit is a stakeholder pack name in use before 6.0: its snake form
+ * is listed, or every part of it (split at `/`, `.`, `?`, `=`, `&`, `#` and `:`) that breaks the rule
+ * is listed, once each legacy route is read as the folder above it (`/share/pack/x` reads `/share/x`).
+ */
+export function isLegacyPackName(registry: TermRegistry, value: string): boolean {
+  const legacy = registry.naming.legacy;
+  if (legacy.names.has(toSnakeName(value))) return true;
+  let rest = value;
+  for (const route of legacy.routes) {
+    const parent = route.slice(0, route.lastIndexOf("/"));
+    rest = rest.replace(new RegExp(`${escapeRegExp(route)}(?=[/?#]|$)`, "g"), parent);
+  }
+  return rest
+    .split(/[/.?=&#:]+/)
+    .filter((part) => namingHits(registry, part, "identifier").length > 0)
+    .every((part) => legacy.names.has(toSnakeName(part)));
 }
 
 /** A name frozen in API v1, with its neutral meaning. */

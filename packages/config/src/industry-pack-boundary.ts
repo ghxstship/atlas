@@ -14,6 +14,7 @@
  */
 import ts from "typescript";
 import {
+  isLegacyPackName,
   isOccasionName,
   localeOfPath,
   namingHits,
@@ -526,9 +527,17 @@ export function createContext(registry: TermRegistry, allowlist: WireAllowlist):
   };
 }
 
-/** Every rule the gate counts: each term code, the occasion rule and the naming rule. */
+/**
+ * Every rule the gate counts: each term code, the occasion rule, the naming rule and the stakeholder
+ * pack names in use before 6.0, which the naming rule counts apart.
+ */
 export function ruleCodes(registry: TermRegistry): string[] {
-  return [...registry.terms.map((t) => t.code), OCCASION_RULE, registry.naming.code];
+  return [
+    ...registry.terms.map((t) => t.code),
+    OCCASION_RULE,
+    registry.naming.code,
+    registry.naming.legacy.code,
+  ];
 }
 
 /** Whether a token is a name frozen in API v1 (wire-allowlist.yaml). */
@@ -565,7 +574,14 @@ function isNamedOccasionObject(ctx: BoundaryContext, value: string): boolean {
 
 function nameHits(ctx: BoundaryContext, value: string, out: Hits): void {
   addHits(out, termHits(ctx.registry, value, "identifier"));
-  addHits(out, namingHits(ctx.registry, value, "identifier"));
+  const naming = namingHits(ctx.registry, value, "identifier");
+  if (naming.length > 0 && isLegacyPackName(ctx.registry, value)) {
+    if (!out.has(ctx.registry.naming.legacy.code)) {
+      out.set(ctx.registry.naming.legacy.code, naming[0]?.match ?? value);
+    }
+  } else {
+    addHits(out, naming);
+  }
   const occasion =
     isNamedOccasionObject(ctx, value) ||
     value.split(/[/:#?]+/).some((part) => part !== "" && isOccasionName(ctx.registry, part));

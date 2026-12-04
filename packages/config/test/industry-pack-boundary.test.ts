@@ -290,9 +290,39 @@ describe("rules of a token", () => {
     expect(rulesOf("name", "industryPackCode")).toEqual([]);
     expect(rulesOf("name", "industry-packs/events/pack.yaml")).toEqual([]);
     expect(rulesOf("name", "packs")).toEqual(["industry_pack_naming"]);
-    expect(rulesOf("name", "packId")).toEqual(["industry_pack_naming"]);
+    expect(rulesOf("name", "packIdList")).toEqual(["industry_pack_naming"]);
     expect(rulesOf("text", "Manage packs")).toEqual(["industry_pack_naming"]);
     expect(rulesOf("text", "New stakeholder pack")).toEqual([]);
+  });
+
+  it("counts stakeholder pack names in use before 6.0 apart, and new ones under the naming rule", () => {
+    const legacy = ["industry_pack_naming_legacy"];
+    for (const name of [
+      "packId",
+      "p_pack_id",
+      "PACK_LINK_TOKEN",
+      "parsePackGrants",
+      "refusals.pack_item_unavailable",
+      "./pack-editor-dialog",
+      "apps/atlas/app/share/pack/[token]/page.tsx",
+      "/share/pack/[token]/open",
+      "https://atlas.test/share/pack/",
+    ]) {
+      expect(rulesOf("name", name), name).toEqual(legacy);
+    }
+    expect(rulesOf("string", "/share/pack/unsubscribe/")).toEqual(legacy);
+    for (const name of [
+      "packIdList",
+      "packs",
+      "/share/packs",
+      "projects.outsideAccess.pack",
+      "PACK_DIRECTORY",
+      "apps/atlas/app/share/pack/[token]/pack-grid.tsx",
+    ]) {
+      expect(rulesOf("name", name), name).toEqual(["industry_pack_naming"]);
+    }
+    // Display text takes the stakeholder pack wording, so it is never legacy.
+    expect(rulesOf("text", "Revoke pack")).toEqual(["industry_pack_naming"]);
   });
 
   it("checks a capitalized name-like string as text too, and a lowercase verb only as a name", () => {

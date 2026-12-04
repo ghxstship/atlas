@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 import { z } from "zod";
-import type { TermRegistry, WireAllowlist } from "./model.ts";
+import { namingHits, type TermRegistry, type WireAllowlist } from "./model.ts";
 
 /** Path of packages/schemas/industry-pack-boundary/terms.yaml. */
 export const TERMS_PATH = fileURLToPath(
@@ -72,6 +72,13 @@ const termsFileSchema = z.strictObject({
     text: z.string().min(1),
     text_allowed: z.array(z.string().min(1)).min(1),
     file_names: z.array(z.string().min(1)),
+    legacy: z
+      .strictObject({
+        code: z.string().regex(CODE),
+        names: z.array(z.string().regex(CODE)),
+        routes: z.array(z.string().regex(/^\/[a-z0-9/_-]*[a-z0-9]$/)),
+      })
+      .optional(),
   }),
 });
 
@@ -168,8 +175,25 @@ export function parseTermRegistry(text: string): TermRegistry {
         compile(p, "i", `naming_rule.text_allowed[${i}]`, problems),
       ),
       fileNames: n.file_names,
+      legacy: {
+        code: n.legacy?.code ?? `${n.code}_legacy`,
+        names: new Set(n.legacy?.names ?? []),
+        routes: n.legacy?.routes ?? [],
+      },
     },
   };
+  const legacy = n.legacy;
+  if (legacy) {
+    if (legacy.code === n.code) problems.push("naming_rule.legacy: the code is the rule's own.");
+    const seen = new Set<string>();
+    for (const name of legacy.names) {
+      if (seen.has(name)) problems.push(`naming_rule.legacy: ${name} is listed twice.`);
+      seen.add(name);
+      if (namingHits(registry, name, "identifier").length === 0) {
+        problems.push(`naming_rule.legacy: ${name} breaks no naming rule.`);
+      }
+    }
+  }
   if (problems.length > 0) throw new Error(problems.join("\n"));
   return registry;
 }
