@@ -28,7 +28,7 @@ Every v1 operation touched by a 906 migration (G19 to G24) has a fixture snapsho
 
 ### D4. Ownership lives in a sidecar
 
-`packages/api/src/catalog/industry-packs.ts` maps every operationId to `core` or a pack code, outside the digest. The 193 event-shaped operations belong to `events`. The one new read operation of ADR 0173 (D3) is tagged `core`. The API docs and SDK reference group operations by pack from this file.
+`packages/api/src/catalog/industry-packs.ts` maps every operationId to `core` or a pack code, outside the digest. 193 operations carry event words (measured), but ownership follows the G1 register (`packages/schemas/ownership.yaml`): of the 1,882 operations on main it classes 1,555 core, 182 events and 145 mixed. The 182 belong to `events`. Each of the 145 mixed operations gets one owner in G26: `core`, unless the register's split shows it serves only the events part of its resource, then `events`. The one new read operation of ADR 0173 (D3) is tagged `core`. The API docs and SDK reference group operations by pack from this file.
 
 ### D5. Pack-off calls use the error each operation already documents
 
