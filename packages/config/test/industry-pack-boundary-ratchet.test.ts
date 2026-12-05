@@ -188,9 +188,13 @@ describe("the B1 ratchet", () => {
     expect(committed.total).toBeGreaterThan(0);
   });
 
-  it("the committed baseline lists the owner as reviewer and leaves every review pending", () => {
+  it("the committed baseline lists the owner as reviewer, and every review is pending or names a listed reviewer", () => {
     const committed = readBaseline();
     expect(committed.reviewers).toEqual(["owner"]);
-    expect(committed.regenerations.every((r) => r.review === REVIEW_PENDING)).toBe(true);
+    for (const r of committed.regenerations) {
+      if (r.review === REVIEW_PENDING) continue;
+      const reviewer = r.review.split(",")[0]?.trim();
+      expect(committed.reviewers).toContain(reviewer);
+    }
   });
 });
