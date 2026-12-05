@@ -7,8 +7,9 @@
  *   --init          write the baseline from today's counts (G1 only; reviewed). Needs
  *                   --reason "<why>"; the regeneration is recorded with its review pending
  *   --base REF      the branch whose baseline.json this one may not exceed (default `main`, then
- *                   `origin/main`); a raised count fails unless a new regeneration records its
- *                   reviewer. Skipped when the ref has no baseline.
+ *                   `origin/main`); a raised count fails unless a new regeneration's review names
+ *                   a reviewer from the `reviewers` of the base copy. When the base has no
+ *                   baseline.json yet, the first baseline is reviewed at the release-train merge.
  *   --list RULE     list every finding of one rule (or `all`)
  *   --json          print the result as JSON
  */
@@ -57,10 +58,21 @@ if (args.includes("--init")) {
     console.error('--init needs --reason "<why the counts are rewritten>". Only G1 regenerates.');
     process.exit(2);
   }
-  const previous = existsSync(BASELINE_PATH) ? readBaseline().regenerations : [];
-  writeBaseline(freshBaseline(result.counts, ctx.rules, today, reason, previous));
+  const before = existsSync(BASELINE_PATH) ? readBaseline() : null;
+  writeBaseline(
+    freshBaseline(
+      result.counts,
+      ctx.rules,
+      today,
+      reason,
+      before?.regenerations ?? [],
+      before?.reviewers ?? [],
+    ),
+  );
   console.log(`Baseline written from today's counts: ${result.findings.length} findings.`);
-  console.log('The regeneration is recorded with review "pending"; the reviewer fills it in.');
+  console.log(
+    'The regeneration is recorded with review "pending"; a reviewer listed on the base branch fills it in.',
+  );
   process.exit(0);
 }
 
@@ -137,7 +149,7 @@ for (const ref of baseRefs) {
 if (baseText === null) {
   console.log("");
   console.log(
-    `No baseline.json on ${baseRefs.join(" or ")}; the baseline is not compared with it.`,
+    `No baseline.json on ${baseRefs.join(" or ")}: this is the first baseline, reviewed at the release-train merge.`,
   );
 }
 let baseFailed = false;
@@ -148,7 +160,10 @@ if (baseText !== null) {
     console.error("");
     console.error(`baseline.json raises counts above ${baseRef} without a reviewed regeneration:`);
     for (const r of vsBase.raised) console.error(`  ${r.rule}: ${r.baseline} -> ${r.current}`);
-    console.error("Only G1 regenerates (--init --reason), and its review is recorded in the file.");
+    const listed = parseBaseline(baseText).reviewers;
+    console.error(
+      `Only G1 regenerates (--init --reason). A new regeneration's review must name a reviewer that ${baseRef} lists: ${listed.length > 0 ? listed.join(", ") : "none listed"}.`,
+    );
   }
 }
 

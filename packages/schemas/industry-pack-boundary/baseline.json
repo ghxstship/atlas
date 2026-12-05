@@ -2,6 +2,9 @@
   "version": 1,
   "gate": "B1",
   "about": "Gate B1 ratchet (ADR 0170, plan section 4.2): today's violation count per rule. A change may lower a count and never raise it.",
+  "reviewers": [
+    "owner"
+  ],
   "updated": "2026-12-04",
   "total": 41698,
   "rules": {

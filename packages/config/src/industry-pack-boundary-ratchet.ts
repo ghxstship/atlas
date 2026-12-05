@@ -6,7 +6,10 @@
  *
  * Each regeneration (`--init --reason "..."`) is recorded in the baseline with `review: "pending"`.
  * The CLI compares the baseline with the copy on `main` (or `--base <ref>`): a count above that copy
- * fails the gate unless the branch records a new regeneration whose review names the reviewer.
+ * fails the gate unless the branch records a new regeneration whose review names a reviewer that the
+ * base copy lists under `reviewers`. The list is read from the base branch, never from the branch's
+ * own copy, so a branch cannot approve its own raise. A review reads `<reviewer>` or
+ * `<reviewer>, <date>`; the part before the first comma must equal a listed reviewer.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -24,7 +27,7 @@ export interface Regeneration {
   readonly total: number;
   /** Why the counts were rewritten. */
   readonly reason: string;
-  /** "pending", or who reviewed the regeneration and when. */
+  /** "pending", or who reviewed the regeneration and when: `<reviewer>, <date>`. */
   readonly review: string;
 }
 
@@ -35,6 +38,11 @@ export interface Baseline {
   readonly gate: "B1";
   /** What the file is, in one line, for a reader who opens it. */
   readonly about: string;
+  /**
+   * Who may review an upward regeneration. Only the base branch's copy counts: a raise is accepted
+   * when an added regeneration's review names one of the reviewers that the base copy lists.
+   */
+  readonly reviewers: readonly string[];
   /** The day the counts were last written. */
   readonly updated: string;
   readonly total: number;
@@ -88,11 +96,20 @@ export function parseBaseline(text: string): Baseline {
     version: 1,
     gate: "B1",
     about: typeof data["about"] === "string" ? data["about"] : BASELINE_ABOUT,
+    reviewers: parseReviewers(data["reviewers"]),
     updated: typeof data["updated"] === "string" ? data["updated"] : "",
     total,
     rules,
     regenerations: parseRegenerations(data["regenerations"]),
   };
+}
+
+function parseReviewers(value: unknown): string[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || !value.every((v) => typeof v === "string" && v.trim() !== "")) {
+    throw new Error("baseline.json: reviewers must be a list of names.");
+  }
+  return value.map((v: string) => v.trim());
 }
 
 function parseRegenerations(value: unknown): Regeneration[] {
@@ -168,6 +185,7 @@ export function ratchetBaseline(
     version: 1,
     gate: "B1",
     about: BASELINE_ABOUT,
+    reviewers: baseline.reviewers,
     updated: today,
     total: Object.values(next).reduce((a, b) => a + b, 0),
     rules: next,
@@ -185,6 +203,7 @@ export function freshBaseline(
   today: string,
   reason: string,
   previous: readonly Regeneration[] = [],
+  reviewers: readonly string[] = [],
 ): Baseline {
   if (reason.trim() === "") throw new Error("A regeneration needs a reason.");
   const counts: Record<string, number> = Object.fromEntries(rules.map((r) => [r, current[r] ?? 0]));
@@ -193,6 +212,7 @@ export function freshBaseline(
     version: 1,
     gate: "B1",
     about: BASELINE_ABOUT,
+    reviewers,
     updated: today,
     total,
     rules: counts,
@@ -208,14 +228,27 @@ export interface BaseComparison {
   readonly raised: readonly RuleChange[];
   /** The regenerations the branch records that the base copy does not. */
   readonly added: readonly Regeneration[];
-  /** True when nothing was raised, or a new regeneration records its review. */
+  /** The added regenerations whose review names a reviewer of the base copy. */
+  readonly reviewed: readonly Regeneration[];
+  /** True when nothing was raised, or a new regeneration names a reviewer of the base copy. */
   readonly accepted: boolean;
 }
 
 /**
+ * The reviewer a review names: the text before the first comma, when it is one of `reviewers`;
+ * null for "pending" and for any name the list does not hold.
+ */
+export function reviewerOf(review: string, reviewers: readonly string[]): string | null {
+  const name = (review.split(",")[0] ?? "").trim();
+  if (name === "" || name === REVIEW_PENDING) return null;
+  return reviewers.includes(name) ? name : null;
+}
+
+/**
  * Compares a branch's baseline with the copy on the base branch. Raising a count is G1's reviewed
- * regeneration: it is accepted only when the branch records a new regeneration that names its
- * reviewer (review is not "pending").
+ * regeneration: it is accepted only when the branch records a new regeneration whose review names a
+ * reviewer listed in the BASE copy's `reviewers`. The branch's own `reviewers` are ignored, so the
+ * branch that raises a count cannot also approve it.
  */
 export function compareWithBase(base: Baseline, head: Baseline): BaseComparison {
   const raised: RuleChange[] = [];
@@ -225,8 +258,8 @@ export function compareWithBase(base: Baseline, head: Baseline): BaseComparison 
   }
   const known = new Set(base.regenerations.map((r) => `${r.date}|${r.total}|${r.reason}`));
   const added = head.regenerations.filter((r) => !known.has(`${r.date}|${r.total}|${r.reason}`));
-  const reviewed = added.some((r) => r.review !== REVIEW_PENDING);
-  return { raised, added, accepted: raised.length === 0 || reviewed };
+  const reviewed = added.filter((r) => reviewerOf(r.review, base.reviewers) !== null);
+  return { raised, added, reviewed, accepted: raised.length === 0 || reviewed.length > 0 };
 }
 
 export function formatBaseline(baseline: Baseline): string {

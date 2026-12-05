@@ -14,6 +14,7 @@ import {
   parseBaseline,
   ratchetBaseline,
   readBaseline,
+  reviewerOf,
   writeBaseline,
   type Baseline,
 } from "../src/industry-pack-boundary-ratchet.ts";
@@ -22,6 +23,7 @@ const baseline = (rules: Record<string, number>): Baseline => ({
   version: 1,
   gate: "B1",
   about: BASELINE_ABOUT,
+  reviewers: [],
   updated: "2026-12-04",
   total: Object.values(rules).reduce((a, b) => a + b, 0),
   rules,
@@ -78,7 +80,7 @@ describe("the B1 ratchet", () => {
   });
 
   it("refuses a baseline raised above the base branch without a reviewed regeneration", () => {
-    const base = baseline({ venue: 5, crew: 3 });
+    const base: Baseline = { ...baseline({ venue: 5, crew: 3 }), reviewers: ["G1 review"] };
     expect(compareWithBase(base, baseline({ venue: 4, crew: 3 })).accepted).toBe(true);
     const raised = { ...baseline({ venue: 6, crew: 3 }) };
     const c = compareWithBase(base, raised);
@@ -95,6 +97,60 @@ describe("the B1 ratchet", () => {
     expect(compareWithBase(reviewed, { ...reviewed, rules: { venue: 7, crew: 3 } }).accepted).toBe(
       false,
     );
+  });
+
+  it("accepts a raise only when the review names a reviewer the base copy lists", () => {
+    const base: Baseline = { ...baseline({ venue: 5 }), reviewers: ["owner"] };
+    const pending = freshBaseline({ venue: 6 }, ["venue"], "2026-12-05", "new objects");
+    const withReview = (review: string): Baseline => ({
+      ...pending,
+      regenerations: pending.regenerations.map((r) => ({ ...r, review })),
+    });
+    expect(compareWithBase(base, withReview("owner, 2026-12-05")).accepted).toBe(true);
+    expect(compareWithBase(base, withReview("owner")).reviewed).toHaveLength(1);
+    // Free text, a name the base does not list and a pending review are all refused.
+    expect(compareWithBase(base, withReview("looks fine")).accepted).toBe(false);
+    expect(compareWithBase(base, withReview("owner review pending")).accepted).toBe(false);
+    expect(compareWithBase(base, withReview("someone, 2026-12-05")).accepted).toBe(false);
+    expect(compareWithBase(base, withReview(REVIEW_PENDING)).accepted).toBe(false);
+  });
+
+  it("reads the reviewers from the base copy, never from the branch's own copy", () => {
+    const base = baseline({ venue: 5 });
+    const pending = freshBaseline(
+      { venue: 6 },
+      ["venue"],
+      "2026-12-05",
+      "new objects",
+      [],
+      ["intruder"],
+    );
+    const selfApproved: Baseline = {
+      ...pending,
+      regenerations: pending.regenerations.map((r) => ({ ...r, review: "intruder, 2026-12-05" })),
+    };
+    expect(selfApproved.reviewers).toEqual(["intruder"]);
+    expect(compareWithBase(base, selfApproved).accepted).toBe(false);
+    expect(compareWithBase({ ...base, reviewers: ["intruder"] }, selfApproved).accepted).toBe(true);
+  });
+
+  it("names the reviewer of a review by the text before the first comma", () => {
+    expect(reviewerOf("owner, 2026-12-05", ["owner"])).toBe("owner");
+    expect(reviewerOf(" owner ", ["owner"])).toBe("owner");
+    expect(reviewerOf(REVIEW_PENDING, ["owner", REVIEW_PENDING])).toBeNull();
+    expect(reviewerOf("owner", [])).toBeNull();
+  });
+
+  it("keeps the reviewers through an update and a regeneration, and parses them", () => {
+    const listed: Baseline = { ...baseline({ venue: 2 }), reviewers: ["owner"] };
+    expect(ratchetBaseline(listed, { venue: 1 }, ["venue"], "2026-12-06").reviewers).toEqual([
+      "owner",
+    ]);
+    const fresh = freshBaseline({ venue: 1 }, ["venue"], "2026-12-06", "why", [], ["owner"]);
+    expect(parseBaseline(formatBaseline(fresh)).reviewers).toEqual(["owner"]);
+    expect(() =>
+      parseBaseline('{"version":1,"gate":"B1","total":0,"rules":{},"reviewers":"owner"}'),
+    ).toThrow(/reviewers/);
   });
 
   it("round-trips through a file", () => {
@@ -117,6 +173,7 @@ describe("the B1 ratchet", () => {
     const minimal = parseBaseline('{"version":1,"gate":"B1","total":1,"rules":{"a":1}}');
     expect(minimal.about).toBe(BASELINE_ABOUT);
     expect(minimal.updated).toBe("");
+    expect(minimal.reviewers).toEqual([]);
     expect(minimal.regenerations).toEqual([]);
     expect(() =>
       parseBaseline(
@@ -129,5 +186,11 @@ describe("the B1 ratchet", () => {
     const committed = readBaseline();
     expect(Object.keys(committed.rules)).toEqual(ruleCodes(loadTermRegistry()));
     expect(committed.total).toBeGreaterThan(0);
+  });
+
+  it("the committed baseline lists the owner as reviewer and leaves every review pending", () => {
+    const committed = readBaseline();
+    expect(committed.reviewers).toEqual(["owner"]);
+    expect(committed.regenerations.every((r) => r.review === REVIEW_PENDING)).toBe(true);
   });
 });
