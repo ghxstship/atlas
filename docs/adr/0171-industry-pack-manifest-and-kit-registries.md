@@ -1,8 +1,8 @@
 # ADR 0171: The Industry Pack Manifest and the industry-pack-kit Registries
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-04
-- Decider: the owner, on approval. Drafted by work package G4 of the release 6.0 plan; not yet approved
+- Decider: the owner, approved 2026-12-04. Drafted by work package G4 of the release 6.0 plan
 - Plan: [`docs/plans/release-6.0-ghost-ship.md`](../plans/release-6.0-ghost-ship.md), sections 3.1, 3.2, 3.6 and 4.2, work packages G10, G14, G16, G46, G48, G49, G51 and G53
 - Builds on: [ADR 0170](0170-industry-neutral-core-and-industry-packs.md), section 2
 - Addresses: RRR-243

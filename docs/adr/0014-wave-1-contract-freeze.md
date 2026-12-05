@@ -108,9 +108,9 @@ The XOS Design System export gained a Marketing layer for public pages (`design/
 
 The Marketing styles ship as a separate sheet, `@xos/ui/marketing.css`, and the components as a separate entry, `@xos/ui/marketing`, so the product shells do not carry either (ADR 0027).
 
-## Amendment (2026-12-04, proposed): industry pack ownership of v1 lives in a sidecar map
+## Amendment (2026-12-04, accepted): industry pack ownership of v1 lives in a sidecar map
 
-Status of this amendment: Proposed. Drafted by work package G4 of the release 6.0 plan ([`docs/plans/release-6.0-ghost-ship.md`](../plans/release-6.0-ghost-ship.md), sections 3.5 and 8.2); it takes effect when the owner approves it with [ADR 0179](0179-api-v1-under-industry-packs.md).
+Status of this amendment: Accepted by the owner on 2026-12-04. Drafted by work package G4 of the release 6.0 plan ([`docs/plans/release-6.0-ghost-ship.md`](../plans/release-6.0-ghost-ship.md), sections 3.5 and 8.2); it takes effect when the owner approves it with [ADR 0179](0179-api-v1-under-industry-packs.md).
 
 Release 6.0 splits XOS into an industry-neutral core and industry packs ([ADR 0170](0170-industry-neutral-core-and-industry-packs.md)). The freeze above does not change: no frozen operation, schema, property or enum value changes, and gate 20 still hashes each whole operation object.
 

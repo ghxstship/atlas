@@ -1,8 +1,8 @@
 # ADR 0180: Navigation From Merged Manifests, Runtime Industry Pack Gating in Gateway and Compass, and One Compass Binary
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-04
-- Decider: the owner, on approval. Drafted by work package G4 of the release 6.0 plan; not yet approved
+- Decider: the owner, approved 2026-12-04. Drafted by work package G4 of the release 6.0 plan
 - Plan: [`docs/plans/release-6.0-ghost-ship.md`](../plans/release-6.0-ghost-ship.md), sections 3.6, 3.7 and 4.2 (gates B4, B5 and B10), work packages G16 and G27 to G30, and decision D10
 - Builds on: [ADR 0170](0170-industry-neutral-core-and-industry-packs.md), section 2; [ADR 0006](0006-sitemap-interpretation.md); [ADR 0028](0028-compass-launch-contracts.md); ADR 0171 (the manifest)
 - Addresses: RRR-243

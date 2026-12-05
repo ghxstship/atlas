@@ -62,25 +62,25 @@
       "date": "2026-12-04",
       "total": 50937,
       "reason": "Commit 30cf800ec: rewritten from today's counts for the new registry terms (G1).",
-      "review": "pending"
+      "review": "owner, 2026-12-04"
     },
     {
       "date": "2026-12-04",
       "total": 39710,
       "reason": "Commit 0f7d98b77: rewritten after the F3 gate-scope fixes (ownership.yaml exempt, v1 operationIds and schema names accepted, industry_pack_naming_legacy added, es-US occasion rule).",
-      "review": "pending"
+      "review": "owner, 2026-12-04"
     },
     {
       "date": "2026-12-04",
       "total": 41712,
       "reason": "The B1 repair counts display-form v1 values off the v1 surface and the rest of a path after a wire prefix.",
-      "review": "pending"
+      "review": "owner, 2026-12-04"
     },
     {
       "date": "2026-12-05",
       "total": 45016,
       "reason": "Wire names off the v1 surface are no longer skipped: a wire reference counts under wire_reference and a core name that shares a wire spelling counts under its term (B1 recheck finding 1).",
-      "review": "pending"
+      "review": "owner, 2026-12-04"
     }
   ]
 }

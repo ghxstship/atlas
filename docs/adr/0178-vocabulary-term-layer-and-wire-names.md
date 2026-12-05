@@ -1,8 +1,8 @@
 # ADR 0178: The Vocabulary Term Layer, and Wire Names Versus Display Words
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-04
-- Decider: the owner, on approval. Drafted by work package G4 of the release 6.0 plan; not yet approved
+- Decider: the owner, approved 2026-12-04. Drafted by work package G4 of the release 6.0 plan
 - Plan: [`docs/plans/release-6.0-ghost-ship.md`](../plans/release-6.0-ghost-ship.md), sections 3.0, 3.4, 4.1 item 2 and 10, work packages G2, G5, G17, G31, G32 and G46, and decisions D5, D6 and D18
 - Builds on: [ADR 0170](0170-industry-neutral-core-and-industry-packs.md), section 3; [ADR 0010](0010-localization-and-right-to-left.md)
 - Addresses: RRR-243

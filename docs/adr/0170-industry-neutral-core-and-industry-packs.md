@@ -7,7 +7,7 @@
 - Measured map: [`docs/architecture/core-and-packs-map.md`](../architecture/core-and-packs-map.md)
 - Addresses: RRR-243
 - Migrations: none in this record. The foundation takes 905 block 00 (`905000001` to `905000099`), the conversions take the 906 band (`90600BBSS`), and the contract step takes release 6.1 (`90601BBSS`), all in the nine-digit `9MMmmBBSS` form that `infra/db/src/migration-numbers.ts` enforces, as amended in ADR 0022 by the follow-on record
-- Follow-on records: ADRs 0171 to 0181 (all Proposed) and an ADR 0022 amendment (Proposed), listed in section 11 of the plan
+- Follow-on records: ADRs 0171 to 0181 and the ADR 0014, 0020 and 0022 amendments, all accepted by the owner on 2026-12-04, listed in section 11 of the plan
 
 ## Context
 

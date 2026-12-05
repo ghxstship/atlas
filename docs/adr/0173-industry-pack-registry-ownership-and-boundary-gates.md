@@ -1,8 +1,8 @@
 # ADR 0173: The Industry Pack Registry, the Ownership Register and the Boundary Gates
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-04
-- Decider: the owner, on approval. Drafted by work package G4 of the release 6.0 plan; not yet approved
+- Decider: the owner, approved 2026-12-04. Drafted by work package G4 of the release 6.0 plan
 - Plan: [`docs/plans/release-6.0-ghost-ship.md`](../plans/release-6.0-ghost-ship.md), sections 3.3 (Pack identity, Ownership, Permissions, Access), 4.1, 4.2 and 8.1, work packages G1, G5, G6, G11, G15, G24, G25 and G30, and decisions D11 and D18
 - Builds on: [ADR 0170](0170-industry-neutral-core-and-industry-packs.md), sections 1 and 4
 - Addresses: RRR-243

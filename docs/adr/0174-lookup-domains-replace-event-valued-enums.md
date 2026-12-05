@@ -1,8 +1,8 @@
 # ADR 0174: Lookup Domains Replace Event-Valued Enums
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-04
-- Decider: the owner, on approval. Drafted by work package G4 of the release 6.0 plan; not yet approved
+- Decider: the owner, approved 2026-12-04. Drafted by work package G4 of the release 6.0 plan
 - Plan: [`docs/plans/release-6.0-ghost-ship.md`](../plans/release-6.0-ghost-ship.md), sections 3.3 (Typed vocabulary), 6.1 and 8.1, work packages G12, G19, G57 and B6, B13, and decisions D9 and D16
 - Builds on: [ADR 0170](0170-industry-neutral-core-and-industry-packs.md), sections 1 and 5
 - Addresses: RRR-243

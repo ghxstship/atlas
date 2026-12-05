@@ -1,8 +1,8 @@
 # ADR 0181: Release 6.0 Folds In 5.0: No 5.0 Tag, One Train, One CI Run
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-04
-- Decider: the owner, on approval. Drafted by work package G4 of the release 6.0 plan; not yet approved
+- Decider: the owner, approved 2026-12-04. Drafted by work package G4 of the release 6.0 plan
 - Plan: [`docs/plans/release-6.0-ghost-ship.md`](../plans/release-6.0-ghost-ship.md), sections 1, 2, 6, 7, 9 and 15, work packages G34 to G37, G43 to G45, G55 and G57, and decisions D1, D4, D7, D15 and D16
 - Builds on: [ADR 0170](0170-industry-neutral-core-and-industry-packs.md), section 5; the ADR 0022 amendment of 2026-12-04 (numbering)
 - Addresses: RRR-243; the 5.0 build stays under RRR-245

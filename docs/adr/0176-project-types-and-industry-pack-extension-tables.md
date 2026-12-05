@@ -1,8 +1,8 @@
 # ADR 0176: Project Types, and Industry Pack Extension Tables in Place of Event Columns on Core Tables
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-04
-- Decider: the owner, on approval. Drafted by work package G4 of the release 6.0 plan; not yet approved
+- Decider: the owner, approved 2026-12-04. Drafted by work package G4 of the release 6.0 plan
 - Plan: [`docs/plans/release-6.0-ghost-ship.md`](../plans/release-6.0-ghost-ship.md), sections 3.3 (Project typing, Places, Custom fields), 3.5, 8.1 and 9 step 5, work packages G13, G20, G23 and G57, and decision D16
 - Builds on: [ADR 0170](0170-industry-neutral-core-and-industry-packs.md), sections 1 and 5; [ADR 0153](0153-event-types-setup-completeness-and-project-copy.md) (event types)
 - Addresses: RRR-243

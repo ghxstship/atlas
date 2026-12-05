@@ -1,8 +1,8 @@
 # ADR 0177: Record Kind Schemas and the Attributes Column
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-04
-- Decider: the owner, on approval. Drafted by work package G4 of the release 6.0 plan; not yet approved
+- Decider: the owner, approved 2026-12-04. Drafted by work package G4 of the release 6.0 plan
 - Plan: [`docs/plans/release-6.0-ghost-ship.md`](../plans/release-6.0-ghost-ship.md), section 3.3 (Record kinds, Custom fields), work packages G18 and G22
 - Builds on: [ADR 0170](0170-industry-neutral-core-and-industry-packs.md), section 1; ADR 0175 (canon tagging)
 - Addresses: RRR-243

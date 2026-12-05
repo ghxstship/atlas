@@ -1,8 +1,8 @@
 # ADR 0179: API v1 Under Industry Packs: Compatibility Views, an Ownership Sidecar and No v2 in 6.0
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-04
-- Decider: the owner, on approval. Drafted by work package G4 of the release 6.0 plan; not yet approved
+- Decider: the owner, approved 2026-12-04. Drafted by work package G4 of the release 6.0 plan
 - Plan: [`docs/plans/release-6.0-ghost-ship.md`](../plans/release-6.0-ghost-ship.md), sections 3.5, 4.2 (gates B8 and B12) and 8.2, work packages G11, G20, G24, G26, G33 and G49, and decision D7
 - Builds on: [ADR 0170](0170-industry-neutral-core-and-industry-packs.md), section 3; [ADR 0014](0014-wave-1-contract-freeze.md); [ADR 0023](0023-v1-contract-corrections.md)
 - Addresses: RRR-243
