@@ -27,7 +27,7 @@ This plan reads that goal as three commitments:
 | The 5.0 packages       | All 68 post-launch packages that pass review, each conforming to the boundary. As of 2026-12-04, 11 are approved (PL9, PL12, PL16, PL22, PL23, PL24, PL25, PL26, PL28, PL32, PL35); the rest are review-blocked, mid-implementation or not started. 40 local `pl-*` branches exist for 39 package numbers (measured).                         |
 | The platform core      | A pack registry, per-org pack installation, project types, phase sets, lookup domains in place of event-valued enums, record-kind schemas, an ownership register, navigation merged from pack manifests, a vocabulary term layer over i18n, pack-gated row-level security, and a Console page that installs packs.                            |
 | The events pack        | `industry-packs/events`: the manifest, nav fragments for Atlas, Gateway and Compass, the moved catalogs (advancing, show, hospitality), term values (Venue, Crew, Show, Advance), the canon seed (9 phases, 35 criteria, departments, disciplines, roles, tiers), help articles, and pack UI registered through `packages/industry-pack-kit`. |
-| The proof              | Boundary gates at zero, a core-only build that runs with no pack, a test-only fixture pack that adds a second industry with zero core edits, and an events-org regression snapshot that shows an events org sees exactly what it saw on the last 4.x release.                                                                                 |
+| The proof              | Boundary gates at zero (B1's `wire_reference` rule excepted, since frozen v1 names stay), a core-only build that runs with no pack, a test-only fixture pack that adds a second industry with zero core edits, and an events-org regression snapshot that shows an events org sees exactly what it saw on the last 4.x release.               |
 | The commercial surface | A pack picker at sign-up, packs in `plans.yaml` and the offering, a new marketing lockstep subject, a neutral Compass store listing, help articles tagged by pack, and the Industry Pack definition in the AI-drafted Terms, which tells it apart from stakeholder packs and Aurora AI request packs.                                         |
 
 Not in 6.0: a second shipped industry pack, API v2, renamed wire names (section 13).
@@ -361,11 +361,11 @@ G54, the canon importer, sits in this wave because the G56 freeze loads the fixt
 
 ### Wave 6: integrate and release
 
-| Id  | Work                                                                                                                                                | Files or areas | Depends   | Block                   | Tests                         | Size |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------- | ----------------------- | ----------------------------- | ---- |
-| G43 | Integrate: merge every approved PL branch and every G package into `train-6.0`; cross-package fixes; ratchets to zero; B1 and B2 switch to blocking | `train-6.0`    | all above | 906 blocks 20 to 29, 99 | All gates                     | 3    |
-| G44 | Release train 6.0 (section 9): CI budget, one CI run, restore drill, staging, crawl with pack on and off, production, SDK publish                   | release        | G43       | none                    | B13 and the release checklist | 1.5  |
-| G45 | Docs: ADR index, `docs/BUILD_REPORT.md`, `docs/release-checklist.md` gains the pack gates, Linear issues per G id under RRR-243                     | `docs/`        | parallel  | none                    | Format check                  | 0.5  |
+| Id  | Work                                                                                                                                                                                                | Files or areas | Depends   | Block                   | Tests                         | Size |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------- | ----------------------- | ----------------------------- | ---- |
+| G43 | Integrate: merge every approved PL branch and every G package into `train-6.0`; cross-package fixes; ratchets to zero (B1's `wire_reference` rule only ratchets down); B1 and B2 switch to blocking | `train-6.0`    | all above | 906 blocks 20 to 29, 99 | All gates                     | 3    |
+| G44 | Release train 6.0 (section 9): CI budget, one CI run, restore drill, staging, crawl with pack on and off, production, SDK publish                                                                   | release        | G43       | none                    | B13 and the release checklist | 1.5  |
+| G45 | Docs: ADR index, `docs/BUILD_REPORT.md`, `docs/release-checklist.md` gains the pack gates, Linear issues per G id under RRR-243                                                                     | `docs/`        | parallel  | none                    | Format check                  | 0.5  |
 
 **Totals (estimate).** Ghost ship work G1 to G33, G38 to G54 and G56: about 76 units. Retrofit work G34, G37, G57 and the G55 reserve: about 37 to 42 units. Both are on top of finishing the 5.0 packages. The first re-estimate is due when G1 completes.
 
@@ -464,7 +464,7 @@ Packages not yet started (29 package numbers have no `pl-*` branch in this check
 5. **Wave 3** (G19 to G33, G46 to G53) runs on `train-6.0` in parallel with the remaining 5.0 build. G19, G20, G21 and G23 go first because PL34 and PL51 wait on them. G57 follows for each approved package once G19, G20 and G23 are in.
 6. **Wave 4** (G34, G36, G37, G55, G57): the 11 approved packages right after G56; the others as each is approved.
 7. **Wave 5** (G38 to G42) runs in parallel once G16 and G11 exist; G39 part two waits for G21, G27 to G29 and G53; G40 and G41 wait for every Wave 3 package they exercise (G17, G21, G24, G27 to G32, G46 to G54).
-8. **Wave 6** (G43 to G45): integration, ratchets to zero, release.
+8. **Wave 6** (G43 to G45): integration, ratchets to zero (except B1's `wire_reference`, which only ratchets down), release.
 
 Critical path: D1 to D18, G1, G4 and the owner's approval of ADRs 0171 to 0177, G11, G13, G18 and G54, G56, G19, G20, G21 and G23, PL34 and PL51 resume, G27 to G29, G43, G40 and G41, G44.
 
@@ -625,7 +625,7 @@ Dates after 2026-12-04 are targets, not commitments.
 - [ ] **by 2026-12-18** After G56, release the section 6.3 held steps: rebases, retrofits and conversion of the interim forms. Start G34 for the 11 approved packages.
 - [ ] **2026-12-18 to 2027-01-15** Wave 3 (G19 to G33 and G46 to G53) on `train-6.0`; G19 to G21 first; release PL34, PL51, PL55 and PL7 as their dependencies land. Wave 5 (G38 to G42) in parallel. Rebase `train-6.0` after every 4.x release.
 - [ ] **as each package is approved** G37 retrofit; bundle after each retrofit wave.
-- [ ] **when all 68 packages are approved** G43 integration; ratchets to zero; B1 and B2 blocking.
+- [ ] **when all 68 packages are approved** G43 integration; ratchets to zero (except B1's `wire_reference`); B1 and B2 blocking.
 - [ ] **after G43** G39 to G41 green; CI budget dry run; release pull request and its one CI run; restore drill; owner release approval; staging, then production migrations and Edge Functions; merge to `main` and tag (section 9); marketing lockstep issues; G45 docs.
 - [ ] **after release** Remind the owner about `auth.ghxstship.tech`; plan release 6.1 with the contract step (D16); plan the second-industry decision from section 10.
 
