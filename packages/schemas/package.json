@@ -58,7 +58,9 @@
     "generate:ownership": "node --experimental-strip-types --no-warnings src/ownership/generate-cli.ts",
     "check:ownership": "node --experimental-strip-types --no-warnings src/ownership/generate-cli.ts --check",
     "generate:wire-codes": "node --experimental-strip-types --no-warnings src/ownership/wire-codes-cli.ts",
-    "check:wire-codes": "node --experimental-strip-types --no-warnings src/ownership/wire-codes-cli.ts --check"
+    "check:wire-codes": "node --experimental-strip-types --no-warnings src/ownership/wire-codes-cli.ts --check",
+    "generate:pl-enum-audit": "node --experimental-strip-types --no-warnings src/industry-pack-boundary/pl-enum-audit-cli.ts",
+    "check:pl-enum-audit": "node --experimental-strip-types --no-warnings src/industry-pack-boundary/pl-enum-audit-cli.ts --check"
   },
   "dependencies": {
     "yaml": "2.9.1",

@@ -4,17 +4,24 @@ Data for the industry-neutral core (ADR 0170, release 6.0 plan `docs/plans/relea
 
 ## pl-enum-audit.yaml (G36)
 
-Every `CREATE TYPE` line, every `alter type ... add value` line and every quoted event literal that the local `pl-*` branches add in `supabase/migrations`, read on 2026-12-04 against origin/main. Each item is classed `core`, `events` or `mixed`. A mixed enum has a `split` (core values, events values and the fix). Each type also has an `action`:
+Every `CREATE TYPE` line, every `alter type ... add value` line and every quoted event literal that the local `pl-*` branches add in `supabase/migrations`, read at the branch commits and the `origin_main` commit that `ownership.yaml` records under `basis`, so G1 and G36 read one basis. Each item is classed `core`, `events` or `mixed`. A mixed enum has a `split` (core values, events values and the fix). Each type also has an `action`:
 
 - `keep_enum`: a machine state or neutral values. Rule 3 allows it.
 - `rename_value` or `rename_type`: neutral meaning, but an event word in a value or the name.
 - `convert_to_lookup`: industry kinds, roles or purposes. Rule 3 asks for a lookup seeded by a pack.
 
-Result: 127 types on the 39 live branches (108 core, 13 events, 6 mixed) and 1 on the pl-49 attempt branch. The map's count of 128 includes that attempt line. The map's 17 literals came from a regex that was not recorded; the file states its own rule under `method` and lists 52 literal groups (122 sites).
+Result: 127 types on the 39 live branches (108 core, 13 events, 6 mixed) and 1 on the pl-49 attempt branch. The map's count of 128 includes that attempt line. The map's 17 literals came from a regex that was not recorded; the file states its own rule under `method` and lists 53 literal groups (125 sites).
 
-G1 merges this file into `packages/schemas/ownership.yaml`. Mixed and rename items are retrofit work for their packages. The `basis` block records the commit of each branch that was read. The branches still move, so G1 should re-run the scan on the commits it reads.
+G1 merges this file into `packages/schemas/ownership.yaml`. Mixed and rename items are retrofit work for their packages. The `basis` block records the commit of each branch that was read; it must equal the `basis` of `ownership.yaml` (the attempt branch, which `ownership.yaml` leaves out, is listed under `excluded_branches`). The scan is committed:
 
-This file is an audit, not a gate. `test/industry-pack-boundary/pl-enum-audit.test.ts` checks only its shape.
+```
+pnpm --filter @xos/schemas generate:pl-enum-audit   # rewrite from the basis ownership.yaml records
+pnpm --filter @xos/schemas check:pl-enum-audit      # exit 1 when out of date or on another basis
+```
+
+`src/industry-pack-boundary/pl-enum-audit.ts` finds the facts (branch, migration, line, values, literal sites); the class, action, reason and split of each item are reviewed data carried over from this file. A new item stops the scan until it is classified here. After `generate:ownership --pinned` moves the ownership basis, run `generate:pl-enum-audit`.
+
+This file is an audit, not a gate. `test/industry-pack-boundary/pl-enum-audit.test.ts` checks its shape, the scan rules and that its basis equals the basis of `ownership.yaml`.
 
 ## ownership.yaml (G1)
 
