@@ -1,7 +1,8 @@
 /**
  * `pnpm lint:industry-pack-boundary` (gate B1, work package G6). Report mode: prints the counts per
  * rule against the ratchet in packages/schemas/industry-pack-boundary/baseline.json and exits 0,
- * unless a count rose, then exits 1.
+ * unless a count rose, then exits 1. Every rule is ratcheted; the 6.0 tag needs every rule but
+ * wire_reference at zero (ZERO_TARGET_EXCLUDED).
  *
  *   --update        write lowered counts to the baseline (never raises a count)
  *   --init          write the baseline from today's counts (G1 only; reviewed). Needs
@@ -19,7 +20,12 @@ import {
   loadTermRegistry,
   loadWireAllowlist,
 } from "../../schemas/src/industry-pack-boundary/index.ts";
-import { countByArea, createContext, scanFiles } from "./industry-pack-boundary.ts";
+import {
+  countByArea,
+  createContext,
+  scanFiles,
+  ZERO_TARGET_EXCLUDED,
+} from "./industry-pack-boundary.ts";
 import {
   BASELINE_PATH,
   compareCounts,
@@ -108,6 +114,16 @@ if (args.includes("--json")) {
   }
   console.log(
     `  ${"total".padEnd(24)} ${String(comparison.baselineTotal).padStart(9)} ${String(comparison.currentTotal).padStart(8)}`,
+  );
+  const towardZero = (counts: Readonly<Record<string, number>>) =>
+    Object.entries(counts)
+      .filter(([rule]) => !ZERO_TARGET_EXCLUDED.has(rule))
+      .reduce((sum, [, n]) => sum + n, 0);
+  console.log(
+    `  ${"6.0 zero target".padEnd(24)} ${String(towardZero(baseline.rules)).padStart(9)} ${String(towardZero(result.counts)).padStart(8)}`,
+  );
+  console.log(
+    `  (${[...ZERO_TARGET_EXCLUDED].join(", ")} is ratcheted but left out of the zero target: frozen v1 names stay.)`,
   );
   console.log("");
   console.log("  Largest areas:");

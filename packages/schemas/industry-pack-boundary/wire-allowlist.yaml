@@ -13,6 +13,14 @@
 # HTML); anywhere else it is counted. After a listed path prefix (`/venues/...`) the rest of the path
 # is checked.
 #
+# Listed names are exempt only on the v1 surface (packages/api, packages/sdk-ts, packages/sdk-python and
+# the generated packages/data/src/database.types.ts). Elsewhere a token that references one is counted
+# under the rule wire_reference, once per term it carries: a code string (column, path, phase, module
+# or permission code, code-form value, domain event or refusal code, operationId), a code name with a
+# separator (`venue_id`), or a v1 schema or SDK name imported from @xos/api or @xos/sdk-*. A core name
+# that only shares the spelling (a bare `crew` variable, a local `Venue` type) counts under its term.
+# wire_reference is ratcheted but left out of the 6.0 target of zero (ADR 0173 D6).
+#
 # Lists
 #   properties:            v1 property names
 #   paths:                 v1 path prefixes (the prefix and every path under it)

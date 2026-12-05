@@ -11,9 +11,16 @@
  * Each file is cut into tokens: names (identifiers, keys, paths), string literals and text. A token
  * counts once per rule it breaks. The gate runs in report mode with a ratchet (see
  * ./industry-pack-boundary-ratchet.ts).
+ *
+ * Wire names (wire-allowlist.yaml) are exempt only on the v1 surface ({@link isV1Surface}). Anywhere
+ * else a token that references a frozen v1 name is counted under {@link WIRE_REFERENCE_RULE}, once per
+ * term it carries, and a token that merely shares a wire name's spelling is counted under its term
+ * rule (see {@link isWireReference}). wire_reference is ratcheted like every rule but is left out of
+ * the 6.0 target of zero, because frozen v1 names stay (ADR 0170 rule 1).
  */
 import ts from "typescript";
 import {
+  isCodeForm,
   isLegacyPackName,
   isOccasionName,
   localeOfPath,
@@ -39,6 +46,11 @@ export interface Token {
   readonly line: number;
   /** The key path of a JSON value, used for the per-key allowlists. */
   readonly key?: string;
+  /**
+   * An identifier bound by an import from `@xos/api` or `@xos/sdk-*` (the binding and each use of it
+   * in the file), so a v1 schema or SDK name it carries is a wire reference.
+   */
+  readonly wireImport?: boolean;
 }
 
 /** Which "text scope" of the occasion rule a file belongs to (terms.yaml `text_scope`). */
@@ -50,7 +62,21 @@ export interface Finding {
   readonly rule: string;
   readonly match: string;
   readonly token: string;
+  /** For a {@link WIRE_REFERENCE_RULE} finding, the term rule the wire name carries. */
+  readonly term?: string;
 }
+
+/**
+ * The rule of a token off the v1 surface that references a name frozen in API v1 (a column, path,
+ * permission code, module code, v1 code value, operationId, or a v1 schema or SDK name imported from
+ * `@xos/api` or `@xos/sdk-*`). It counts once per term the name carries. It is ratcheted like every
+ * other rule, so it can only go down, but it is not part of the 6.0 target of zero: frozen v1 names
+ * stay (ADR 0170 rule 1, plan section 4.1 point 2).
+ */
+export const WIRE_REFERENCE_RULE = "wire_reference";
+
+/** Rules the 6.0 tag does not require at zero (plan section 4.2, B1). */
+export const ZERO_TARGET_EXCLUDED: ReadonlySet<string> = new Set([WIRE_REFERENCE_RULE]);
 
 /** The roots of core (plan section 4.1, point 1, and gate B1). */
 export const CORE_ROOTS: readonly string[] = [
@@ -174,15 +200,62 @@ function scriptKindOf(ext: string): ts.ScriptKind {
   return ts.ScriptKind.TS;
 }
 
+/** Modules that serve or call API v1 by its frozen names: the API and the generated SDKs. */
+export const WIRE_MODULE: RegExp = /^@xos\/(api|sdk-[a-z0-9-]+)(\/|$)/;
+
+/** The local names a file binds by importing from {@link WIRE_MODULE}. */
+function wireImportNames(file: ts.SourceFile): Set<string> {
+  const names = new Set<string>();
+  for (const statement of file.statements) {
+    if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)) {
+      continue;
+    }
+    if (!WIRE_MODULE.test(statement.moduleSpecifier.text)) continue;
+    const clause = statement.importClause;
+    if (clause === undefined) continue;
+    if (clause.name) names.add(clause.name.text);
+    const bindings = clause.namedBindings;
+    if (bindings && ts.isNamespaceImport(bindings)) names.add(bindings.name.text);
+    if (bindings && ts.isNamedImports(bindings)) {
+      for (const element of bindings.elements) names.add(element.name.text);
+    }
+  }
+  return names;
+}
+
+/** Whether an identifier is a wire import binding, or a member read through a namespace one. */
+function isWireImportUse(node: ts.Identifier, imported: ReadonlySet<string>): boolean {
+  if (imported.has(node.text)) return true;
+  const parent = node.parent;
+  if (parent && ts.isPropertyAccessExpression(parent) && parent.name === node) {
+    return ts.isIdentifier(parent.expression) && imported.has(parent.expression.text);
+  }
+  if (parent && ts.isQualifiedName(parent) && parent.right === node) {
+    return ts.isIdentifier(parent.left) && imported.has(parent.left.text);
+  }
+  if (parent && ts.isImportSpecifier(parent)) {
+    return parent.propertyName === node && imported.has(parent.name.text);
+  }
+  return false;
+}
+
 /** Identifiers, string and template literals, and JSX text of TypeScript and JavaScript. Comments are not read. */
 export function tokenizeCode(path: string, source: string): Token[] {
   const ext = extensionOf(path);
-  const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, false, scriptKindOf(ext));
+  const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, scriptKindOf(ext));
   const tokens: Token[] = [];
+  const imported = wireImportNames(file);
   const lineOf = (node: ts.Node) =>
     file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1;
   const visit = (node: ts.Node): void => {
-    if (ts.isIdentifier(node) || ts.isPrivateIdentifier(node)) {
+    if (ts.isIdentifier(node)) {
+      const token: Token = { kind: "name", value: node.text, line: lineOf(node) };
+      tokens.push(
+        imported.size > 0 && isWireImportUse(node, imported)
+          ? { ...token, wireImport: true }
+          : token,
+      );
+    } else if (ts.isPrivateIdentifier(node)) {
       tokens.push({ kind: "name", value: node.text, line: lineOf(node) });
     } else if (
       ts.isStringLiteral(node) ||
@@ -489,6 +562,12 @@ export interface BoundaryContext {
   readonly registry: TermRegistry;
   readonly allowlist: WireAllowlist;
   readonly wire: ReadonlySet<string>;
+  /**
+   * The wire names written as codes: columns, paths, phase codes, module and permission codes, code
+   * form tags and enum values, domain event and refusal rule codes and whole operationIds. As a string
+   * they always reference the wire (see {@link isWireReference}).
+   */
+  readonly wireCodes: ReadonlySet<string>;
   /** Display-form v1 enum values and tags, accepted only as a whole name or string in code. */
   readonly wireValues: ReadonlySet<string>;
   readonly wirePaths: readonly string[];
@@ -502,7 +581,7 @@ export interface BoundaryContext {
   /** Technical event message keys, as `file#key`. */
   readonly technicalEventKeys: ReadonlySet<string>;
   readonly rules: readonly string[];
-  readonly cache: Map<string, ReadonlyArray<readonly [string, string]>>;
+  readonly cache: Map<string, readonly TokenRule[]>;
 }
 
 export function createContext(registry: TermRegistry, allowlist: WireAllowlist): BoundaryContext {
@@ -519,6 +598,18 @@ export function createContext(registry: TermRegistry, allowlist: WireAllowlist):
     registry,
     allowlist,
     wire: wireNames(allowlist),
+    wireCodes: new Set([
+      ...allowlist.properties.map((n) => n.name),
+      ...allowlist.paths.map((n) => n.name),
+      ...allowlist.phaseCodes.map((n) => n.name),
+      ...allowlist.apiTags.map((n) => n.name).filter(isCodeForm),
+      ...allowlist.moduleCodes.map((n) => n.name),
+      ...allowlist.permissionCodes.map((n) => n.name),
+      ...allowlist.v1EnumValues.map((n) => n.name).filter(isCodeForm),
+      ...allowlist.domainEventCodes.map((n) => n.code),
+      ...allowlist.refusalRuleCodes.map((n) => n.code),
+      ...allowlist.v1OperationIds.map((n) => n.name),
+    ]),
     wireValues: wireValues(allowlist),
     wirePaths: allowlist.paths.map((p) => p.name),
     occasionNames: new Set(
@@ -532,8 +623,9 @@ export function createContext(registry: TermRegistry, allowlist: WireAllowlist):
 }
 
 /**
- * Every rule the gate counts: each term code, the occasion rule, the naming rule and the stakeholder
- * pack names in use before 6.0, which the naming rule counts apart.
+ * Every rule the gate counts: each term code, the occasion rule, the naming rule, the stakeholder
+ * pack names in use before 6.0, which the naming rule counts apart, and the wire references off the
+ * v1 surface ({@link WIRE_REFERENCE_RULE}).
  */
 export function ruleCodes(registry: TermRegistry): string[] {
   return [
@@ -541,6 +633,7 @@ export function ruleCodes(registry: TermRegistry): string[] {
     OCCASION_RULE,
     registry.naming.code,
     registry.naming.legacy.code,
+    WIRE_REFERENCE_RULE,
   ];
 }
 
@@ -572,6 +665,54 @@ export function isWireName(ctx: BoundaryContext, value: string): boolean {
 /** The packages that serve or call API v1 by its frozen names: the API itself and the two SDKs. */
 export const V1_SURFACE: RegExp = /^packages\/(api|sdk-ts|sdk-python)\//;
 
+/** The generated database types, which mirror the frozen columns and enums one to one. */
+export const GENERATED_DATABASE_TYPES = "packages/data/src/database.types.ts";
+
+/**
+ * Whether wire names are exempt in a file: the v1 surface ({@link V1_SURFACE}) and the generated
+ * database types. Everywhere else a wire reference is counted under {@link WIRE_REFERENCE_RULE}.
+ */
+export function isV1Surface(path: string): boolean {
+  return V1_SURFACE.test(path) || path === GENERATED_DATABASE_TYPES;
+}
+
+/**
+ * Whether a wire-name token off the v1 surface references the wire, or is a core name that only
+ * shares the spelling. The test, simplest first:
+ *
+ * - A string (literal or data value) that is a wire code (a column such as `venue_id`, a path, a
+ *   phase, module or permission code, a code-form tag or enum value, a domain event or refusal rule
+ *   code, a whole operationId) or a `#/components/schemas/` reference: a wire reference. Code passes
+ *   columns, codes and routes to the wire as strings.
+ * - A name (identifier, key, SQL name) that is a wire code with a separator (`venue_id`, `load_in`,
+ *   `show.read`): a wire reference. A bare word such as `crew` or `show` may be a local variable, so
+ *   it counts under its term.
+ * - A v1 schema or SDK name (`Venue`, `RunOfShow`, `runsOfShow`, `RunsOfShowResource`): a wire
+ *   reference only as an identifier bound by an import from `@xos/api` or `@xos/sdk-*`. A core type
+ *   or variable with the same spelling (the `Venue` of `@xos/data/places`, `const Venue = 1`) counts
+ *   under its term.
+ */
+export function isWireReference(
+  ctx: BoundaryContext,
+  token: Pick<Token, "kind" | "wireImport">,
+  value: string,
+): boolean {
+  if (token.wireImport === true) return true;
+  const code =
+    ctx.wireCodes.has(value) ||
+    /^#\/components\/schemas\/[A-Za-z0-9]+$/.test(value) ||
+    (value.startsWith("/") && wireRest(ctx, value) === "");
+  if (!code) return false;
+  return token.kind === "string" || /[_./:-]/.test(value);
+}
+
+/** The allowlisted path a value starts with, when the rest after it is checked on its own. */
+function wirePathPrefix(ctx: BoundaryContext, value: string, rest: string): string | null {
+  if (rest === "" || rest === value) return null;
+  const path = value.replace(/^\/(api\/)?v1(?=\/)/, "");
+  return ctx.wirePaths.find((w) => path.startsWith(w) && path.slice(w.length) === rest) ?? null;
+}
+
 /**
  * Whether a file may carry the display-form v1 values (`Crew`, `Guest List`) as whole names or
  * strings: code and data of the v1 surface ({@link V1_SURFACE}), outside the text scopes and not UI
@@ -590,6 +731,9 @@ function isNameLike(value: string): boolean {
 }
 
 type Hits = Map<string, string>;
+
+/** A rule a token breaks, its first match, and for a wire reference the term rule it carries. */
+export type TokenRule = readonly [rule: string, match: string, term?: string];
 
 function addHits(out: Hits, hits: ReadonlyArray<{ rule: string; match: string }>): void {
   for (const h of hits) if (!out.has(h.rule)) out.set(h.rule, h.match);
@@ -642,16 +786,18 @@ function textHits(ctx: BoundaryContext, value: string, place: TextPlace, out: Hi
  */
 export function tokenRules(
   ctx: BoundaryContext,
-  token: Pick<Token, "kind" | "value">,
+  token: Pick<Token, "kind" | "value" | "wireImport">,
   scope: TextScope | null,
   locale: string | null = null,
   wireValuesAccepted: boolean = scope === null,
-): ReadonlyArray<readonly [string, string]> {
+  wireNamesExempt: boolean = wireValuesAccepted,
+): readonly TokenRule[] {
   const place: TextPlace = { scope, locale };
-  const cacheKey = `${token.kind}\u0000${scope ?? ""}\u0000${locale ?? ""}\u0000${wireValuesAccepted ? 1 : 0}\u0000${token.value}`;
+  const cacheKey = `${token.kind}\u0000${scope ?? ""}\u0000${locale ?? ""}\u0000${wireValuesAccepted ? 1 : 0}${wireNamesExempt ? 1 : 0}${token.wireImport === true ? 1 : 0}\u0000${token.value}`;
   const cached = ctx.cache.get(cacheKey);
   if (cached) return cached;
   const out: Hits = new Map();
+  const wireRefs: TokenRule[] = [];
   let value = token.value;
   const trimmed = value.trim();
   let wire = false;
@@ -666,8 +812,21 @@ export function tokenRules(
       wire = true;
     } else {
       const rest = wireRest(ctx, trimmed);
-      if (rest === "") wire = true;
-      else if (rest !== trimmed) value = rest;
+      if (rest === "") {
+        // Off the v1 surface a wire reference counts under wire_reference, once per term it carries;
+        // a core name that only shares the spelling counts under its term.
+        if (wireNamesExempt) wire = true;
+        else if (isWireReference(ctx, token, trimmed)) {
+          wire = true;
+          wireRefs.push(...asWireReferences(ctx, token.kind, trimmed));
+        }
+      } else if (rest !== trimmed) {
+        const prefix = wirePathPrefix(ctx, trimmed, rest);
+        if (!wireNamesExempt && prefix !== null) {
+          wireRefs.push(...asWireReferences(ctx, "string", prefix));
+        }
+        value = rest;
+      }
     }
   }
   if (trimmed !== "" && !wire) {
@@ -682,9 +841,19 @@ export function tokenRules(
       textHits(ctx, value, place, out);
     }
   }
-  const result = [...out.entries()];
+  const result: TokenRule[] = [...out.entries(), ...wireRefs];
   ctx.cache.set(cacheKey, result);
   return result;
+}
+
+/** The term rules a wire name carries, each as one {@link WIRE_REFERENCE_RULE} hit. */
+function asWireReferences(ctx: BoundaryContext, kind: TokenKind, value: string): TokenRule[] {
+  const hits: Hits = new Map();
+  nameHits(ctx, value, hits);
+  if (kind === "string" && /^[A-Z]/.test(value)) {
+    textHits(ctx, value, { scope: null, locale: null }, hits);
+  }
+  return [...hits.entries()].map(([rule, match]) => [WIRE_REFERENCE_RULE, match, rule] as const);
 }
 
 /** The findings of one file. The path itself is checked as a name, once. */
@@ -692,17 +861,21 @@ export function scanFile(ctx: BoundaryContext, path: string, source: string): Fi
   const scope = textScopeOf(path);
   const locale = localeOfPath(path);
   const valuesAccepted = acceptsWireValues(path);
+  const namesExempt = isV1Surface(path);
   const aurora = ctx.aurora.get(path);
   const isAurora = (token: Token) =>
     aurora !== undefined &&
     (aurora.texts.has(token.value) || (token.key !== undefined && aurora.keys.has(token.key)));
   const findings: Finding[] = [];
+  const finding = (line: number, [rule, match, term]: TokenRule, token: string): Finding =>
+    term === undefined
+      ? { file: path, line, rule, match, token }
+      : { file: path, line, rule, match, token, term };
   const pathRules = tokenRules(ctx, { kind: "name", value: path }, null);
-  for (const [rule, match] of pathRules) {
-    findings.push({ file: path, line: 0, rule, match, token: path });
-  }
+  for (const hit of pathRules) findings.push(finding(0, hit, path));
   for (const token of tokenize(path, source)) {
-    for (const [rule, match] of tokenRules(ctx, token, scope, locale, valuesAccepted)) {
+    for (const hit of tokenRules(ctx, token, scope, locale, valuesAccepted, namesExempt)) {
+      const rule = hit[2] ?? hit[0];
       if (rule === ctx.registry.naming.code && isAurora(token)) continue;
       if (
         rule === OCCASION_RULE &&
@@ -711,7 +884,7 @@ export function scanFile(ctx: BoundaryContext, path: string, source: string): Fi
       ) {
         continue;
       }
-      findings.push({ file: path, line: token.line, rule, match, token: token.value });
+      findings.push(finding(token.line, hit, token.value));
     }
   }
   return findings;

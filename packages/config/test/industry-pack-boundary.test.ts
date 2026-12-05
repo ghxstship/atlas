@@ -12,6 +12,7 @@ import {
   createContext,
   inScope,
   isScanned,
+  isV1Surface,
   acceptsWireValues,
   isWireName,
   ruleCodes,
@@ -23,6 +24,8 @@ import {
   tokenizeYaml,
   tokenRules,
   wireRest,
+  WIRE_REFERENCE_RULE,
+  ZERO_TARGET_EXCLUDED,
   type BoundaryContext,
   type Finding,
   type TextScope,
@@ -329,6 +332,80 @@ describe("rules of a token", () => {
     expect(isWireName(ctx, "#/components/schemas/RunOfShowCard")).toBe(false);
   });
 
+  it("counts wire references off the v1 surface under wire_reference, once per term", () => {
+    const off = (kind: TokenKind, value: string) =>
+      tokenRules(ctx, { kind, value }, null, null, false, false);
+    expect(off("string", "venue_id")).toEqual([["wire_reference", "venue", "venue"]]);
+    expect(off("name", "venue_id")).toEqual([["wire_reference", "venue", "venue"]]);
+    expect(off("string", "/api/v1/venues/")).toEqual([["wire_reference", "venues", "venue"]]);
+    expect(off("string", "advancing.packet.read").map(([r, , t]) => [r, t])).toEqual([
+      ["wire_reference", "advance"],
+    ]);
+    expect(off("string", "#/components/schemas/RunOfShow").map(([r, , t]) => [r, t])).toEqual([
+      ["wire_reference", "run_of_show"],
+    ]);
+    // After a wire path prefix the prefix is a wire reference and the rest is checked on its own.
+    expect(off("string", "/venues/rider-upload").map(([r, , t]) => [r, t ?? r])).toEqual([
+      ["rider", "rider"],
+      ["wire_reference", "venue"],
+    ]);
+    // A bare word that is also a module code may be a local variable: it counts under its term.
+    expect(off("name", "advancing")).toEqual([["advance", "advancing"]]);
+    expect(off("string", "advancing").map(([r]) => r)).toEqual(["wire_reference"]);
+    // On the v1 surface wire names stay exempt.
+    expect(tokenRules(ctx, { kind: "string", value: "venue_id" }, null, null, true, true)).toEqual(
+      [],
+    );
+    expect(isV1Surface("packages/api/src/app.ts")).toBe(true);
+    expect(isV1Surface("packages/sdk-ts/src/index.ts")).toBe(true);
+    expect(isV1Surface("packages/sdk-python/src/xos/client.py")).toBe(true);
+    expect(isV1Surface("packages/data/src/database.types.ts")).toBe(true);
+    expect(isV1Surface("packages/data/src/places.ts")).toBe(false);
+    expect(isV1Surface("apps/atlas/src/a.ts")).toBe(false);
+  });
+
+  it("counts a v1 schema name as a wire reference only when imported from the API or an SDK", () => {
+    const imported = scanFile(
+      ctx,
+      "apps/atlas/src/probe.ts",
+      [
+        'import type { RunOfShow } from "@xos/sdk-ts";',
+        'import * as api from "@xos/api/contract";',
+        "export const a: RunOfShow | null = null;",
+        "export const b: api.Venue | null = null;",
+      ].join("\n"),
+    );
+    expect(imported.map((f) => `${f.line} ${f.rule} ${f.term ?? ""}`)).toEqual([
+      "1 wire_reference run_of_show",
+      "3 wire_reference run_of_show",
+      "4 wire_reference venue",
+    ]);
+    // A core type or variable that shares the spelling counts under its term.
+    const local = scanFile(
+      ctx,
+      "apps/atlas/src/probe.ts",
+      [
+        'import type { Venue } from "@xos/data/places";',
+        "export const Venue = 1;",
+        "export type RunOfShow = string;",
+      ].join("\n"),
+    );
+    expect(local.map((f) => `${f.line} ${f.rule}`)).toEqual([
+      "1 venue",
+      "2 venue",
+      "3 run_of_show",
+    ]);
+    // In the API package the same import is exempt.
+    expect(
+      scanFile(ctx, "packages/api/src/probe.ts", 'import type { RunOfShow } from "@xos/sdk-ts";'),
+    ).toEqual([]);
+  });
+
+  it("leaves wire_reference out of the 6.0 target of zero", () => {
+    expect(ruleCodes(ctx.registry).at(-1)).toBe(WIRE_REFERENCE_RULE);
+    expect([...ZERO_TARGET_EXCLUDED]).toEqual([WIRE_REFERENCE_RULE]);
+  });
+
   it("applies the occasion rule to occasion names and not to technical event names", () => {
     for (const name of [
       "event_type_id",
@@ -436,15 +513,22 @@ describe("scanning files", () => {
       "apps/atlas/help/articles/en-US/sites.md:8 show Tonight's show",
       "apps/atlas/help/articles/es-US/sites.md:3 occasion evento",
       "apps/compass/targets/Localizable.strings:3 occasion Event",
+      // Off the v1 surface a wire code in a string counts under wire_reference, once per term.
+      "packages/demo/registry/nav.yaml:3 wire_reference run_of_show",
       "packages/demo/registry/nav.yaml:4 run_of_show Run of show",
+      "packages/demo/registry/nav.yaml:5 wire_reference advancing",
       "packages/demo/registry/nav.yaml:6 venue venue",
       "packages/demo/registry/nav.yaml:8 day_sheet day sheet",
       "packages/demo/registry/routes.txt:2 advance advancing",
       "packages/demo/src/client.py:2 crew crew",
       "packages/demo/src/client.py:3 festival festival",
       "packages/demo/src/site-card.tsx:4 venue venue",
+      "packages/demo/src/site-card.tsx:4 wire_reference venue",
       "packages/demo/src/site-card.tsx:4 venue venue",
+      "packages/demo/src/site-card.tsx:4 wire_reference venue",
       "packages/demo/src/site-card.tsx:5 occasion eventScale",
+      "packages/demo/src/site-card.tsx:6 wire_reference venues",
+      "packages/demo/src/site-card.tsx:6 wire_reference venue",
       "packages/demo/src/site-card.tsx:7 load_in Load-in",
       "packages/demo/src/site-card.tsx:10 crew Crew",
       "packages/demo/src/site-card.tsx:10 venue venue",
@@ -468,8 +552,9 @@ describe("scanning files", () => {
     expect(result.counts["occasion"]).toBe(12);
     expect(result.counts["venue"]).toBe(4);
     expect(result.counts["setlist"]).toBe(0);
+    expect(result.counts["wire_reference"]).toBe(6);
     expect(Object.keys(result.counts)).toEqual(ruleCodes(ctx.registry));
-    expect(countByArea(result.findings)[0]).toEqual(["packages/demo", 14]);
+    expect(countByArea(result.findings)[0]).toEqual(["packages/demo", 20]);
   });
 
   it("checks the path of a file once", () => {
