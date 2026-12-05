@@ -147,9 +147,21 @@ for (const ref of baseRefs) {
   }
 }
 if (baseText === null) {
+  const known = baseRefs.filter((ref) => {
+    try {
+      execFileSync("git", ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`], {
+        stdio: "ignore",
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  });
   console.log("");
   console.log(
-    `No baseline.json on ${baseRefs.join(" or ")}: this is the first baseline, reviewed at the release-train merge.`,
+    known.length === 0
+      ? `${baseRefs.join(" and ")} not found (fetch main); the baseline is not compared with the base branch.`
+      : `No baseline.json on ${known.join(" or ")}: this is the first baseline, reviewed at the release-train merge.`,
   );
 }
 let baseFailed = false;
