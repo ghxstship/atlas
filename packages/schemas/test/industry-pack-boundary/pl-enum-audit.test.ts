@@ -106,18 +106,20 @@ describe.skipIf(!present)("pl-enum-audit.yaml (local audit)", () => {
   });
 
   it("names every difference between two bases", () => {
-    const branches = { ...audit.basis.branches, "pl-18-aurora-background": "000000001" };
+    // The branch names come from the local register, so none is written into this file.
+    const [changed, dropped] = Object.keys(ownershipBasis.branches).sort() as [string, string];
+    const branches = { ...audit.basis.branches, [changed]: "000000001" };
     expect(basisDifferences({ ...audit.basis, branches }, ownershipBasis)).toEqual([
-      `pl-18-aurora-background: audit 000000001, ownership ${ownershipBasis.branches["pl-18-aurora-background"]}`,
+      `${changed}: audit 000000001, ownership ${ownershipBasis.branches[changed]}`,
     ]);
     expect(
       basisDifferences({ ...audit.basis, origin_main: "000000000" }, ownershipBasis)[0],
     ).toMatch(/^origin_main: audit 000000000/);
     const fewer = Object.fromEntries(
-      Object.entries(audit.basis.branches).filter(([b]) => b !== "pl-7-labels"),
+      Object.entries(audit.basis.branches).filter(([b]) => b !== dropped),
     );
     expect(basisDifferences({ ...audit.basis, branches: fewer }, ownershipBasis)).toEqual([
-      `pl-7-labels: audit missing, ownership ${ownershipBasis.branches["pl-7-labels"]}`,
+      `${dropped}: audit missing, ownership ${ownershipBasis.branches[dropped]}`,
     ]);
     expect(basisDifferences({ ...audit.basis, excluded_branches: {} }, ownershipBasis)[0]).toMatch(
       /^excluded branches/,
