@@ -46,7 +46,7 @@ jobs:
         run: |
           if [ "$EVENT_NAME" = "pull_request" ]; then
             BASE=$(git cat-file -p HEAD | awk '/^parent/{print $2; exit}')
-            git fetch --no-tags --depth=1 origin "+$BASE:refs/remotes/ci/base"
+            git fetch --no-tags --depth=1 origin "+${BASE}:refs/remotes/ci/base"
           elif [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
             git fetch --no-tags --depth=1 origin "+${BEFORE_SHA}:refs/remotes/ci/base"
           else
