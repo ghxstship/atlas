@@ -15,6 +15,7 @@ import {
   ratchetBaseline,
   readBaseline,
   reviewerOf,
+  staleTotalWarning,
   writeBaseline,
   type Baseline,
 } from "../src/industry-pack-boundary-ratchet.ts";
@@ -185,15 +186,12 @@ describe("the B1 ratchet", () => {
     expect(readFileSync(path, "utf8").endsWith("}\n")).toBe(true);
   });
 
-  it("refuses a baseline of another gate, a bad count or a wrong total", () => {
+  it("refuses a baseline of another gate or a bad count", () => {
     expect(() => parseBaseline('{"version":1,"gate":"B2","total":0,"rules":{}}')).toThrow(
       /gate B1/,
     );
     expect(() => parseBaseline('{"version":1,"gate":"B1","total":1,"rules":{"a":-1}}')).toThrow(
       /whole count/,
-    );
-    expect(() => parseBaseline('{"version":1,"gate":"B1","total":5,"rules":{"a":1}}')).toThrow(
-      /sum to 1/,
     );
     const minimal = parseBaseline('{"version":1,"gate":"B1","total":1,"rules":{"a":1}}');
     expect(minimal.about).toBe(BASELINE_ABOUT);
@@ -205,6 +203,21 @@ describe("the B1 ratchet", () => {
         '{"version":1,"gate":"B1","total":0,"rules":{},"regenerations":[{"date":"x"}]}',
       ),
     ).toThrow(/regeneration 1/);
+  });
+
+  it("derives a stale total from the rules and only warns, so two merged --update runs cannot fail the gate", () => {
+    // Two branches each lowered a different rule by one on the same day: both wrote total 9, the
+    // merge keeps total 9 while the rules now sum to 8.
+    const merged = '{"version":1,"gate":"B1","total":9,"rules":{"a":3,"b":5}}';
+    const parsed = parseBaseline(merged);
+    expect(parsed.total).toBe(8);
+    expect(compareCounts(parsed, { a: 3, b: 5 }).risen).toEqual([]);
+    expect(staleTotalWarning(merged)).toMatch(/stored total is 9, the rules sum to 8/);
+    expect(staleTotalWarning('{"version":1,"gate":"B1","total":8,"rules":{"a":3,"b":5}}')).toBe(
+      null,
+    );
+    // The next --update writes the sum.
+    expect(ratchetBaseline(parsed, { a: 3, b: 5 }, ["a", "b"], "2026-12-11").total).toBe(8);
   });
 
   it("the committed baseline lists exactly the rules of terms.yaml", () => {

@@ -16,9 +16,10 @@
  * line of the diff; it is an attestation for the person who reviews the pull request, not a control
  * the gate enforces. The CLI prints every accepted raise as a notice for that reviewer.
  *
- * `total` must equal the sum of the rules. Two branches that each ran `--update` on different rules
- * and lowered the total by the same amount on the same day merge without a conflict and leave a stale
- * total; the repair is to set `total` to the sum the error names.
+ * `total` is derived: the gate reads it as the sum of the rules and never fails on the stored value.
+ * Two branches that each ran `--update` on different rules and lowered the total by the same amount on
+ * the same day merge without a conflict and leave the stored total stale; the gate then prints a
+ * warning (`staleTotalWarning`), and the next `--update` writes the sum. Main does not turn red.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -97,12 +98,8 @@ export function parseBaseline(text: string): Baseline {
   if (!isCountRecord(rules)) {
     throw new Error("baseline.json: rules must map each rule to a whole count.");
   }
+  // The total is derived from the rules; a stale stored total is only a warning (staleTotalWarning).
   const total = Object.values(rules).reduce((a, b) => a + b, 0);
-  if (data["total"] !== total) {
-    throw new Error(
-      `baseline.json: total is ${String(data["total"])}, the rules sum to ${total}. Set total to ${total} (two merged --update runs can leave it stale).`,
-    );
-  }
   return {
     version: 1,
     gate: "B1",
@@ -149,6 +146,19 @@ function parseRegenerations(value: unknown): Regeneration[] {
       review: r["review"] as string,
     };
   });
+}
+
+/**
+ * A warning when the stored `total` differs from the sum of the rules, or null. Two merged `--update`
+ * runs can leave it stale; the gate reads the sum, so this never fails it. `--update` rewrites it.
+ */
+export function staleTotalWarning(text: string): string | null {
+  const data = JSON.parse(text) as Record<string, unknown>;
+  const rules = data["rules"];
+  if (!isCountRecord(rules)) return null;
+  const total = Object.values(rules).reduce((a, b) => a + b, 0);
+  if (data["total"] === total) return null;
+  return `baseline.json: the stored total is ${String(data["total"])}, the rules sum to ${total}; the gate reads ${total}. Run --update (or set total to ${total}) to rewrite it.`;
 }
 
 export function readBaseline(path: string = BASELINE_PATH): Baseline {

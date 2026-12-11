@@ -38,6 +38,7 @@ import {
   parseBaseline,
   ratchetBaseline,
   readBaseline,
+  staleTotalWarning,
   writeBaseline,
 } from "./industry-pack-boundary-ratchet.ts";
 
@@ -93,6 +94,8 @@ if (args.includes("--init")) {
 }
 
 const baseline = readBaseline();
+const staleTotal = staleTotalWarning(readFileSync(BASELINE_PATH, "utf8"));
+if (staleTotal !== null) console.warn(`Warning: ${staleTotal}`);
 const comparison = compareCounts(baseline, result.counts);
 
 if (args.includes("--json")) {
