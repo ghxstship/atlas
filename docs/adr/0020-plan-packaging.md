@@ -30,7 +30,7 @@ The owner considered packaging plans by product: Compass only on Access, Atlas f
 
 ## Amendment (2026-12-04, accepted): industry packs in plans
 
-Status of this amendment: Accepted by the owner on 2026-12-04. Drafted by work package G4 of the release 6.0 plan ([`docs/plans/release-6.0-ghost-ship.md`](../plans/release-6.0-ghost-ship.md), sections 3.0, 10 and 12, work package G38, decisions D11, D12 and D18); it takes effect when the owner approves it.
+Status of this amendment: Accepted by the owner on 2026-12-04. Drafted by work package G4 of the release 6.0 plan ([`docs/plans/release-6.0-ghost-ship.md`](../plans/release-6.0-ghost-ship.md), sections 3.0, 10 and 12, work package G38, decisions D11, D12 and D18); it took effect on that approval.
 
 Release 6.0 splits XOS into an industry-neutral core and industry packs ([ADR 0170](0170-industry-neutral-core-and-industry-packs.md)). The decisions above stand; this adds how industry packs sit in plans.
 

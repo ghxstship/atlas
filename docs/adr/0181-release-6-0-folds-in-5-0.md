@@ -16,7 +16,7 @@ The owner decided on 2026-11-09 that the 68 post-launch packages ship together a
 
 ### D1. There is no 5.0 tag
 
-Release 6.0 contains every PL package that passes review and the core and industry pack split. Earlier decisions that name 5.0 (no key rotation until 5.0; the attestation key rotation; the npm and PyPI publish approval for 4.9.0 to 5.x) read as 6.0 (decision D4). The SDKs publish 6.0.0 with the v1 surface unchanged (decision D7).
+Release 6.0 contains every PL package that passes review and the core and industry pack split. Earlier decisions that name 5.0 (the decisions of 2026-11-09 that [ADR 0169](0169-session-gate-on-the-data-endpoint.md) and ADR 0033 record; the npm and PyPI publish approval for 4.9.0 to 5.x) read as 6.0 (decision D4). The SDKs publish 6.0.0 with the v1 surface unchanged (decision D7).
 
 ### D2. One train, one CI run
 
