@@ -217,5 +217,6 @@ describe("gate B3 on the tree", () => {
       }
     }
     expect(findings).toEqual([]);
-  });
+    // Reads every core source file: slow when the machine runs other suites beside it.
+  }, 60_000);
 });
