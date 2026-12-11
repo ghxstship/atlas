@@ -59,8 +59,8 @@ const EXCLUDED = [
  * Maintainer files inside a package's source: command lines (every `*-cli.ts` of schemas: they format their
  * output with prettier, a development dependency), the translation pipeline, the airports download (it fetches
  * the OurAirports file from its publisher), the ownership register's scan and the pl enum audit's scan (both
- * read the repository around the package), the data only those scans and gate B1 read (the audit, the
- * ownership seed and the B1 baseline) and the design export's stylesheet that the components were ported
+ * read the repository around the package), the data only those scans and gate B1 read (the ownership
+ * register, which names objects of unreleased pl branches, the audit, the ownership seed and the B1 baseline) and the design export's stylesheet that the components were ported
  * from. No export reaches them, so they stay out of the archive; the self-check fails when a published file
  * imports one.
  */
@@ -70,6 +70,7 @@ const TOOLING = {
     /(^|\/)[^/]+-cli\.ts$/,
     /^src\/airports\/fetch\.ts$/,
     /^src\/ownership\//,
+    /^ownership\.yaml$/,
     /^src\/industry-pack-boundary\/pl-enum-audit\.ts$/,
     /^industry-pack-boundary\/(?:pl-enum-audit\.yaml|ownership-seed\.yaml|baseline\.json)$/,
   ],

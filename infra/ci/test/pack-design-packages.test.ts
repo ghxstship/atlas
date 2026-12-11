@@ -100,11 +100,11 @@ describe("maintainer files", () => {
       "industry-pack-boundary/pl-enum-audit.yaml",
       "industry-pack-boundary/ownership-seed.yaml",
       "industry-pack-boundary/baseline.json",
+      "ownership.yaml",
     ]) {
       expect(leftOut("schemas", path), path).toBe(true);
     }
     for (const path of [
-      "ownership.yaml",
       "industry-pack-boundary/terms.yaml",
       "industry-pack-boundary/wire-allowlist.yaml",
       "src/industry-pack-boundary/index.ts",

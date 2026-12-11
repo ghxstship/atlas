@@ -26,7 +26,6 @@
     "./notification-kinds.yaml": "./notification-kinds.yaml",
     "./automations": "./src/automations/index.ts",
     "./automation.schema.json": "./automation.schema.json",
-    "./ownership.yaml": "./ownership.yaml",
     "./industry-pack-boundary": "./src/industry-pack-boundary/index.ts",
     "./industry-pack-boundary/terms.yaml": "./industry-pack-boundary/terms.yaml",
     "./industry-pack-boundary/wire-allowlist.yaml": "./industry-pack-boundary/wire-allowlist.yaml"
