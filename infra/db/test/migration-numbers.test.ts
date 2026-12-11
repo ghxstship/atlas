@@ -1,4 +1,14 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
@@ -188,6 +198,26 @@ describe("released migration checks", () => {
   it("read the list of a revision: null for an unknown revision", () => {
     expect(listAtRevision(repo, "no-such-revision-for-this-test")).toBeNull();
     expect(listAtRevision(repo, "HEAD")?.length).toBeGreaterThanOrEqual(742);
+  });
+
+  it("read the list of a revision: [] without a list, and a throw for a list that does not parse", () => {
+    const dir = mkdtempSync(join(tmpdir(), "xos-released-list-"));
+    const git = (...args: string[]) =>
+      execFileSync(
+        "git",
+        ["-C", dir, "-c", "user.name=test", "-c", "user.email=test@example.invalid", ...args],
+        { stdio: ["ignore", "pipe", "ignore"] },
+      );
+    git("init", "-q");
+    writeFileSync(join(dir, "README"), "no list yet\n");
+    git("add", "README");
+    git("commit", "-q", "-m", "no list");
+    expect(listAtRevision(dir, "HEAD")).toEqual([]);
+    mkdirSync(join(dir, dirname(LIST_PATH)), { recursive: true });
+    writeFileSync(join(dir, LIST_PATH), "not a list line\n");
+    git("add", LIST_PATH);
+    git("commit", "-q", "-m", "broken list");
+    expect(() => listAtRevision(dir, "HEAD")).toThrow(/expected/);
   });
 
   it("hash a revision's migrations from git", () => {

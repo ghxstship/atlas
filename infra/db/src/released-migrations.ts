@@ -132,7 +132,11 @@ export function checkAgainstBase(
   return { failures };
 }
 
-/** The list at a git revision: null when the revision is unknown, [] when it has no list yet. */
+/**
+ * The list at a git revision: null when the revision is unknown, [] when it has no list yet. A list
+ * that is there but does not parse throws, so a broken base list fails the compare instead of
+ * passing as "the first list".
+ */
 export function listAtRevision(repo: string, revision: string): ReleasedMigration[] | null {
   const git = (args: string[]) =>
     execFileSync("git", ["-C", repo, ...args], { stdio: ["ignore", "pipe", "ignore"] });
@@ -142,10 +146,11 @@ export function listAtRevision(repo: string, revision: string): ReleasedMigratio
     return null;
   }
   try {
-    return parseList(git(["show", `${revision}:${LIST_PATH}`]).toString());
+    git(["cat-file", "-e", `${revision}:${LIST_PATH}`]);
   } catch {
     return [];
   }
+  return parseList(git(["show", `${revision}:${LIST_PATH}`]).toString());
 }
 
 /** Every migration file at a git revision, hashed from the bytes git holds for it. */
