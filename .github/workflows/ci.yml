@@ -31,15 +31,23 @@ jobs:
       - run: pnpm guard:finish
       - run: pnpm lint
       # The checkout above is one commit deep. B1 compares baseline.json, and B9 the released migration
-      # list, with a base copy: main's tip for a pull request (whose checkout is the merge with main),
-      # and for a push to main the commit main pointed at before the push, fetched by SHA so a later
-      # merge cannot move it. It goes into a ref of its own, forced, that checkout never writes. A
-      # failed fetch fails the job: the compares must not be skipped.
+      # list, with a base copy. For a pull request the checkout is GitHub's merge commit, and the base
+      # is that commit's first parent: the main tip the merge was built on, not main's tip now, so a
+      # merge to main during the run cannot move it. For a push to main it is the commit main pointed
+      # at before the push (github.event.before). Both are fetched by SHA into a ref of their own,
+      # forced, that checkout never writes. A failed fetch fails the job: the compares must not be
+      # skipped. After a force-push to main the before-SHA can be unreachable; the fetch then fails
+      # the job on purpose. This step is CI-only: never run it in a local clone, as --depth=1 makes the
+      # clone shallow (locally, pass --base origin/main to both commands instead).
       - name: Fetch the base for the B1 and B9 compares
         env:
+          EVENT_NAME: ${{ github.event_name }}
           BEFORE_SHA: ${{ github.event_name == 'push' && github.event.before || '' }}
         run: |
-          if [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            BASE=$(git cat-file -p HEAD | awk '/^parent/{print $2; exit}')
+            git fetch --no-tags --depth=1 origin "+$BASE:refs/remotes/ci/base"
+          elif [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
             git fetch --no-tags --depth=1 origin "+${BEFORE_SHA}:refs/remotes/ci/base"
           else
             git fetch --no-tags --depth=1 origin "+refs/heads/main:refs/remotes/ci/base"
