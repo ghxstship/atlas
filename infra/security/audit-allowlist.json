@@ -20,13 +20,34 @@
       "review_by": "2027-01-10"
     },
     {
-      "id": "GHSA-gcqx-w48m-w2h4",
-      "package": "deepmerge",
-      "severity": "low",
-      "path": "packages/email > @react-email/components > @react-email/render > html-to-text > deepmerge",
-      "reason": "No patched release exists (vulnerable >=4.2.0 <=4.3.1). html-to-text uses deepmerge only to combine its option objects (html-to-text.cjs: the defaults with the caller's options, and duplicate selector entries); the email HTML is parsed, never merged. Our one caller, packages/email/src/render.ts, renders plain text with fixed options ({ plainText: true }), so no attacker-controlled object reaches mergeObject(). Review when html-to-text or deepmerge ships a fix. Accepted 2026-10-28 (RRR-241, gate 11).",
-      "recorded": "2026-10-28",
-      "review_by": "2027-01-28"
+      "id": "GHSA-c6wh-w8c3-cv3g",
+      "package": "glob",
+      "severity": "moderate",
+      "path": "apps/compass > @bacons/apple-targets > @expo/prebuild-config > @expo/config > glob; packages/data > exceljs > archiver > archiver-utils > glob",
+      "versions": ["7.2.3", "10.5.0", "13.0.6"],
+      "reason": "The advisory needs an absolute ignore pattern and a root or cwd whose path contains braces; the fix is glob 14.0.6, a major release none of these consumers takes. Atlas's own path, @sentry/bundler-plugins, takes glob 14.0.9 by override (pnpm-workspace.yaml). glob 10.5.0 and 13.0.6 come with Expo's tooling: @bacons/apple-targets calls globSync(\"preview/*.xcassets\") and globSync(\"_shared/*\") with no ignore, and @expo/config-plugins and @expo/metro-config pass only the relative literals '**/@(Carthage|Pods|vendor|node_modules)/**' and '**/@(Carthage|Pods|node_modules)/**' as ignore, with cwd set to the repository's own app directory. glob 7.2.3 comes with exceljs's archiver, and is called only by archiver-utils' file.expand, which neither archiver 5.3.2 nor zip-stream 4.1.1 calls; exceljs's workbook writer uses archiver only for append(). No absolute ignore pattern is passed anywhere. Remove this entry when Expo moves to glob 14 (RRR-242) and exceljs leaves archiver 5. Accepted 2026-12-11 (RRR-245, gate 11).",
+      "recorded": "2026-12-11",
+      "review_by": "2027-01-10"
+    },
+    {
+      "id": "GHSA-qxr8-q827-836c",
+      "package": "glob",
+      "severity": "moderate",
+      "path": "apps/compass > @bacons/apple-targets > @expo/prebuild-config > @expo/config > glob",
+      "versions": ["13.0.6"],
+      "reason": "The advisory is a missing braceExpandMax limit on ignore patterns, so a caller would have to pass a long brace expansion as ignore; the fix is glob 14.0.6, a major release Expo has not taken. Atlas's path, @sentry/bundler-plugins, takes glob 14.0.9 by override (pnpm-workspace.yaml). glob 13.0.6 comes only with Expo's tooling (@expo/config, @expo/config-plugins, @expo/metro-config and @expo/cli), whose ignore patterns are the fixed literals '**/@(Carthage|Pods|vendor|node_modules)/**' and '**/@(Carthage|Pods|node_modules)/**', which hold no braces. Remove this entry when Expo moves to glob 14 (RRR-242). Accepted 2026-12-11 (RRR-245, gate 11).",
+      "recorded": "2026-12-11",
+      "review_by": "2027-01-10"
+    },
+    {
+      "id": "GHSA-c859-jr93-m5j4",
+      "package": "minimatch",
+      "severity": "moderate",
+      "path": "apps/compass > @bacons/apple-targets > @expo/prebuild-config > @expo/config > glob > minimatch",
+      "versions": ["9.0.9", "10.2.6"],
+      "reason": "The advisory is in minimatch.escape(), whose output can match more or less than its literal input; the fix is minimatch 11.0.8, a major release. Atlas's path through @sentry/bundler-plugins takes 11.0.12 (pnpm-workspace.yaml). minimatch 9.0.9 and 10.2.6 come with the glob 10.5.0 and 13.0.6 of Expo's tooling (GHSA-c6wh-w8c3-cv3g above) and with ESLint (@eslint/config-array, @typescript-eslint/typescript-estree); glob uses minimatch to match patterns and does not call escape(), and neither Expo's tooling nor ESLint nor typescript-eslint calls minimatch.escape() or glob.escape(), so the affected function never runs. Remove this entry when Expo and ESLint move to minimatch 11 (RRR-242). Accepted 2026-12-11 (RRR-245, gate 11).",
+      "recorded": "2026-12-11",
+      "review_by": "2027-01-10"
     }
   ]
 }
