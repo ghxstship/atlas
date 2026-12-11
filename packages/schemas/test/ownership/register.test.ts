@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
@@ -9,6 +9,10 @@ import type { Entry, G36Audit, Seed } from "../../src/ownership/classify.ts";
  * G1 register test: packages/schemas/ownership.yaml lists every object of the working tree's catalog exactly once,
  * with a valid class, a split on every mixed object and counts that add up. Objects that only pl branches create
  * cannot be re-read here (the branches are local), so the test checks that they name a branch the register read.
+ *
+ * The register and the G36 audit are local, gitignored files (owner decision 2026-12-11): they name objects and
+ * commits of unpushed pl branches. Where they are absent, as in CI and in a fresh clone, the suite is skipped;
+ * `generate:ownership` then `check:ownership` is the local step before each train.
  */
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
 const read = (path: string) => readFileSync(`${root}${path}`, "utf8");
@@ -24,16 +28,24 @@ type Register = {
   objects: Record<string, (Omit<Entry, "sources"> & { sources?: string[] })[]>;
 };
 
-const register = parse(read("packages/schemas/ownership.yaml")) as Register;
+const REGISTER_PATH = "packages/schemas/ownership.yaml";
+const G36_PATH = "packages/schemas/industry-pack-boundary/pl-enum-audit.yaml";
+const present = existsSync(`${root}${REGISTER_PATH}`) && existsSync(`${root}${G36_PATH}`);
+const empty: Register = {
+  basis: { branches: {} },
+  counts: { total: 0, by_class: {}, by_kind: {} },
+  objects: {},
+};
+const register = present ? (parse(read(REGISTER_PATH)) as Register) : empty;
 const seed = parse(read("packages/schemas/industry-pack-boundary/ownership-seed.yaml")) as Seed;
-const g36 = parse(read("packages/schemas/industry-pack-boundary/pl-enum-audit.yaml")) as G36Audit;
+const g36 = present ? (parse(read(G36_PATH)) as G36Audit) : { types: [] };
 const all = Object.entries(register.objects).flatMap(([kind, list]) =>
   list.map((e) => ({ ...e, kind })),
 );
 const key = (kind: string, id: string) => `${kind} ${id}`;
 const byKey = new Map(all.map((e) => [key(e.kind, e.id), e]));
 
-describe("ownership.yaml", () => {
+describe.skipIf(!present)("ownership.yaml (local register)", () => {
   it("lists each object once, under a known kind, with a class, a basis and a split when mixed", () => {
     expect(Object.keys(register.objects)).toEqual([...KINDS]);
     expect(byKey.size).toBe(all.length);

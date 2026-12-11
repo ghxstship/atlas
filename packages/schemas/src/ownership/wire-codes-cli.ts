@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { format, resolveConfig } from "prettier";
@@ -101,6 +101,12 @@ export async function generatedAllowlist(current: string) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  if (!existsSync(join(repoRoot, OWNERSHIP_PATH))) {
+    console.error(
+      `${OWNERSHIP_PATH} is a local, gitignored file and is not in this clone (owner decision 2026-12-11). Run generate:wire-codes where the register is; see packages/schemas/industry-pack-boundary/README.md.`,
+    );
+    process.exit(1);
+  }
   const check = process.argv.includes("--check");
   const current = read(ALLOWLIST_PATH);
   const { text, lists, events } = await generatedAllowlist(current);

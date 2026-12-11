@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import {
@@ -38,23 +38,28 @@ type Audit = {
   literals: Literal[];
 };
 
-const audit = parse(
-  readFileSync(new URL("../../industry-pack-boundary/pl-enum-audit.yaml", import.meta.url), "utf8"),
-) as Audit;
-const ownershipBasis = (
-  parse(readFileSync(new URL("../../ownership.yaml", import.meta.url), "utf8")) as {
-    basis: {
-      origin_main: string;
-      branches: Record<string, string>;
-      excluded_branches?: Record<string, string>;
-    };
-  }
-).basis;
+/**
+ * The audit and the register are local, gitignored files (owner decision 2026-12-11): they name objects and
+ * commits of unpushed pl branches. Where they are absent, as in CI, the tests that read them are skipped and
+ * the scan rules below still run on their own fixtures.
+ */
+const AUDIT_URL = new URL("../../industry-pack-boundary/pl-enum-audit.yaml", import.meta.url);
+const OWNERSHIP_URL = new URL("../../ownership.yaml", import.meta.url);
+const present = existsSync(AUDIT_URL) && existsSync(OWNERSHIP_URL);
+type OwnershipBasis = {
+  origin_main: string;
+  branches: Record<string, string>;
+  excluded_branches?: Record<string, string>;
+};
+const audit = (present ? parse(readFileSync(AUDIT_URL, "utf8")) : { types: [] }) as Audit;
+const ownershipBasis: OwnershipBasis = present
+  ? (parse(readFileSync(OWNERSHIP_URL, "utf8")) as { basis: OwnershipBasis }).basis
+  : { origin_main: "", branches: {} };
 const classes = new Set(["core", "events", "mixed"]);
 const actions = new Set(["keep_enum", "rename_value", "rename_type", "convert_to_lookup"]);
 const live = audit.types.filter((t) => !t.branch.includes("attempt"));
 
-describe("pl-enum-audit.yaml", () => {
+describe.skipIf(!present)("pl-enum-audit.yaml (local audit)", () => {
   it("lists each type once per branch with a class and an action", () => {
     const keys = audit.types.map((t) => `${t.branch} ${t.name}`);
     expect(new Set(keys).size).toBe(keys.length);
@@ -191,44 +196,47 @@ describe("the G36 scan", () => {
     ]);
   });
 
-  it("carries the classes of the previous audit and stops on an item it has not classified", () => {
-    const previous = audit as unknown as AuditDoc;
-    const basis: AuditBasis = { origin_main: "1", branches: {}, excluded_branches: {} };
-    const first = previous.types[0] as AuditDoc["types"][number];
-    const built = buildAudit(
-      {
-        types: [
-          {
-            branch: first.branch,
-            file: first.migration,
-            line: first.line,
-            name: first.name,
-            kind: "enum",
-            values: [...(first.values ?? [])],
-          },
-        ],
-        alters: [],
-        literals: [],
-        headers: new Map([[`${first.branch} ${first.migration}`, first.migration_header]]),
-      },
-      previous,
-      basis,
-      "2026-12-05",
-    );
-    expect(built.types).toEqual([first]);
-    expect(built.counts["create_type_lines"]).toBe(1);
-    expect(() =>
-      buildAudit(
+  it.skipIf(!present)(
+    "carries the classes of the previous audit and stops on an item it has not classified",
+    () => {
+      const previous = audit as unknown as AuditDoc;
+      const basis: AuditBasis = { origin_main: "1", branches: {}, excluded_branches: {} };
+      const first = previous.types[0] as AuditDoc["types"][number];
+      const built = buildAudit(
         {
-          types: [],
+          types: [
+            {
+              branch: first.branch,
+              file: first.migration,
+              line: first.line,
+              name: first.name,
+              kind: "enum",
+              values: [...(first.values ?? [])],
+            },
+          ],
           alters: [],
-          literals: [{ branch: "pl-1-x", file: "a.sql", line: 1, value: "Backstage" }],
-          headers: new Map(),
+          literals: [],
+          headers: new Map([[`${first.branch} ${first.migration}`, first.migration_header]]),
         },
         previous,
         basis,
         "2026-12-05",
-      ),
-    ).toThrow(/not classified yet[\s\S]*Backstage/);
-  });
+      );
+      expect(built.types).toEqual([first]);
+      expect(built.counts["create_type_lines"]).toBe(1);
+      expect(() =>
+        buildAudit(
+          {
+            types: [],
+            alters: [],
+            literals: [{ branch: "pl-1-x", file: "a.sql", line: 1, value: "Backstage" }],
+            headers: new Map(),
+          },
+          previous,
+          basis,
+          "2026-12-05",
+        ),
+      ).toThrow(/not classified yet[\s\S]*Backstage/);
+    },
+  );
 });

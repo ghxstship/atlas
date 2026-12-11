@@ -2,6 +2,22 @@
 
 Data for the industry-neutral core (ADR 0170, release 6.0 plan `docs/plans/release-6.0-ghost-ship.md`).
 
+## Local files: the register and the audit
+
+`packages/schemas/ownership.yaml` (G1) and `packages/schemas/industry-pack-boundary/pl-enum-audit.yaml` (G36) name about 2,000 objects, the branch names and the commits of `pl-*` branches that are not pushed. By owner decision of 2026-12-11 they are local, generated files: both are in `.gitignore`, no commit of the repository carries them, and the published `@ghxstship/xos-schemas` archive leaves them out. They live in the clone that holds the `pl-*` branches. The audit also carries reviewed data (the class, action, reason and split of each item) that the scan reuses, so keep the local copy; a clone without it cannot rebuild it from the branches alone.
+
+Before each release train, in that clone, refresh and validate them:
+
+```
+pnpm --filter @xos/schemas generate:ownership      # rewrite the register from the current pl-* heads (optional)
+pnpm --filter @xos/schemas generate:pl-enum-audit  # after the register's basis moved
+pnpm --filter @xos/schemas check:ownership
+pnpm --filter @xos/schemas check:wire-codes
+pnpm --filter @xos/schemas check:pl-enum-audit
+```
+
+Where the files are absent, as in CI and in a fresh clone, the tests that read them (`test/ownership/register.test.ts`, the file checks of `test/industry-pack-boundary/pl-enum-audit.test.ts` and the generated-list compare of `test/ownership/wire-codes.test.ts`) are skipped, so a pull request that adds a table, a route or an i18n file does not fail on a stale register; the three commands above stop with a message naming the missing file. The committed `wire-allowlist.yaml` keeps the generated lists; `check:wire-codes` keeps them in step locally.
+
 ## pl-enum-audit.yaml (G36)
 
 Every `CREATE TYPE` line, every `alter type ... add value` line and every quoted event literal that the local `pl-*` branches add in `supabase/migrations`, read at the branch commits and the `origin_main` commit that `ownership.yaml` records under `basis`, so G1 and G36 read one basis. Each item is classed `core`, `events` or `mixed`. A mixed enum has a `split` (core values, events values and the fix). Each type also has an `action`:
@@ -12,7 +28,7 @@ Every `CREATE TYPE` line, every `alter type ... add value` line and every quoted
 
 Result: 127 types on the 39 live branches (108 core, 13 events, 6 mixed) and 1 on the pl-49 attempt branch. The map's count of 128 includes that attempt line. The map's 17 literals came from a regex that was not recorded; the file states its own rule under `method` and lists 53 literal groups (125 sites).
 
-G1 merges this file into `packages/schemas/ownership.yaml`. Mixed and rename items are retrofit work for their packages. The `basis` block records the commit of each branch that was read; it must equal the `basis` of `ownership.yaml` (the attempt branch, which `ownership.yaml` leaves out, is listed under `excluded_branches`). The scan is committed:
+G1 merges this file into `packages/schemas/ownership.yaml`. Mixed and rename items are retrofit work for their packages. The `basis` block records the commit of each branch that was read; it must equal the `basis` of `ownership.yaml` (the attempt branch, which `ownership.yaml` leaves out, is listed under `excluded_branches`). The scan is a local file (see above):
 
 ```
 pnpm --filter @xos/schemas generate:pl-enum-audit   # rewrite from the basis ownership.yaml records
@@ -41,7 +57,7 @@ Rules run in order; the first that applies wins, and `basis` names it:
 3. `name` or `occasion`: an event term in the object's name, or an occasion use of "event". Terms come from `terms.yaml` (G5), the same registry the gates read; `src/ownership/terms.ts` only adds which terms are mixed (venue, crew) and their core meaning from `packages/i18n/terms`.
 4. The facts inside the object: `values`, `composite`, `columns`, `checks`, `seed-rows`, `body`, `params`, `module:<code>`, `parent:<node>`, `audience`, `node:<node>`, `path`, `event-catalog`, `strings`, `nodes`, `tag`, `twin:<en-US file>`.
 
-The register is an inventory, not a gate; `test/ownership` checks that the generator registers each catalog object once and that the committed register covers every object in the working tree.
+The register is an inventory, not a gate; `test/ownership` checks that the generator registers each catalog object once and, where the local register is present, that it covers every object in the working tree.
 
 ## Generated lists of wire-allowlist.yaml (G1)
 
@@ -60,6 +76,7 @@ Known gaps, left to review until the 6.0 foundation hardens the gates (plan work
 
 - B1 does not read regular expression literals, letters that only look like Latin ones, or files of a type it does not scan (CSS, SVG, XML, plist, TOML and the like). It skips any path with a segment named `dist` or `coverage`, and an app outside the four it lists is out of scope until it is added to `CORE_ROOTS`.
 - A B1 review in `baseline.json` is typed on the branch that raises a count or removes a rule (a term dropped from `terms.yaml` or from the baseline counts as a removal and needs the same reviewed regeneration as a raise). It is a record for the person who reviews the pull request, not a control; the gate prints each accepted raise as a notice.
-- `baseline.json` stores `total`. Two branches that each lower different rules by the same amount on the same day merge cleanly and leave it stale; the gate then stops and names the sum to set.
-- B9 anchors the released migration list twice: a hash of the v4.20.0 entries pinned in `infra/db/src/released-migrations.ts`, and in CI a compare with the list on `main` (`released-migrations check --base ci/base`: main's tip for a pull request, the commit before the push on main). Entries a later release appends are protected by the compare only.
-- `check:ownership` needs the local `pl-*` branches, so it runs before each release train and not in CI; `check:wire-codes` and `check:pl-enum-audit` run with it.
+- `baseline.json` stores `total`, but the gate derives it from the rules and never fails on it. Two branches that each run `--update` on different rules and lower the total by the same amount on the same day merge cleanly and leave the stored total stale; the gate prints a warning with the sum, and the next `--update` writes it.
+- The ratchet has a concurrent-merge race. Each pull request is compared with the baseline on its own base, not with the merge result: if one branch lowers a rule with `--update` while another adds a finding of that rule, both pass and their merge on `main` counts more than the lowered baseline, so B1 fails on `main`. The repair is a follow-up change on `main`: remove the added finding (preferred), or, if it must stay, a reviewed regeneration (`--init --reason "..."` with a reviewer listed on `main`). Rebasing a ratchet change on the latest `main` before it merges narrows the window; it does not close it.
+- B9 anchors the released migration list twice: a hash of the v4.20.0 entries pinned in `infra/db/src/released-migrations.ts`, and in CI a compare with the list on `main` (`released-migrations check --base ci/base`: for a pull request the first parent of GitHub's merge commit, the main tip the merge was built on; for a push to main the commit before the push, and a before-commit that a force-push made unreachable fails the job on purpose). The CI fetch is `--depth=1` and is never run in a local clone, which it would make shallow; locally both gates take `--base origin/main`. Entries a later release appends are protected by the compare only.
+- `check:ownership` needs the local `pl-*` branches and the local register, so it runs before each release train and not in CI; `check:wire-codes` and `check:pl-enum-audit` run with it. In CI the tests that read the register are skipped.

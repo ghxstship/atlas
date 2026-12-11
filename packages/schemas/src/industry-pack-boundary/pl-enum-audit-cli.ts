@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { format, resolveConfig } from "prettier";
 import { parse, stringify } from "yaml";
@@ -35,6 +35,17 @@ const check = process.argv.includes("--check");
 
 const git = (...a: string[]): string =>
   execFileSync("git", ["-C", repoRoot, ...a], { encoding: "utf8", maxBuffer: 1 << 30 });
+
+/** The register and the audit are local, gitignored files (owner decision 2026-12-11); say so when one is absent. */
+const requireLocal = (path: string): void => {
+  if (existsSync(`${repoRoot}${path}`)) return;
+  console.error(
+    `${path} is a local, gitignored file and is not in this clone. Copy it from the clone that holds the pl-* branches; see packages/schemas/industry-pack-boundary/README.md.`,
+  );
+  process.exit(1);
+};
+requireLocal(OWNERSHIP_PATH);
+requireLocal(AUDIT_PATH);
 
 type OwnershipBasis = {
   origin_main: string;

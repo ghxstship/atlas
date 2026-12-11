@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { loadWireAllowlist } from "../../src/industry-pack-boundary/index.ts";
@@ -237,18 +237,29 @@ describe("neutral meanings of generated codes", () => {
   });
 });
 
+/**
+ * The generated lists take each code's class from packages/schemas/ownership.yaml, a local, gitignored file
+ * (owner decision 2026-12-11). Without it, as in CI, the compare is skipped; `check:wire-codes` runs before each
+ * train with the register.
+ */
+const registerPresent = existsSync(new URL("../../ownership.yaml", import.meta.url));
+
 describe("wire-allowlist.yaml", () => {
-  it("holds the lists the migrations and catalogs generate (run generate:wire-codes)", async () => {
-    const path = fileURLToPath(new URL(`../../../../${ALLOWLIST_PATH}`, import.meta.url));
-    const current = readFileSync(path, "utf8");
-    const { text, events } = await generatedAllowlist(current);
-    expect(text === current, "wire-allowlist.yaml is out of date").toBe(true);
-    // Every technical rule still matches a key, so no rule is dead.
-    TECHNICAL_EVENT_RULES.forEach((rule, i) => {
-      expect(events.ruleHits[i], `${rule.file} ${rule.key.source}`).toBeGreaterThan(0);
-    });
-    // Reads every migration and catalog: slow when the machine runs other suites beside it.
-  }, 60_000);
+  it.skipIf(!registerPresent)(
+    "holds the lists the migrations and catalogs generate (run generate:wire-codes)",
+    async () => {
+      const path = fileURLToPath(new URL(`../../../../${ALLOWLIST_PATH}`, import.meta.url));
+      const current = readFileSync(path, "utf8");
+      const { text, events } = await generatedAllowlist(current);
+      expect(text === current, "wire-allowlist.yaml is out of date").toBe(true);
+      // Every technical rule still matches a key, so no rule is dead.
+      TECHNICAL_EVENT_RULES.forEach((rule, i) => {
+        expect(events.ruleHits[i], `${rule.file} ${rule.key.source}`).toBeGreaterThan(0);
+      });
+      // Reads every migration and catalog: slow when the machine runs other suites beside it.
+    },
+    60_000,
+  );
 
   it("loads, and lists each technical key with a string that carries the word event", () => {
     const allowlist = loadWireAllowlist();
