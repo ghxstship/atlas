@@ -8,6 +8,10 @@
  * The check fails when a listed file's bytes differ or a listed file is missing. The list lives on the same branch as
  * the migrations it lists, so a branch that carries an entry also carries its file: a missing file is a deleted
  * released migration, wherever it sits in the list.
+ *
+ * A branch could edit a released migration and rewrite its line of the list, so the list is anchored twice outside
+ * itself. The test pins the SHA-256 of the v4.20.0 entries (`V4_20_0_LIST_SHA256`), and `check --base <ref>` (CI:
+ * `origin/main`) fails when a line of the base branch's list is changed or missing here: the list only grows.
  */
 
 import { execFileSync } from "node:child_process";
@@ -95,6 +99,53 @@ export function checkReleased(
     }
   }
   return { failures };
+}
+
+/** The last migration of v4.20.0; the first list holds every path up to it. */
+export const V4_20_0_LAST_PATH = `${MIGRATIONS_DIR}/904190999_notification_kind_seed.sql`;
+/** SHA-256 of the list's v4.20.0 entries as `formatList` writes them: 742 lines. They never change. */
+export const V4_20_0_LIST_SHA256 =
+  "9fd60a47bde40da772b2789c50099d82dd9118e638b824bc835a8a64da6bf897";
+
+/** The entries of v4.20.0 in a list: every path up to the last migration of that release. */
+export function v4200Entries(list: readonly ReleasedMigration[]): ReleasedMigration[] {
+  return list.filter((e) => e.path <= V4_20_0_LAST_PATH);
+}
+
+/** Lines of the base branch's list that this list changed or dropped: the list only grows. */
+export function checkAgainstBase(
+  base: readonly ReleasedMigration[],
+  head: readonly ReleasedMigration[],
+): CheckResult {
+  const byPath = new Map(head.map((e) => [e.path, e.sha256]));
+  const failures: string[] = [];
+  for (const entry of base) {
+    const listed = byPath.get(entry.path);
+    if (listed === undefined) {
+      failures.push(`${entry.path}: removed from ${LIST_PATH}; a released entry stays`);
+    } else if (listed !== entry.sha256) {
+      failures.push(
+        `${entry.path}: its hash in ${LIST_PATH} was rewritten; a released entry stays`,
+      );
+    }
+  }
+  return { failures };
+}
+
+/** The list at a git revision: null when the revision is unknown, [] when it has no list yet. */
+export function listAtRevision(repo: string, revision: string): ReleasedMigration[] | null {
+  const git = (args: string[]) =>
+    execFileSync("git", ["-C", repo, ...args], { stdio: ["ignore", "pipe", "ignore"] });
+  try {
+    git(["rev-parse", "--verify", "--quiet", `${revision}^{commit}`]);
+  } catch {
+    return null;
+  }
+  try {
+    return parseList(git(["show", `${revision}:${LIST_PATH}`]).toString());
+  } catch {
+    return [];
+  }
 }
 
 /** Every migration file at a git revision, hashed from the bytes git holds for it. */

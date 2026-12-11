@@ -15,12 +15,16 @@ import {
 import {
   LIST_PATH,
   appendEntries,
+  checkAgainstBase,
   checkReleased,
   formatList,
   industryPackHeader,
+  listAtRevision,
   migrationsAtRevision,
   parseList,
   sha256,
+  V4_20_0_LIST_SHA256,
+  v4200Entries,
 } from "../src/released-migrations.ts";
 
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
@@ -97,6 +101,12 @@ describe("the released migrations (ADR 0022: never edited)", () => {
     expect(formatList(list)).toBe(readFileSync(`${repo}${LIST_PATH}`, "utf8"));
   });
 
+  it("hold the 742 entries of v4.20.0 unchanged, by a hash pinned outside the list", () => {
+    const first = v4200Entries(list);
+    expect(first).toHaveLength(742);
+    expect(sha256(formatList(first))).toBe(V4_20_0_LIST_SHA256);
+  });
+
   it("are unchanged on this branch", () => {
     const { failures } = checkReleased(list, (path) =>
       existsSync(`${repo}${path}`) ? readFileSync(`${repo}${path}`) : null,
@@ -156,6 +166,28 @@ describe("released migration checks", () => {
       `${b.path}: a released migration was deleted`,
       `${c.path}: a released migration was deleted`,
     ]);
+  });
+
+  it("fail when a line of the base branch's list is rewritten or removed, and pass when it grows", () => {
+    expect(checkAgainstBase([a, b], [a, b, c]).failures).toEqual([]);
+    expect(checkAgainstBase([], [a]).failures).toEqual([]);
+    expect(
+      checkAgainstBase([a, b, c], [a, { path: b.path, sha256: sha256("b edited") }, c]).failures,
+    ).toEqual([`${b.path}: its hash in ${LIST_PATH} was rewritten; a released entry stays`]);
+    expect(checkAgainstBase([a, b, c], [a, c]).failures).toEqual([
+      `${b.path}: removed from ${LIST_PATH}; a released entry stays`,
+    ]);
+  });
+
+  it("pin the v4.20.0 entries so that an edited migration with a rewritten line fails", () => {
+    const edited = [a, { path: b.path, sha256: sha256("b edited") }];
+    expect(sha256(formatList(v4200Entries(edited)))).not.toBe(sha256(formatList([a, b])));
+    expect(v4200Entries([a, b, c])).toEqual([a, b]);
+  });
+
+  it("read the list of a revision: null for an unknown revision", () => {
+    expect(listAtRevision(repo, "no-such-revision-for-this-test")).toBeNull();
+    expect(listAtRevision(repo, "HEAD")?.length).toBeGreaterThanOrEqual(742);
   });
 
   it("hash a revision's migrations from git", () => {
