@@ -247,7 +247,8 @@ describe("wire-allowlist.yaml", () => {
     TECHNICAL_EVENT_RULES.forEach((rule, i) => {
       expect(events.ruleHits[i], `${rule.file} ${rule.key.source}`).toBeGreaterThan(0);
     });
-  });
+    // Reads every migration and catalog: slow when the machine runs other suites beside it.
+  }, 60_000);
 
   it("loads, and lists each technical key with a string that carries the word event", () => {
     const allowlist = loadWireAllowlist();
