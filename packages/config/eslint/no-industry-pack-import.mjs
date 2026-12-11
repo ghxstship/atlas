@@ -17,8 +17,8 @@
  *
  * Not checked, and left to review until the 6.0 foundation hardens the gate: a specifier built at run
  * time (a template with `${…}`, a concatenation; the kit loads packs this way), `require.resolve`,
- * `createRequire`, `vi.mock`, `import.meta.glob`, a tsconfig `paths` alias that points into a pack and
- * a triple-slash reference.
+ * `createRequire`, a test runner's module replacement call, `import.meta.glob`, a tsconfig `paths`
+ * alias that points into a pack and a triple-slash reference.
  */
 
 import path from "node:path";
