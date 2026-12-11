@@ -190,26 +190,32 @@ if (baseText === null) {
 }
 let baseFailed = false;
 if (baseText !== null) {
-  const vsBase = compareWithBase(parseBaseline(baseText), baseline);
-  if (vsBase.accepted && vsBase.raised.length > 0) {
+  const vsBase = compareWithBase(parseBaseline(baseText), baseline, ctx.rules);
+  if (vsBase.accepted && (vsBase.raised.length > 0 || vsBase.removed.length > 0)) {
     // The review is typed on the branch, so an accepted raise is shown to the pull request's reviewer.
     const lines = [
       `baseline.json raises counts above ${baseRef}; the regeneration names ${vsBase.reviewed.map((r) => JSON.stringify(r.review)).join(", ")}. Confirm that review before merging:`,
       ...vsBase.raised.map((r) => `  ${r.rule}: ${r.baseline} -> ${r.current}`),
+      ...vsBase.removed.map((rule) => `  ${rule}: removed`),
     ];
     console.log("");
     for (const line of lines) console.log(line);
     if (process.env["GITHUB_ACTIONS"] === "true") {
       console.log(
-        `::notice title=B1 baseline raised::${vsBase.raised.map((r) => `${r.rule} ${r.baseline} to ${r.current}`).join("; ")}. Confirm the recorded review before merging.`,
+        `::notice title=B1 baseline raised::${[...vsBase.raised.map((r) => `${r.rule} ${r.baseline} to ${r.current}`), ...vsBase.removed.map((rule) => `${rule} removed`)].join("; ")}. Confirm the recorded review before merging.`,
       );
     }
   }
   if (!vsBase.accepted) {
     baseFailed = true;
     console.error("");
-    console.error(`baseline.json raises counts above ${baseRef} without a reviewed regeneration:`);
+    console.error(
+      `baseline.json raises or removes counts that ${baseRef} holds without a reviewed regeneration:`,
+    );
     for (const r of vsBase.raised) console.error(`  ${r.rule}: ${r.baseline} -> ${r.current}`);
+    for (const rule of vsBase.removed) {
+      console.error(`  ${rule}: removed from the baseline or the term registry`);
+    }
     const listed = parseBaseline(baseText).reviewers;
     console.error(
       `Only G1 regenerates (--init --reason). A new regeneration's review must name a reviewer that ${baseRef} lists: ${listed.length > 0 ? listed.join(", ") : "none listed"}.`,

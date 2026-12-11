@@ -99,6 +99,31 @@ describe("the B1 ratchet", () => {
     );
   });
 
+  it("refuses a rule the base counts and the branch drops, unless a regeneration is reviewed", () => {
+    const base: Baseline = { ...baseline({ venue: 5, rigging: 593 }), reviewers: ["owner"] };
+    // The term and its baseline entry both deleted: nothing rises, the rule is gone.
+    const dropped = baseline({ venue: 5 });
+    const c = compareWithBase(base, dropped, ["venue"]);
+    expect(c.raised).toEqual([]);
+    expect(c.removed).toEqual(["rigging"]);
+    expect(c.accepted).toBe(false);
+    // The term deleted from the registry while the baseline still lists it.
+    const kept = baseline({ venue: 5, rigging: 593 });
+    expect(compareWithBase(base, kept, ["venue"]).removed).toEqual(["rigging"]);
+    expect(compareWithBase(base, kept, ["venue", "rigging"]).accepted).toBe(true);
+    // A rule at zero is still a rule: dropping it stops the gate counting it.
+    const zero: Baseline = { ...baseline({ venue: 5, rigging: 0 }), reviewers: ["owner"] };
+    expect(compareWithBase(zero, baseline({ venue: 5 }), ["venue"]).accepted).toBe(false);
+    // A reviewed regeneration covers the removal, as it covers a raise.
+    const regenerated = freshBaseline({ venue: 5 }, ["venue"], "2026-12-05", "retire rigging");
+    const reviewed: Baseline = {
+      ...regenerated,
+      regenerations: regenerated.regenerations.map((r) => ({ ...r, review: "owner, 2026-12-05" })),
+    };
+    expect(compareWithBase(base, reviewed, ["venue"]).accepted).toBe(true);
+    expect(compareWithBase(base, regenerated, ["venue"]).accepted).toBe(false);
+  });
+
   it("accepts a raise only when the review names a reviewer the base copy lists", () => {
     const base: Baseline = { ...baseline({ venue: 5 }), reviewers: ["owner"] };
     const pending = freshBaseline({ venue: 6 }, ["venue"], "2026-12-05", "new objects");

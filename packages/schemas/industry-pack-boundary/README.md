@@ -59,7 +59,7 @@ Domain event codes come from the `private.domain_event_types` seeds and refusal 
 Known gaps, left to review until the 6.0 foundation hardens the gates (plan work package G56):
 
 - B1 does not read regular expression literals, letters that only look like Latin ones, or files of a type it does not scan (CSS, SVG, XML, plist, TOML and the like). It skips any path with a segment named `dist` or `coverage`, and an app outside the four it lists is out of scope until it is added to `CORE_ROOTS`.
-- A B1 review in `baseline.json` is typed on the branch that raises the count. It is a record for the person who reviews the pull request, not a control; the gate prints each accepted raise as a notice.
+- A B1 review in `baseline.json` is typed on the branch that raises a count or removes a rule (a term dropped from `terms.yaml` or from the baseline counts as a removal and needs the same reviewed regeneration as a raise). It is a record for the person who reviews the pull request, not a control; the gate prints each accepted raise as a notice.
 - `baseline.json` stores `total`. Two branches that each lower different rules by the same amount on the same day merge cleanly and leave it stale; the gate then stops and names the sum to set.
 - B9 anchors the released migration list twice: a hash of the v4.20.0 entries pinned in `infra/db/src/released-migrations.ts`, and in CI a compare with the list on `main` (`released-migrations check --base ci/base`: main's tip for a pull request, the commit before the push on main). Entries a later release appends are protected by the compare only.
 - `check:ownership` needs the local `pl-*` branches, so it runs before each release train and not in CI; `check:wire-codes` and `check:pl-enum-audit` run with it.

@@ -237,11 +237,19 @@ export function freshBaseline(
 export interface BaseComparison {
   /** Rules whose count in the branch's baseline is above the base copy. */
   readonly raised: readonly RuleChange[];
+  /**
+   * Rules the base copy counts that the branch drops: missing from the branch's baseline, or from
+   * the term registry it scans with. Dropping a rule stops the gate counting it, so it needs the
+   * same reviewed regeneration as a raise.
+   */
+  readonly removed: readonly string[];
   /** The regenerations the branch records that the base copy does not. */
   readonly added: readonly Regeneration[];
   /** The added regenerations whose review names a reviewer of the base copy. */
   readonly reviewed: readonly Regeneration[];
-  /** True when nothing was raised, or a new regeneration names a reviewer of the base copy. */
+  /**
+   * True when nothing was raised or removed, or a new regeneration names a reviewer of the base copy.
+   */
   readonly accepted: boolean;
 }
 
@@ -260,18 +268,34 @@ export function reviewerOf(review: string, reviewers: readonly string[]): string
  * regeneration: it is accepted only when the branch records a new regeneration whose review names a
  * reviewer listed in the BASE copy's `reviewers`. The branch's own `reviewers` are ignored, so the
  * branch cannot add a reviewer. The review itself is the branch's own text (see the module header):
- * the person who reviews the pull request confirms it.
+ * the person who reviews the pull request confirms it. Removing a rule the base copy counts (from the
+ * baseline, or from `registryRules`, the rules the term registry scans for today) is treated the
+ * same as a raise: deleting a term and its baseline entry would otherwise retire it unreviewed.
  */
-export function compareWithBase(base: Baseline, head: Baseline): BaseComparison {
+export function compareWithBase(
+  base: Baseline,
+  head: Baseline,
+  registryRules?: readonly string[],
+): BaseComparison {
   const raised: RuleChange[] = [];
   for (const [rule, count] of Object.entries(head.rules)) {
     const before = base.rules[rule] ?? 0;
     if (count > before) raised.push({ rule, baseline: before, current: count });
   }
+  const registry = registryRules === undefined ? null : new Set(registryRules);
+  const removed = Object.keys(base.rules)
+    .filter((rule) => head.rules[rule] === undefined || (registry !== null && !registry.has(rule)))
+    .sort();
   const known = new Set(base.regenerations.map((r) => `${r.date}|${r.total}|${r.reason}`));
   const added = head.regenerations.filter((r) => !known.has(`${r.date}|${r.total}|${r.reason}`));
   const reviewed = added.filter((r) => reviewerOf(r.review, base.reviewers) !== null);
-  return { raised, added, reviewed, accepted: raised.length === 0 || reviewed.length > 0 };
+  return {
+    raised,
+    removed,
+    added,
+    reviewed,
+    accepted: (raised.length === 0 && removed.length === 0) || reviewed.length > 0,
+  };
 }
 
 export function formatBaseline(baseline: Baseline): string {
