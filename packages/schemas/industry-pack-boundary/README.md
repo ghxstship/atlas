@@ -53,3 +53,13 @@ pnpm --filter @xos/schemas check:wire-codes      # exit 1 when out of date
 ```
 
 Domain event codes come from the `private.domain_event_types` seeds and refusal codes from the `private.refuse` calls of the released migrations. Each code takes the class of its subject table or raising function in `ownership.yaml`: events stays events, core stays core, and a mixed object gives events only to a code that carries a term. A refusal code raised by more than one function is events only when every one of them gives events. Technical event keys are the catalog keys that a rule in `src/ownership/wire-codes.ts` matches; every other "event" string (in es-US also "evento") is an occasion use, left for a term token. The v1 lists hold every operationId and schema name of `packages/api/openapi/v1.json` that carries a term, the occasion or a bare pack. The generated SDKs and the API contract mirror them, so gate B1 accepts them, the resource of each operationId and its SDK class, instead of counting them. Run `generate:ownership` first when the register changed.
+
+## What gates B1 and B9 do not check
+
+Known gaps, left to review until the 6.0 foundation hardens the gates (plan work package G56):
+
+- B1 does not read regular expression literals, letters that only look like Latin ones, or files of a type it does not scan (CSS, SVG, XML, plist, TOML and the like). It skips any path with a segment named `dist` or `coverage`, and an app outside the four it lists is out of scope until it is added to `CORE_ROOTS`.
+- A B1 review in `baseline.json` is typed on the branch that raises the count. It is a record for the person who reviews the pull request, not a control; the gate prints each accepted raise as a notice.
+- `baseline.json` stores `total`. Two branches that each lower different rules by the same amount on the same day merge cleanly and leave it stale; the gate then stops and names the sum to set.
+- B9 anchors the released migration list twice: a hash of the v4.20.0 entries pinned in `infra/db/src/released-migrations.ts`, and in CI a compare with the list on `main` (`released-migrations check --base origin/main`). Entries a later release appends are protected by the compare only.
+- `check:ownership` needs the local `pl-*` branches, so it runs before each release train and not in CI; `check:wire-codes` and `check:pl-enum-audit` run with it.

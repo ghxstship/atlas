@@ -11,6 +11,10 @@
  *                   `origin/main`); a raised count fails unless a new regeneration's review names
  *                   a reviewer from the `reviewers` of the base copy. When the base has no
  *                   baseline.json yet, the first baseline is reviewed at the release-train merge.
+ *                   The review is typed on the branch: it is a record for the person who reviews
+ *                   the pull request, not a control. An accepted raise is printed as a notice.
+ *   --require-base  exit 1 when no base ref resolves (CI passes it, so a failed fetch of main
+ *                   cannot skip the compare); without it a local run says it skipped the compare
  *   --list RULE     list every finding of one rule (or `all`)
  *   --json          print the result as JSON
  */
@@ -179,10 +183,28 @@ if (baseText === null) {
       ? `${baseRefs.join(" and ")} not found (fetch main); the baseline is not compared with the base branch.`
       : `No baseline.json on ${known.join(" or ")}: this is the first baseline, reviewed at the release-train merge.`,
   );
+  if (known.length === 0 && args.includes("--require-base")) {
+    console.error("--require-base: the base branch is needed for the compare. Fetch it and rerun.");
+    process.exit(1);
+  }
 }
 let baseFailed = false;
 if (baseText !== null) {
   const vsBase = compareWithBase(parseBaseline(baseText), baseline);
+  if (vsBase.accepted && vsBase.raised.length > 0) {
+    // The review is typed on the branch, so an accepted raise is shown to the pull request's reviewer.
+    const lines = [
+      `baseline.json raises counts above ${baseRef}; the regeneration names ${vsBase.reviewed.map((r) => JSON.stringify(r.review)).join(", ")}. Confirm that review before merging:`,
+      ...vsBase.raised.map((r) => `  ${r.rule}: ${r.baseline} -> ${r.current}`),
+    ];
+    console.log("");
+    for (const line of lines) console.log(line);
+    if (process.env["GITHUB_ACTIONS"] === "true") {
+      console.log(
+        `::notice title=B1 baseline raised::${vsBase.raised.map((r) => `${r.rule} ${r.baseline} to ${r.current}`).join("; ")}. Confirm the recorded review before merging.`,
+      );
+    }
+  }
   if (!vsBase.accepted) {
     baseFailed = true;
     console.error("");

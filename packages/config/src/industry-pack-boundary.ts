@@ -105,7 +105,8 @@ export const EXEMPT_PATHS: ReadonlyArray<{ readonly pattern: RegExp; readonly re
       "The definition of the boundary: terms.yaml, wire-allowlist.yaml, baseline.json, ownership-seed.yaml and pl-enum-audit.yaml.",
   },
   {
-    pattern: /(^|\/)pl-enum-audit\.(yaml|test\.ts)$/,
+    pattern:
+      /^packages\/schemas\/(industry-pack-boundary\/pl-enum-audit\.yaml|test\/industry-pack-boundary\/pl-enum-audit\.test\.ts)$/,
     reason: "The audit of the post-launch enum values, which quotes the values it audits.",
   },
   {
@@ -118,7 +119,7 @@ export const EXEMPT_PATHS: ReadonlyArray<{ readonly pattern: RegExp; readonly re
     reason: "The loader and tests of the boundary definition.",
   },
   {
-    pattern: /^packages\/config\/(src|test)\/industry-pack-boundary/,
+    pattern: /^packages\/config\/(src|test)\/industry-pack-boundary[-./]/,
     reason: "This gate, its tests and its fixtures.",
   },
   {

@@ -8,8 +8,17 @@
  * The CLI compares the baseline with the copy on `main` (or `--base <ref>`): a count above that copy
  * fails the gate unless the branch records a new regeneration whose review names a reviewer that the
  * base copy lists under `reviewers`. The list is read from the base branch, never from the branch's
- * own copy, so a branch cannot approve its own raise. A review reads `<reviewer>` or
+ * own copy, so a branch cannot add itself as a reviewer. A review reads `<reviewer>` or
  * `<reviewer>, <date>`; the part before the first comma must equal a listed reviewer.
+ *
+ * What this does not do: the review text is read from the branch, so whoever raises a count can also
+ * type a listed reviewer's name. The record stops a raise by accident and makes every raise a visible
+ * line of the diff; it is an attestation for the person who reviews the pull request, not a control
+ * the gate enforces. The CLI prints every accepted raise as a notice for that reviewer.
+ *
+ * `total` must equal the sum of the rules. Two branches that each ran `--update` on different rules
+ * and lowered the total by the same amount on the same day merge without a conflict and leave a stale
+ * total; the repair is to set `total` to the sum the error names.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -90,7 +99,9 @@ export function parseBaseline(text: string): Baseline {
   }
   const total = Object.values(rules).reduce((a, b) => a + b, 0);
   if (data["total"] !== total) {
-    throw new Error(`baseline.json: total is ${String(data["total"])}, the rules sum to ${total}.`);
+    throw new Error(
+      `baseline.json: total is ${String(data["total"])}, the rules sum to ${total}. Set total to ${total} (two merged --update runs can leave it stale).`,
+    );
   }
   return {
     version: 1,
@@ -248,7 +259,8 @@ export function reviewerOf(review: string, reviewers: readonly string[]): string
  * Compares a branch's baseline with the copy on the base branch. Raising a count is G1's reviewed
  * regeneration: it is accepted only when the branch records a new regeneration whose review names a
  * reviewer listed in the BASE copy's `reviewers`. The branch's own `reviewers` are ignored, so the
- * branch that raises a count cannot also approve it.
+ * branch cannot add a reviewer. The review itself is the branch's own text (see the module header):
+ * the person who reviews the pull request confirms it.
  */
 export function compareWithBase(base: Baseline, head: Baseline): BaseComparison {
   const raised: RuleChange[] = [];
