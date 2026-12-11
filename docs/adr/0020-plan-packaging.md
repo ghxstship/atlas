@@ -27,3 +27,14 @@ The owner considered packaging plans by product: Compass only on Access, Atlas f
 - Migration 0901 adds the enum values. The plan seed moves to `0902_plan_seed.sql` under the numbering rule of ADR 0018, and 0900 is frozen.
 - **Enforcement by A25 (AI features):** before each Aurora request, check `private.org_has_feature(org, 'aurora_ai')`, then call `private.assert_within_plan_limit(org, 'aurora_requests_per_month', count + 1)`, counting this month's rows in `ai_usage`.
 - The Terms of Service plan table, the Atlas plan page and the price book read the new entitlements. The allowance numbers are owner-tunable in `plans.yaml` without a schema change.
+
+## Amendment (2026-12-04, accepted): industry packs in plans
+
+Status of this amendment: Accepted by the owner on 2026-12-04. Drafted by work package G4 of the release 6.0 plan ([`docs/plans/release-6.0-ghost-ship.md`](../plans/release-6.0-ghost-ship.md), sections 3.0, 10 and 12, work package G38, decisions D11, D12 and D18); it takes effect when the owner approves it.
+
+Release 6.0 splits XOS into an industry-neutral core and industry packs ([ADR 0170](0170-industry-neutral-core-and-industry-packs.md)). The decisions above stand; this adds how industry packs sit in plans.
+
+1. **Every plan includes one industry pack.** In 6.0 the only offered industry pack is Live Events (`events`). Every existing org and every new sign-up gets it as its primary industry pack (decision D11). Industry packs carry no separate price; industry pack pricing is a later decision (decision D12).
+2. **`plans.yaml` lists industry packs.** `packages/schemas/plans.yaml` gains an `industry_packs:` section and `offering.industry_packs`. Its validator requires that every industry-pack-owned plan feature names its industry pack, that every offered industry pack owns at least one module, and that the offering lists every industry pack. The `offering.json` schema gains `industry_packs`, and the marketing site never presents an industry pack as available unless its status is `offered`.
+3. **The name.** The product says "Industry pack" (decision D18). The Aurora AI request packs of this record keep their name. Neither concept is ever called a bare "pack", and the Terms define "Industry Pack" apart from them and from stakeholder packs.
+4. **Sign-up.** `?industry_pack=` on the sign-up link preselects an industry pack, with a fallback to a picker on `/auth/organization` that shows Live Events only at launch. Settings > Industry packs and modules shows an org its industry packs.

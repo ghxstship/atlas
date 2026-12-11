@@ -30,6 +30,12 @@ jobs:
       - run: pnpm format:check
       - run: pnpm guard:finish
       - run: pnpm lint
+      # The checkout above is one commit deep. B1 compares baseline.json with the copy on main, so fetch
+      # main's tip shallowly; when the fetch fails the gate still runs and says it skipped the compare.
+      - name: Fetch main for the B1 baseline compare
+        run: git fetch --no-tags --depth=1 origin main:refs/remotes/origin/main || true
+      # Gate B1 (release 6.0 plan section 4.2): report mode with a ratchet from 4.21; a rise fails.
+      - run: pnpm lint:industry-pack-boundary
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build

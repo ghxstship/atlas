@@ -1,0 +1,272 @@
+{
+  "accessBadge": {
+    "label": "Credencial",
+    "labelPlural": "Credenciales",
+    "text": "credencial",
+    "textPlural": "credenciales",
+    "gender": "feminine"
+  },
+  "accessList": {
+    "label": "Lista de invitados",
+    "labelPlural": "Listas de invitados",
+    "text": "lista de invitados",
+    "textPlural": "listas de invitados",
+    "gender": "feminine"
+  },
+  "callSheet": {
+    "label": "Hoja de llamados",
+    "labelPlural": "Hojas de llamados",
+    "text": "hoja de llamados",
+    "textPlural": "hojas de llamados",
+    "gender": "feminine"
+  },
+  "changingRoom": {
+    "label": "Camerino",
+    "labelPlural": "Camerinos",
+    "text": "camerino",
+    "textPlural": "camerinos",
+    "gender": "masculine"
+  },
+  "client": {
+    "label": "Promotor",
+    "labelPlural": "Promotores",
+    "text": "promotor",
+    "textPlural": "promotores",
+    "gender": "masculine"
+  },
+  "closeout": {
+    "label": "Liquidación",
+    "labelPlural": "Liquidaciones",
+    "text": "liquidación",
+    "textPlural": "liquidaciones",
+    "gender": "feminine"
+  },
+  "contributor": {
+    "label": "Artista",
+    "labelPlural": "Artistas",
+    "text": "artista",
+    "textPlural": "artistas",
+    "gender": "masculine"
+  },
+  "contributorRepresentative": {
+    "label": "Representante de artista",
+    "labelPlural": "Representantes de artista",
+    "text": "representante de artista",
+    "textPlural": "representantes de artista",
+    "gender": "masculine"
+  },
+  "daySheet": {
+    "label": "Hoja del día",
+    "labelPlural": "Hojas del día",
+    "text": "hoja del día",
+    "textPlural": "hojas del día",
+    "gender": "feminine"
+  },
+  "holdingRoom": {
+    "label": "Sala de espera",
+    "labelPlural": "Salas de espera",
+    "text": "sala de espera",
+    "textPlural": "salas de espera",
+    "gender": "feminine"
+  },
+  "meals": {
+    "label": "Catering",
+    "labelPlural": "Catering",
+    "text": "catering",
+    "textPlural": "catering",
+    "gender": "masculine"
+  },
+  "moveIn": {
+    "label": "Carga",
+    "labelPlural": "Cargas",
+    "text": "carga",
+    "textPlural": "cargas",
+    "gender": "feminine"
+  },
+  "moveOut": {
+    "label": "Descarga",
+    "labelPlural": "Descargas",
+    "text": "descarga",
+    "textPlural": "descargas",
+    "gender": "feminine"
+  },
+  "occasion": {
+    "label": "Evento",
+    "labelPlural": "Eventos",
+    "text": "evento",
+    "textPlural": "eventos",
+    "gender": "masculine"
+  },
+  "opening": {
+    "label": "Apertura de puertas",
+    "labelPlural": "Aperturas de puertas",
+    "text": "apertura de puertas",
+    "textPlural": "aperturas de puertas",
+    "gender": "feminine"
+  },
+  "operate": {
+    "label": "Show",
+    "labelPlural": "Show",
+    "text": "show",
+    "textPlural": "show",
+    "gender": "masculine"
+  },
+  "operatingDay": {
+    "label": "Día del show",
+    "labelPlural": "Días del show",
+    "text": "día del show",
+    "textPlural": "días del show",
+    "gender": "masculine"
+  },
+  "operationsCaller": {
+    "label": "Quien llama el show",
+    "labelPlural": "Quienes llaman el show",
+    "text": "quien llama el show",
+    "textPlural": "quienes llaman el show",
+    "gender": "masculine"
+  },
+  "partner": {
+    "label": "Patrocinador",
+    "labelPlural": "Patrocinadores",
+    "text": "patrocinador",
+    "textPlural": "patrocinadores",
+    "gender": "masculine"
+  },
+  "partnership": {
+    "label": "Patrocinio",
+    "labelPlural": "Patrocinios",
+    "text": "patrocinio",
+    "textPlural": "patrocinios",
+    "gender": "masculine"
+  },
+  "preparation": {
+    "label": "Coordinación previa",
+    "labelPlural": "Coordinaciones previas",
+    "text": "coordinación previa",
+    "textPlural": "coordinaciones previas",
+    "gender": "feminine"
+  },
+  "prepare": {
+    "label": "Avance",
+    "labelPlural": "Avance",
+    "text": "avance",
+    "textPlural": "avance",
+    "gender": "masculine"
+  },
+  "projectsGroup": {
+    "label": "Producción",
+    "labelPlural": "Producción",
+    "text": "producción",
+    "textPlural": "producción",
+    "gender": "feminine"
+  },
+  "projectType": {
+    "label": "Tipo de evento",
+    "labelPlural": "Tipos de evento",
+    "text": "tipo de evento",
+    "textPlural": "tipos de evento",
+    "gender": "masculine"
+  },
+  "proofOfDelivery": {
+    "label": "Prueba de cumplimiento",
+    "labelPlural": "Pruebas de cumplimiento",
+    "text": "prueba de cumplimiento",
+    "textPlural": "pruebas de cumplimiento",
+    "gender": "feminine"
+  },
+  "requirements": {
+    "label": "Rider",
+    "labelPlural": "Riders",
+    "text": "rider",
+    "textPlural": "riders",
+    "gender": "masculine"
+  },
+  "runSheet": {
+    "label": "Escaleta",
+    "labelPlural": "Escaletas",
+    "text": "escaleta",
+    "textPlural": "escaletas",
+    "gender": "feminine"
+  },
+  "serviceOrder": {
+    "label": "BEO",
+    "labelPlural": "BEO",
+    "text": "BEO",
+    "textPlural": "BEO",
+    "gender": "feminine"
+  },
+  "site": {
+    "label": "Recinto",
+    "labelPlural": "Recintos",
+    "text": "recinto",
+    "textPlural": "recintos",
+    "gender": "masculine"
+  },
+  "systemsCheck": {
+    "label": "Prueba de sonido",
+    "labelPlural": "Pruebas de sonido",
+    "text": "prueba de sonido",
+    "textPlural": "pruebas de sonido",
+    "gender": "feminine"
+  },
+  "teardown": {
+    "label": "Desmontaje",
+    "labelPlural": "Desmontajes",
+    "text": "desmontaje",
+    "textPlural": "desmontajes",
+    "gender": "masculine"
+  },
+  "timeSlot": {
+    "label": "Horario de presentación",
+    "labelPlural": "Horarios de presentación",
+    "text": "horario de presentación",
+    "textPlural": "horarios de presentación",
+    "gender": "masculine"
+  },
+  "travelAndLodging": {
+    "label": "Hospitalidad",
+    "labelPlural": "Hospitalidad",
+    "text": "hospitalidad",
+    "textPlural": "hospitalidad",
+    "gender": "feminine"
+  },
+  "trialRun": {
+    "label": "Ensayo",
+    "labelPlural": "Ensayos",
+    "text": "ensayo",
+    "textPlural": "ensayos",
+    "gender": "masculine"
+  },
+  "visitor": {
+    "label": "Invitado",
+    "labelPlural": "Invitados",
+    "text": "invitado",
+    "textPlural": "invitados",
+    "gender": "masculine"
+  },
+  "workArea": {
+    "label": "Escenario",
+    "labelPlural": "Escenarios",
+    "text": "escenario",
+    "textPlural": "escenarios",
+    "gender": "masculine"
+  },
+  "workforce": {
+    "label": "Equipo técnico",
+    "labelPlural": "Equipos técnicos",
+    "text": "equipo técnico",
+    "textPlural": "equipos técnicos",
+    "short": "Equipo",
+    "shortPlural": "Equipos",
+    "shortText": "equipo",
+    "shortTextPlural": "equipos",
+    "gender": "masculine"
+  },
+  "workforceMember": {
+    "label": "Miembro del equipo",
+    "labelPlural": "Miembros del equipo",
+    "text": "miembro del equipo",
+    "textPlural": "miembros del equipo",
+    "gender": "masculine"
+  }
+}

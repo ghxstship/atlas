@@ -1,0 +1,7 @@
+// An industry pack module: an industry pack may import core, the kit and its own files.
+import { lookupValues } from "@xos/data";
+import { registerIndustryPack } from "@xos/industry-pack-kit";
+import { alphaTerms } from "../messages/terms";
+import { alphaNav } from "@xos/industry-pack-fixture/nav";
+
+registerIndustryPack("fixture", { alphaNav, alphaTerms, lookupValues });

@@ -9,6 +9,11 @@
  * text order and number order the same. A release's blocks: 00 for fixes made on the release train itself, 01 to 98
  * for its packages in dependency order (5.0's are the post-launch packages, PL1 to PL68), and 99 for the release's
  * integration (its one notification kind seed and clash fixes) and every patch release after it ships.
+ *
+ * Release 6.0 (ADR 0170) ships two bands in this form: 905, the 5.0 packages under their own numbers, and 906, the
+ * core-ization of 4.x. In 905, block 00 (`905000001` to `905000099`) is reserved for the 6.0 foundation, which sorts
+ * before PL1 (`905000101`); no package takes it. Every migration after 904190999 names its pack in a
+ * `-- industry-pack: <code>` header (core, events, ...).
  */
 
 export const LEGACY_LAST = 6999;
@@ -17,6 +22,12 @@ export const LEGACY_LAST = 6999;
 export const FIRST_RELEASE = { major: 4, minor: 9 } as const;
 
 export const INTEGRATION_BLOCK = 99;
+
+/** 905 block 00: the 6.0 foundation (ADR 0170), never a package. */
+export const FOUNDATION = { major: 5, minor: 0, block: 0 } as const;
+
+/** The last migration without an `-- industry-pack:` header; every later one carries it (ADR 0170). */
+export const LAST_WITHOUT_INDUSTRY_PACK = "904190999";
 
 export type MigrationNumber =
   | { readonly era: "legacy"; readonly number: number }
@@ -82,4 +93,65 @@ export function releaseNumber(major: number, minor: number, block: number, place
 /** A release number's release, as people write it: "5.0". Legacy numbers name no release. */
 export function releaseOf(parsed: MigrationNumber): string | null {
   return parsed.era === "release" ? `${parsed.major}.${parsed.minor}` : null;
+}
+
+/** True for a migration in 905 block 00, the block reserved for the 6.0 foundation. */
+export function isFoundation(parsed: MigrationNumber): boolean {
+  return (
+    parsed.era === "release" &&
+    parsed.major === FOUNDATION.major &&
+    parsed.minor === FOUNDATION.minor &&
+    parsed.block === FOUNDATION.block
+  );
+}
+
+/**
+ * The 905 block 00 migrations of the 6.0 foundation, by base name. G56 lists them when it lands; no other migration
+ * takes the block. Once the list is not empty, the band checks of gate B9 block instead of report.
+ */
+export const FOUNDATION_MIGRATIONS: readonly string[] = [];
+
+/** True for a release a migration may name while 6.0 is built: 4.9 onward on the 4.x train, 5.0 (905) and 6.0 (906). */
+export function isOpenBand(parsed: MigrationNumber): boolean {
+  if (parsed.era === "legacy") return true;
+  if (parsed.major === 4) return true;
+  return parsed.minor === 0 && (parsed.major === 5 || parsed.major === 6);
+}
+
+/**
+ * The numbering problems of gate B9 beyond `parseMigrationName`: a release outside the open bands, and a migration in
+ * 905 block 00 that the foundation does not list. Names that do not parse are left to `parseMigrationName`.
+ */
+export function bandProblems(
+  names: readonly string[],
+  foundation: readonly string[] = FOUNDATION_MIGRATIONS,
+): string[] {
+  return names.flatMap((name) => {
+    let parsed: MigrationNumber;
+    try {
+      parsed = parseMigrationName(name);
+    } catch {
+      return [];
+    }
+    if (!isOpenBand(parsed)) {
+      return [
+        `${name}: release ${releaseOf(parsed)} is not open; 6.0 numbers are in the 905 and 906 bands`,
+      ];
+    }
+    if (isFoundation(parsed) && !foundation.includes(name)) {
+      return [
+        `${name}: 905 block 00 is reserved for the 6.0 foundation; a package starts at 905000101`,
+      ];
+    }
+    return [];
+  });
+}
+
+/** True for a migration numbered after 904190999, which must carry an `-- industry-pack:` header. */
+export function needsIndustryPackHeader(parsed: MigrationNumber): boolean {
+  if (parsed.era === "legacy") return false;
+  return (
+    releaseNumber(parsed.major, parsed.minor, parsed.block, parsed.place) >
+    LAST_WITHOUT_INDUSTRY_PACK
+  );
 }
