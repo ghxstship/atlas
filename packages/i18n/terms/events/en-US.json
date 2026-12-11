@@ -1,0 +1,234 @@
+{
+  "accessBadge": {
+    "label": "Credential",
+    "labelPlural": "Credentials",
+    "text": "credential",
+    "textPlural": "credentials"
+  },
+  "accessList": {
+    "label": "Guest list",
+    "labelPlural": "Guest lists",
+    "text": "guest list",
+    "textPlural": "guest lists"
+  },
+  "callSheet": {
+    "label": "Call sheet",
+    "labelPlural": "Call sheets",
+    "text": "call sheet",
+    "textPlural": "call sheets"
+  },
+  "changingRoom": {
+    "label": "Dressing room",
+    "labelPlural": "Dressing rooms",
+    "text": "dressing room",
+    "textPlural": "dressing rooms"
+  },
+  "client": {
+    "label": "Promoter",
+    "labelPlural": "Promoters",
+    "text": "promoter",
+    "textPlural": "promoters"
+  },
+  "closeout": {
+    "label": "Settlement",
+    "labelPlural": "Settlements",
+    "text": "settlement",
+    "textPlural": "settlements"
+  },
+  "contributor": {
+    "label": "Artist",
+    "labelPlural": "Artists",
+    "text": "artist",
+    "textPlural": "artists"
+  },
+  "contributorRepresentative": {
+    "label": "Artist representative",
+    "labelPlural": "Artist representatives",
+    "text": "artist representative",
+    "textPlural": "artist representatives"
+  },
+  "daySheet": {
+    "label": "Day sheet",
+    "labelPlural": "Day sheets",
+    "text": "day sheet",
+    "textPlural": "day sheets"
+  },
+  "holdingRoom": {
+    "label": "Green room",
+    "labelPlural": "Green rooms",
+    "text": "green room",
+    "textPlural": "green rooms"
+  },
+  "meals": {
+    "label": "Catering",
+    "labelPlural": "Catering",
+    "text": "catering",
+    "textPlural": "catering"
+  },
+  "moveIn": {
+    "label": "Load-in",
+    "labelPlural": "Load-ins",
+    "text": "load-in",
+    "textPlural": "load-ins"
+  },
+  "moveOut": {
+    "label": "Load-out",
+    "labelPlural": "Load-outs",
+    "text": "load-out",
+    "textPlural": "load-outs"
+  },
+  "occasion": {
+    "label": "Event",
+    "labelPlural": "Events",
+    "text": "event",
+    "textPlural": "events"
+  },
+  "opening": {
+    "label": "Doors",
+    "labelPlural": "Doors",
+    "text": "doors",
+    "textPlural": "doors"
+  },
+  "operate": {
+    "label": "Show",
+    "labelPlural": "Show",
+    "text": "show",
+    "textPlural": "show"
+  },
+  "operatingDay": {
+    "label": "Show day",
+    "labelPlural": "Show days",
+    "text": "show day",
+    "textPlural": "show days"
+  },
+  "operationsCaller": {
+    "label": "Showcaller",
+    "labelPlural": "Showcallers",
+    "text": "showcaller",
+    "textPlural": "showcallers"
+  },
+  "partner": {
+    "label": "Sponsor",
+    "labelPlural": "Sponsors",
+    "text": "sponsor",
+    "textPlural": "sponsors"
+  },
+  "partnership": {
+    "label": "Sponsorship",
+    "labelPlural": "Sponsorships",
+    "text": "sponsorship",
+    "textPlural": "sponsorships"
+  },
+  "preparation": {
+    "label": "Advance",
+    "labelPlural": "Advances",
+    "text": "advance",
+    "textPlural": "advances"
+  },
+  "prepare": {
+    "label": "Advance",
+    "labelPlural": "Advance",
+    "text": "advance",
+    "textPlural": "advance"
+  },
+  "projectsGroup": {
+    "label": "Production",
+    "labelPlural": "Production",
+    "text": "production",
+    "textPlural": "production"
+  },
+  "projectType": {
+    "label": "Event type",
+    "labelPlural": "Event types",
+    "text": "event type",
+    "textPlural": "event types"
+  },
+  "proofOfDelivery": {
+    "label": "Proof of performance",
+    "labelPlural": "Proofs of performance",
+    "text": "proof of performance",
+    "textPlural": "proofs of performance"
+  },
+  "requirements": {
+    "label": "Rider",
+    "labelPlural": "Riders",
+    "text": "rider",
+    "textPlural": "riders"
+  },
+  "runSheet": {
+    "label": "Run of show",
+    "labelPlural": "Runs of show",
+    "text": "run of show",
+    "textPlural": "runs of show"
+  },
+  "serviceOrder": {
+    "label": "BEO",
+    "labelPlural": "BEOs",
+    "text": "BEO",
+    "textPlural": "BEOs"
+  },
+  "site": {
+    "label": "Venue",
+    "labelPlural": "Venues",
+    "text": "venue",
+    "textPlural": "venues"
+  },
+  "systemsCheck": {
+    "label": "Soundcheck",
+    "labelPlural": "Soundchecks",
+    "text": "soundcheck",
+    "textPlural": "soundchecks"
+  },
+  "teardown": {
+    "label": "Strike",
+    "labelPlural": "Strikes",
+    "text": "strike",
+    "textPlural": "strikes"
+  },
+  "timeSlot": {
+    "label": "Set time",
+    "labelPlural": "Set times",
+    "text": "set time",
+    "textPlural": "set times"
+  },
+  "travelAndLodging": {
+    "label": "Hospitality",
+    "labelPlural": "Hospitality",
+    "text": "hospitality",
+    "textPlural": "hospitality"
+  },
+  "trialRun": {
+    "label": "Rehearsal",
+    "labelPlural": "Rehearsals",
+    "text": "rehearsal",
+    "textPlural": "rehearsals"
+  },
+  "visitor": {
+    "label": "Guest",
+    "labelPlural": "Guests",
+    "text": "guest",
+    "textPlural": "guests"
+  },
+  "workArea": {
+    "label": "Stage",
+    "labelPlural": "Stages",
+    "text": "stage",
+    "textPlural": "stages"
+  },
+  "workforce": {
+    "label": "Crew",
+    "labelPlural": "Crews",
+    "text": "crew",
+    "textPlural": "crews",
+    "short": "Crew",
+    "shortPlural": "Crews",
+    "shortText": "crew",
+    "shortTextPlural": "crews"
+  },
+  "workforceMember": {
+    "label": "Crew member",
+    "labelPlural": "Crew members",
+    "text": "crew member",
+    "textPlural": "crew members"
+  }
+}

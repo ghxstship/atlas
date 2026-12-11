@@ -1,5 +1,7 @@
 # Translation reports
 
+`terms.md` lists the core words and the industry pack words that core text will name with term tokens (ADR 0170), and how the glossary is keyed to them.
+
 Google Cloud Translation produces and reviews every locale other than en-US (ADR 0037). This folder holds the reports its runs write. The owner runs it; setup and steps are in `infra/runbooks/production.md`, section Machine translation.
 
 | File                        | Written by                                 | Holds                                                                                                                                                                                |

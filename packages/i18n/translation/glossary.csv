@@ -22,10 +22,16 @@ vendor,proveedor,,,,,,
 vendors,proveedores,,,,,,
 Vendor,Proveedor,,,,,,
 Vendors,Proveedores,,,,,,
-settlement,liquidación,,,,,,
+settlement,liquidación,,,,,,Events industry pack word for the core term closeout (terms key closeout). Core text says closeout; cierre.
 settlements,liquidaciones,,,,,,
 Settlement,Liquidación,,,,,,
 Settlements,Liquidaciones,,,,,,
+closeout,cierre,,,,,,The final reckoning of a project. Core term (terms key closeout); the events industry pack says settlement.
+closeouts,cierres,,,,,,
+Closeout,Cierre,,,,,,
+Closeouts,Cierres,,,,,,
+workforce,personal,,,,,,The people who do the work. Core term (terms key workforce); the events industry pack says crew.
+Workforce,Personal,,,,,,
 shift,turno,,,,,,A scheduled block of work. Lowercase only: Shift is also a keyboard key.
 shifts,turnos,,,,,,
 timesheet,hoja de horas,,,,,,
@@ -40,10 +46,14 @@ deliverable,entregable,,,,,,
 deliverables,entregables,,,,,,
 Deliverable,Entregable,,,,,,
 Deliverables,Entregables,,,,,,
-venue,recinto,,,,,,
+venue,recinto,,,,,,Events industry pack word for the core term site (terms key site). Core text says site; sitio.
 venues,recintos,,,,,,
 Venue,Recinto,,,,,,
 Venues,Recintos,,,,,,
+site,sitio,,,,,,A place where work happens. Core term (terms key site); the events industry pack says venue.
+sites,sitios,,,,,,
+Site,Sitio,,,,,,
+Sites,Sitios,,,,,,
 invoice,factura,,,,,,
 invoices,facturas,,,,,,
 Invoice,Factura,,,,,,

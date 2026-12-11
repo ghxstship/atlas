@@ -35,6 +35,7 @@ export function publishManifest(
   version: string,
 ): PackageManifest;
 export function fontsSection(fonts: { families: FontFamily[] }, pkg: string): string[];
+export function leftOut(pkg: string, path: string): boolean;
 export function scanKind(file: string): "stylesheet" | "script" | "markup" | "skipped" | "unknown";
 export function remoteReferences(file: string, source: string): RemoteReference[];
 export function textOnly(pkg: string, file: string, url: string): boolean;

@@ -24,3 +24,7 @@ legal/qa/visual-review/shots/
 storybook-static/
 # The incident commander's working copy of refs/status/incidents (infra/ci/status-incidents.sh).
 /status-incidents/
+# The G1 ownership register and the G36 pl enum audit name objects, branches and commits of unpushed pl-*
+# branches. Owner decision 2026-12-11: local, generated files, never committed (packages/schemas/industry-pack-boundary/README.md).
+/packages/schemas/ownership.yaml
+/packages/schemas/industry-pack-boundary/pl-enum-audit.yaml
