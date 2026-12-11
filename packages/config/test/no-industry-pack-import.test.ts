@@ -108,6 +108,11 @@ describe("industry pack paths", () => {
     expect(isIndustryPackFile(path.join(ROOT, "packages/industry-pack-kit/src/index.ts"))).toBe(
       false,
     );
+    // A core directory named like the pack home is still core, and so is a path above the root.
+    expect(isIndustryPackFile(path.join(ROOT, "apps/atlas/lib/industry-packs/load.ts"))).toBe(
+      false,
+    );
+    expect(isIndustryPackFile(path.join(ROOT, "../industry-packs/elsewhere.ts"))).toBe(false);
   });
 
   it("resolves relative specifiers from the importing file", () => {
@@ -115,6 +120,11 @@ describe("industry pack paths", () => {
     expect(reachesIndustryPack("../../industry-pack-kit/src", CORE_FILE)).toBe(false);
     expect(reachesIndustryPack("./industry-packs", CORE_FILE)).toBe(true);
     expect(reachesIndustryPack("@xos/industry-pack-kit", CORE_FILE)).toBe(false);
+    expect(reachesIndustryPack("@xos/industry-pack-kit/manifest", CORE_FILE)).toBe(false);
+    // The kit exemption does not cover a subpath that climbs out of the kit.
+    expect(reachesIndustryPack("@xos/industry-pack-kit/../industry-pack-fixture", CORE_FILE)).toBe(
+      true,
+    );
     expect(reachesIndustryPack("@xos/industry-pack-fixture", CORE_FILE)).toBe(true);
   });
 });
