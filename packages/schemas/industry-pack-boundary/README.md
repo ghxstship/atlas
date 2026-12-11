@@ -4,7 +4,14 @@ Data for the industry-neutral core (ADR 0170, release 6.0 plan `docs/plans/relea
 
 ## Local files: the register and the audit
 
-`packages/schemas/ownership.yaml` (G1) and `packages/schemas/industry-pack-boundary/pl-enum-audit.yaml` (G36) name about 2,000 objects, the branch names and the commits of `pl-*` branches that are not pushed. By owner decision of 2026-12-11 they are local, generated files: both are in `.gitignore`, no commit of the repository carries them, and the published `@ghxstship/xos-schemas` archive leaves them out. They live in the clone that holds the `pl-*` branches. The audit also carries reviewed data (the class, action, reason and split of each item) that the scan reuses, so keep the local copy; a clone without it cannot rebuild it from the branches alone.
+`packages/schemas/ownership.yaml` (G1) and `packages/schemas/industry-pack-boundary/pl-enum-audit.yaml` (G36) name about 2,000 objects, the branch names and the commits of `pl-*` branches that are not pushed. By owner decision of 2026-12-11 they are local, generated files: both are in `.gitignore`, no commit of the repository carries them, and the published `@ghxstship/xos-schemas` archive leaves them out. They live in the clone that holds the `pl-*` branches. The audit also carries reviewed data (the class, action, reason and split of each item) that the scan reuses, so keep the local copy; a clone without it cannot rebuild it from the branches alone. Each generator needs the other file, so losing both stops both. Keep a copy of the two files outside the clone, and refresh it after each regeneration. If a clone loses them, copy them back from that copy, or from a local branch that still carries them (`r421-industry-packs` was not rewritten):
+
+```
+git show r421-industry-packs:packages/schemas/ownership.yaml > packages/schemas/ownership.yaml
+git show r421-industry-packs:packages/schemas/industry-pack-boundary/pl-enum-audit.yaml > packages/schemas/industry-pack-boundary/pl-enum-audit.yaml
+```
+
+A copy restored from a branch is the one that branch recorded; run `generate:ownership` and `generate:pl-enum-audit` after it if the `pl-*` heads have moved since.
 
 Before each release train, in that clone, refresh and validate them:
 
