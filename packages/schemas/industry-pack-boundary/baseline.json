@@ -3,7 +3,7 @@
   "gate": "B1",
   "about": "Gate B1 ratchet (ADR 0170, plan section 4.2): today's violation count per rule. A change may lower a count and never raise it.",
   "reviewers": ["owner"],
-  "updated": "2026-12-05",
+  "updated": "2026-12-04",
   "total": 45016,
   "rules": {
     "show": 1509,
@@ -77,7 +77,7 @@
       "review": "owner, 2026-12-04"
     },
     {
-      "date": "2026-12-05",
+      "date": "2026-12-04",
       "total": 45016,
       "reason": "Wire names off the v1 surface are no longer skipped: a wire reference counts under wire_reference and a core name that shares a wire spelling counts under its term (B1 recheck finding 1).",
       "review": "owner, 2026-12-04"

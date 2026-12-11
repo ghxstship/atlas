@@ -48,7 +48,13 @@ const option = (name: string): string | null => {
   const i = args.indexOf(name);
   return i >= 0 ? (args[i + 1] ?? null) : null;
 };
-const today = new Date().toISOString().slice(0, 10);
+// The local calendar day, as a reviewer dates a review: the UTC day runs ahead in the evening west of UTC.
+const now = new Date();
+const today = [
+  now.getFullYear(),
+  String(now.getMonth() + 1).padStart(2, "0"),
+  String(now.getDate()).padStart(2, "0"),
+].join("-");
 
 const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
 process.chdir(root);
