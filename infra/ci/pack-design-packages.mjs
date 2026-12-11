@@ -56,15 +56,30 @@ const EXCLUDED = [
 ];
 
 /**
- * Maintainer files inside a package's source: generator command lines, the translation pipeline, the airports
- * download (it fetches the OurAirports file from its publisher) and the design export's stylesheet that the
- * components were ported from. No export reaches them, so they stay out of the archive.
+ * Maintainer files inside a package's source: command lines (every `*-cli.ts` of schemas: they format their
+ * output with prettier, a development dependency), the translation pipeline, the airports download (it fetches
+ * the OurAirports file from its publisher), the ownership register's scan and the pl enum audit's scan (both
+ * read the repository around the package), the data only those scans and gate B1 read (the audit, the
+ * ownership seed and the B1 baseline) and the design export's stylesheet that the components were ported
+ * from. No export reaches them, so they stay out of the archive; the self-check fails when a published file
+ * imports one.
  */
 const TOOLING = {
   i18n: [/^src\/translation\//, /^scripts\//],
-  schemas: [/(^|\/)generate-cli\.ts$/, /^src\/airports\/fetch(-cli)?\.ts$/],
+  schemas: [
+    /(^|\/)[^/]+-cli\.ts$/,
+    /^src\/airports\/fetch\.ts$/,
+    /^src\/ownership\//,
+    /^src\/industry-pack-boundary\/pl-enum-audit\.ts$/,
+    /^industry-pack-boundary\/(?:pl-enum-audit\.yaml|ownership-seed\.yaml|baseline\.json)$/,
+  ],
   ui: [/^src\/styles\/reference\.css$/],
 };
+
+/** True when a tracked file of a package (path inside the package) stays out of its archive. */
+export function leftOut(pkg, path) {
+  return [...EXCLUDED, ...(TOOLING[pkg] ?? [])].some((pattern) => pattern.test(path));
+}
 
 /** Packages whose stylesheets name the font families, so their README says which fonts a consumer serves. */
 const FONT_PACKAGES = ["tokens", "ui"];
@@ -181,9 +196,7 @@ function trackedFiles(pkg) {
     .split("\0")
     .filter(Boolean)
     .map((path) => path.slice(prefix.length))
-    .filter(
-      (path) => ![...EXCLUDED, ...(TOOLING[pkg] ?? [])].some((pattern) => pattern.test(path)),
-    );
+    .filter((path) => !leftOut(pkg, path));
 }
 
 function builtFiles(pkg) {

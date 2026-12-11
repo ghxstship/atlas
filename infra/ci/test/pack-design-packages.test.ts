@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,6 +8,7 @@ import {
   TEXT_ONLY_REFERENCES,
   archiveName,
   fontsSection,
+  leftOut,
   problems,
   publishManifest,
   publishedName,
@@ -82,6 +83,49 @@ describe("published names", () => {
         "4.17.0",
       ),
     ).toThrow("@xos/data, which is not published");
+  });
+});
+
+describe("maintainer files", () => {
+  it("leaves every command line of schemas, the ownership scan and the pl enum audit scan out", () => {
+    for (const path of [
+      "src/ownership/generate-cli.ts",
+      "src/ownership/wire-codes-cli.ts",
+      "src/ownership/catalog.ts",
+      "src/industry-pack-boundary/pl-enum-audit-cli.ts",
+      "src/industry-pack-boundary/pl-enum-audit.ts",
+      "src/airports/fetch-cli.ts",
+      "src/airports/fetch.ts",
+      "src/plans/generate-cli.ts",
+      "industry-pack-boundary/pl-enum-audit.yaml",
+      "industry-pack-boundary/ownership-seed.yaml",
+      "industry-pack-boundary/baseline.json",
+    ]) {
+      expect(leftOut("schemas", path), path).toBe(true);
+    }
+    for (const path of [
+      "ownership.yaml",
+      "industry-pack-boundary/terms.yaml",
+      "industry-pack-boundary/wire-allowlist.yaml",
+      "src/industry-pack-boundary/index.ts",
+      "src/industry-pack-boundary/load.ts",
+      "src/plans/sql.ts",
+      "src/airports/load.ts",
+    ]) {
+      expect(leftOut("schemas", path), path).toBe(false);
+    }
+  });
+
+  it("publishes no file of schemas that imports prettier, which is a development dependency", () => {
+    const src = join(repo, "packages/schemas/src");
+    const published = readdirSync(src, { recursive: true, encoding: "utf8" })
+      .map((path) => `src/${path.split("\\").join("/")}`)
+      .filter((path) => /\.ts$/.test(path) && !leftOut("schemas", path));
+    expect(published.length).toBeGreaterThan(50);
+    const withPrettier = published.filter((path) =>
+      /from "prettier"/.test(readFileSync(join(repo, "packages/schemas", path), "utf8")),
+    );
+    expect(withPrettier).toEqual([]);
   });
 });
 
