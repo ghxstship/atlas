@@ -5,7 +5,7 @@
  *   append <tag>     Add the migrations <tag> shipped that are not listed yet: a release checklist step for each
  *                    4.x release after v4.20.0. A listed migration whose bytes differ at <tag> stops it.
  *   check            Exit 1 when a released migration in the working tree changed or was deleted.
- *     --base <ref>   Also exit 1 when a line of <ref>'s list is changed or missing in this one (CI: origin/main).
+ *     --base <ref>   Also exit 1 when a line of <ref>'s list is changed or missing in this one (CI: main's list before the change, as ci/base).
  *     --require-base Exit 1 when <ref> does not resolve; without it the compare is skipped with a message.
  *
  * Run from the repository root or anywhere inside it: `pnpm --filter @xos/infra released-migrations append v4.21.0`.

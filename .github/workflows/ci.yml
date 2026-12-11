@@ -31,14 +31,23 @@ jobs:
       - run: pnpm guard:finish
       - run: pnpm lint
       # The checkout above is one commit deep. B1 compares baseline.json, and B9 the released migration
-      # list, with the copy on main, so fetch main's tip shallowly. A failed fetch fails the job: the
-      # compares must not be skipped.
-      - name: Fetch main for the B1 and B9 base compares
-        run: git fetch --no-tags --depth=1 origin main:refs/remotes/origin/main
+      # list, with a base copy: main's tip for a pull request (whose checkout is the merge with main),
+      # and for a push to main the commit main pointed at before the push, fetched by SHA so a later
+      # merge cannot move it. It goes into a ref of its own, forced, that checkout never writes. A
+      # failed fetch fails the job: the compares must not be skipped.
+      - name: Fetch the base for the B1 and B9 compares
+        env:
+          BEFORE_SHA: ${{ github.event_name == 'push' && github.event.before || '' }}
+        run: |
+          if [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+            git fetch --no-tags --depth=1 origin "+${BEFORE_SHA}:refs/remotes/ci/base"
+          else
+            git fetch --no-tags --depth=1 origin "+refs/heads/main:refs/remotes/ci/base"
+          fi
       # Gate B1 (release 6.0 plan section 4.2): report mode with a ratchet from 4.21; a rise fails.
-      - run: pnpm lint:industry-pack-boundary --base origin/main --require-base
-      # Gate B9: no line of main's released migration list is changed or removed (ADR 0022).
-      - run: pnpm --filter @xos/infra released-migrations check --base origin/main --require-base
+      - run: pnpm lint:industry-pack-boundary --base ci/base --require-base
+      # Gate B9: no line of the base's released migration list is changed or removed (ADR 0022).
+      - run: pnpm --filter @xos/infra released-migrations check --base ci/base --require-base
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build

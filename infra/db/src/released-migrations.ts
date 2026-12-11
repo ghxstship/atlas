@@ -11,7 +11,7 @@
  *
  * A branch could edit a released migration and rewrite its line of the list, so the list is anchored twice outside
  * itself. The test pins the SHA-256 of the v4.20.0 entries (`V4_20_0_LIST_SHA256`), and `check --base <ref>` (CI:
- * `origin/main`) fails when a line of the base branch's list is changed or missing here: the list only grows.
+ * `ci/base`, main before the change) fails when a line of the base branch's list is changed or missing here: the list only grows.
  */
 
 import { execFileSync } from "node:child_process";
